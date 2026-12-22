@@ -1,8 +1,9 @@
+import { parseScript } from './script.js';
 import { COUNTED, toSpeech } from './speech.js';
 import { SCENES, W, H, easeOut } from './scenes.js';
 
 export const FPS = 30;
-const GAP = 0.3; // quiet time after each scene's narration
+const GAP = 0.4; // quiet time after each scene's narration
 const FADE = 0.35;
 const CAPTION_CHARS = 17;
 
@@ -15,7 +16,7 @@ const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห
 const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
 
 // Pairs the browser treats as two words but that read as one.
-const PAIRS = ['เสียเงิน', 'โอนเงิน', 'บอกใคร', 'บัตรประชาชน', 'ข้าวกล่อง', 'หน้าห้อง', 'คุณรัก', 'เขากิน', 'คนคนนั้น', 'ความจริง', 'ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
+const PAIRS = ['ออกไป', 'เบอร์ทางการ', 'ครูวัยเกษียณ', 'ยังอุ่น', 'เหลือกิน', 'เสียเงิน', 'โอนเงิน', 'บอกใคร', 'บัตรประชาชน', 'ข้าวกล่อง', 'หน้าห้อง', 'คุณรัก', 'เขากิน', 'คนคนนั้น', 'ความจริง', 'ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
 
 // Thai has no spaces between words, so let the browser find word boundaries.
 function thaiWords(text) {
@@ -77,23 +78,25 @@ export function splitCaptions(text) {
 
 // How long a text takes to say: 73,000 is short to read but long to speak.
 const spoken = (text) => visible(toSpeech(text));
-const estimate = (text, rate) => Math.max(1.5, spoken(text) / (11 * rate));
+const estimate = (text, rate) => Math.max(0.6, spoken(text) / (11 * rate));
 
-// narration: a map from scene id to { buffer, start, end } where start/end bound the audible speech.
+// narration: a map from scene id to { buffer, parts }, where each part is one spoken sentence { from, to }.
 // images: looks up a loaded photo by its address.
 export function buildTimeline(project, narration, images = () => undefined) {
   let at = 0;
-  const items = project.scenes.filter((s) => s.text.trim()).map((s) => {
-    const n = narration[s.id];
-    const start = n ? n.start : 0.1;
-    const end = n ? n.end : 0.1 + estimate(s.text, project.rate);
-    const duration = end + GAP;
-    const parts = splitCaptions(s.text);
-    const total = parts.reduce((sum, p) => sum + spoken(p) + 1, 0);
-    let c = start;
-    const captions = parts.map((p) => { const from = c; c += ((spoken(p) + 1) / total) * (end - start); return { text: p, from, to: c }; });
-    if (captions.length) captions.at(-1).to = duration;
-    const item = { ...s, at, duration, captions, buffer: n?.buffer, speechStart: start, speechEnd: end, mood: s.scene, image: s.photo && images(s.photo.url) };
+  const items = project.scenes.filter((s) => parseScript(s.text).length).map((s) => {
+    const n = narration[s.id], script = parseScript(s.text);
+    let t = 0.1;
+    const parts = n?.parts || script.map((p) => { const from = t; t += estimate(p.text, project.rate) + 0.4; return { from, to: t - 0.4 }; });
+    const end = parts.at(-1).to, duration = end + GAP;
+    const captions = script.flatMap((p, i) => {
+      const lines = splitCaptions(p.text), total = lines.reduce((sum, x) => sum + spoken(x) + 1, 0);
+      let c = parts[i].from;
+      return lines.map((x) => { const from = c; c += ((spoken(x) + 1) / total) * (parts[i].to - parts[i].from); return { text: x, from, to: c, character: !!p.voice }; });
+    });
+    // A caption stays up through the pause after it.
+    captions.forEach((x, i) => { x.to = captions[i + 1]?.from ?? duration; });
+    const item = { ...s, at, duration, captions, buffer: n?.buffer, speechStart: parts[0].from, speechEnd: end, mood: s.scene, image: s.photo && images(s.photo.url) };
     at += duration;
     return item;
   });
@@ -183,6 +186,6 @@ export function drawFrame(c, timeline, time) {
   if (cap) {
     const k = easeOut((local - cap.from) / 0.14);
     c.save(); c.translate(W / 2, 1340); c.scale(0.88 + 0.12 * k, 0.88 + 0.12 * k);
-    fitText(c, cap.text, 92, 940); outlined(c, cap.text, 0, 0, '#fff', '#17132f', 24); c.restore();
+    fitText(c, cap.text, 92, 940); outlined(c, cap.text, 0, 0, cap.character ? '#ffe795' : '#fff', '#17132f', 24); c.restore();
   }
 }

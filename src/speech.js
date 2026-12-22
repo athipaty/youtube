@@ -35,6 +35,7 @@ export const COUNTED = 'บาท|สตางค์|คน|ปี|เดือ�
 
 export function toSpeech(text) {
   return text
+    .replace(/กรุงเทพฯ/g, 'กรุงเทพ')
     .replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0x0e50)
     // Hotlines and phone numbers are read one digit at a time.
     .replace(/(โทร|สายด่วน|เบอร์|หมายเลข)\s*(\d[\d-]{2,})(?![\d-])(?!\s*(?:บาท|ครั้ง|คน|นาที|ชั่วโมง|วัน|สาย))/g, (_, w, n) => `${w} ${[...n.replace(/-/g, '')].map((d) => DIGITS[d]).join(' ')}`)

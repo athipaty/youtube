@@ -1,0 +1,25 @@
+// A narration can hold pauses and lines spoken by characters:
+//   บ่ายวันหนึ่ง มีเบอร์แปลกโทรมา // {ขู่: ผมโทรจากสถานีตำรวจครับ}
+// "//" ends a sentence with a short pause. {name: ...} uses that character's voice,
+// so a man's line ending in ครับ is not read by a woman.
+export const CHARACTERS = {
+  ชาย: 'th-TH-Chirp3-HD-Puck',
+  หญิง: 'th-TH-Chirp3-HD-Leda',
+  หลาน: 'th-TH-Chirp3-HD-Leda',
+  แม่: 'th-TH-Chirp3-HD-Sulafat',
+  ป้า: 'th-TH-Chirp3-HD-Gacrux',
+  ขู่: 'th-TH-Chirp3-HD-Algenib',
+};
+
+export function parseScript(text) {
+  const parts = [];
+  const add = (s, voice) => s.split('//').forEach((x) => { const t = x.trim(); if (t) parts.push({ text: t, voice }); });
+  let at = 0;
+  for (const m of text.matchAll(/\{\s*([^:{}]+?)\s*:\s*([^{}]*)\}/g)) {
+    add(text.slice(at, m.index));
+    add(m[2], CHARACTERS[m[1]]);
+    at = m.index + m[0].length;
+  }
+  add(text.slice(at));
+  return parts;
+}

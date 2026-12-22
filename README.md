@@ -16,6 +16,12 @@ Set two environment variables in the Vercel project, then deploy:
 - `GOOGLE_TTS_API_KEY`: the Google key. It stays on the server.
 - `APP_PASSWORD`: a password you choose. The app asks for it, so strangers cannot use your key.
 
+## Write natural narration
+
+- `//` ends a sentence with a short pause.
+- `{ชาย: สวัสดีครับ}` reads a line in a character's voice. The characters are listed in `src/script.js`.
+- Numbers are read as Thai words, and hotlines (โทร 1441) one digit at a time.
+
 ## Add an animation
 
 Add a `draw(ctx, t, p)` function in `src/scenes.js` and list it in `SCENES` with the Thai words that should select it.

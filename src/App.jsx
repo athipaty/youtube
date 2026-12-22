@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SCENES, W, H, pickScene } from './scenes.js';
+import { CHARACTERS } from './script.js';
 import { buildTimeline, drawFrame } from './timeline.js';
 import { audioContext, audioKey, cached, mixdown, narrate } from './audio.js';
 import { exportVideo } from './exportVideo.js';
@@ -217,6 +218,7 @@ export default function App() {
           </section>
         )}
 
+        <p className="note tips">Type // for a pause between sentences. For a character's voice, write {'{ชาย: สวัสดีครับ}'}. Characters: {Object.keys(CHARACTERS).join(', ')}.</p>
         <ol className="scenes">
           {project.scenes.map((s, i) => {
             const item = timeline.items.find((x) => x.id === s.id);
