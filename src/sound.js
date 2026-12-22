@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -59,6 +59,10 @@ export function addMusic(ctx, destination, timeline) {
 const EFFECTS = {
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
+  phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
+  door: (c, o, at) => [76, 83].forEach((m, i) => note(c, o, { at: at + 0.35 + i * 0.16, midi: m, length: 0.9, level: 0.06 })),
+  note: (c, o, at) => { for (let i = 0; i < 7; i++) noise(c, o, { at: at + 0.5 + i * 0.13, length: 0.09, level: 0.07, from: 2600 + (i % 3) * 700, q: 1.5 }); },
+  hallway: (c, o, at, len) => { for (let t = 0.2; t < len - 0.3; t += 0.92) { noise(c, o, { at: at + t, length: 0.13, level: 0.75, type: 'lowpass', from: 260, to: 90 }); noise(c, o, { at: at + t + 0.09, length: 0.05, level: 0.1, from: 1500 }); } },
   letter: (c, o, at) => [72, 76, 79, 83, 88].forEach((m, i) => note(c, o, { at: at + 1 + i * 0.16, midi: m, length: 1, level: 0.07 })),
   clock: (c, o, at, len) => { for (let t = 0; t < len; t += 0.5) noise(c, o, { at: at + t, length: 0.025, level: 0.22, from: (t * 2) % 2 ? 2600 : 3400, q: 6 }); },
   storm: (c, o, at, len) => {

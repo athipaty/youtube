@@ -363,7 +363,7 @@ const heart = (c, t) => {
   line(c, pts, 'rgba(255,235,225,.9)', 9);
 };
 
-const walk = (c, t) => {
+const walker = (shirt, sleeve, pack) => (c, t) => {
   sky(c, '#4a9cc7', '#a5d8d8', '#ffe6b0'); circle(c, 830, 430, 95, '#fff4c2'); glow(c, 830, 430, 330, '255,245,190', 0.6);
   for (let i = 0; i < 5; i++) cloud(c, mod(rnd(i, 1) * 1500 - t * (22 + 20 * rnd(i, 2)), 1500) - 210, 340 + 260 * rnd(i, 3), 0.8 + 0.5 * rnd(i, 4), 'rgba(255,255,255,.8)');
   hills(c, 1060, 240, 0.004, t * 30, '#7fc29b'); hills(c, 1140, 170, 0.006, t * 75, '#4f9f82');
@@ -374,16 +374,19 @@ const walk = (c, t) => {
   c.beginPath(); c.ellipse(x, 1137, 125, 17, 0, 0, TAU); c.fillStyle = 'rgba(90,55,30,.25)'; c.fill();
   const leg = (ph, col) => { const q = Math.sin(a + ph), a1 = q * 0.52, a2 = a1 - Math.max(0, Math.cos(a + ph)) * 0.95; const [fx, fy] = limb(c, x, hip, a1, 118, a2, 108, col, 46); line(c, [[fx, fy + 6], [fx + 34, fy + 6]], '#3a2747', 33); };
   const arm = (ph, col) => { const q = Math.sin(a + ph) * 0.6; const [hx, hy] = limb(c, x, sh + 22, q, 88, q + 0.6, 78, col, 35); circle(c, hx, hy, 20, '#f0b88f'); };
-  arm(0, '#c74250'); leg(Math.PI, '#2b3c6b'); rrect(c, x - 108, sh + 5, 78, 158, 30, '#f2b544'); leg(0, '#35508c');
-  rrect(c, x - 55, sh - 12, 112, 232, 50, '#ea5a5f'); rrect(c, x - 16, sh - 45, 36, 55, 15, '#dfa078');
+  arm(0, sleeve); leg(Math.PI, '#2b3c6b'); rrect(c, x - 108, sh + 5, 78, 158, 30, pack); leg(0, '#35508c');
+  rrect(c, x - 55, sh - 12, 112, 232, 50, shirt); rrect(c, x - 16, sh - 45, 36, 55, 15, '#dfa078');
   circle(c, x + 10, sh - 100, 72, '#f0b88f'); c.beginPath(); c.arc(x + 2, sh - 112, 77, Math.PI * 0.78, Math.PI * 1.9); c.quadraticCurveTo(x + 10, sh - 145, x - 30, sh - 85); c.fillStyle = '#3a2747'; c.fill();
   const blink = mod(t, 2.7) < 0.12 ? 0.15 : 1; c.beginPath(); c.ellipse(x + 47, sh - 98, 7, 10 * blink, 0, 0, TAU); c.fillStyle = '#2a1b36'; c.fill();
-  c.beginPath(); c.arc(x + 43, sh - 74, 17, 0.2, 1.9); c.strokeStyle = '#a24f45'; c.lineWidth = 6; c.stroke(); arm(Math.PI, '#ea5a5f');
+  c.beginPath(); c.arc(x + 43, sh - 74, 17, 0.2, 1.9); c.strokeStyle = '#a24f45'; c.lineWidth = 6; c.stroke(); arm(Math.PI, shirt);
 };
+const walk = walker('#ea5a5f', '#c74250', '#f2b544');
+const walkBlue = walker('#5f7fb8', '#48649a', '#8a5a44');
 
 // A character seen from the front, from the waist up. (x, y) is the chin.
-function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0 }) {
+function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0, bun, glasses, tears }) {
   c.save(); c.translate(x, y + Math.sin(t * 1.8 + seed) * 5); c.scale(k, k);
+  if (bun) circle(c, 0, -225, 62, hair);
   if (long) { rrect(c, -112, -205, 224, 300, 95, hair); }
   rrect(c, -24, -20, 48, 80, 18, '#dfa078');
   c.beginPath(); c.moveTo(-150, 330); c.bezierCurveTo(-165, 90, -120, 42, -45, 34); c.quadraticCurveTo(0, 72, 45, 34); c.bezierCurveTo(120, 42, 165, 90, 150, 330); c.fillStyle = shirt; c.fill();
@@ -391,6 +394,8 @@ function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0 }) {
   c.beginPath(); c.moveTo(-97, -72); c.bezierCurveTo(-115, -235, 115, -235, 97, -72); c.bezierCurveTo(80, -130, 40, -150, long ? -20 : 20, -152); c.bezierCurveTo(-45, -140, -85, -125, -97, -72); c.fillStyle = hair; c.fill();
   const shut = mod(t + seed, 3.1) < 0.13 ? 0.1 : 1;
   for (const e of [-34, 34]) { c.beginPath(); c.ellipse(e, -85, 9, 13 * shut, 0, 0, TAU); c.fillStyle = '#2a1b36'; c.fill(); circle(c, e * 1.6, -52, 15, 'rgba(240,120,110,.35)'); }
+  if (glasses) { c.strokeStyle = '#5b4a6b'; c.lineWidth = 6; for (const e of [-36, 36]) { c.beginPath(); c.arc(e, -84, 28, 0, TAU); c.stroke(); } line(c, [[-8, -86], [8, -86]], '#5b4a6b', 6); }
+  if (tears) for (const e of [-36, 36]) { const k = mod(t * 0.6 + (e > 0 ? 0.4 : 0), 1); c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(e, -62 + k * 75, 8, 13, 0, 0, TAU); c.fillStyle = '#8fdcff'; c.fill(); c.globalAlpha = 1; }
   c.beginPath(); if (mood > 0) c.arc(0, -55, 24, 0.25, Math.PI - 0.25); else c.arc(0, -18, 24, Math.PI + 0.35, -0.35);
   c.strokeStyle = '#a24f45'; c.lineWidth = 7; c.lineCap = 'round'; c.stroke(); c.restore();
 }
@@ -402,6 +407,120 @@ function jarOf(c, x, y, k, coins) {
   c.beginPath(); c.roundRect(-120, -287, 240, 290, 48); c.fillStyle = 'rgba(200,235,250,.2)'; c.fill(); c.strokeStyle = 'rgba(235,250,255,.8)'; c.lineWidth = 9; c.stroke();
   rrect(c, -98, -318, 196, 38, 16, 'rgba(235,250,255,.75)'); rrect(c, -90, -240, 17, 165, 9, 'rgba(255,255,255,.6)'); c.restore();
 }
+
+function lunchBag(c, x, y, k, t) {
+  c.save(); c.translate(x, y); c.rotate(Math.sin(t * 1.7) * 0.05); c.scale(k, k);
+  line(c, [[-70, 95], [-14, 0], [14, 0], [70, 95]], '#f3e3c4', 11);
+  c.beginPath(); c.moveTo(-105, 90); c.lineTo(105, 90); c.lineTo(122, 300); c.quadraticCurveTo(0, 325, -122, 300); c.fillStyle = '#f7ead0'; c.fill();
+  rrect(c, -86, 150, 172, 112, 16, '#e8604f'); rrect(c, -86, 150, 172, 34, 14, '#ff8a6b'); c.restore();
+}
+function steam(c, x, y, t, k = 1) {
+  for (let i = 0; i < 3; i++) {
+    const pts = []; for (let j = 0; j <= 14; j++) pts.push([x + (i - 1) * 62 * k + Math.sin(j * 0.55 + t * 2.4 + i) * 15 * k, y - j * 13 * k]);
+    line(c, pts, `rgba(255,255,255,${0.32 + 0.14 * Math.sin(t * 2 + i)})`, 13 * k);
+  }
+}
+
+const door = (c, t) => {
+  sky(c, '#e8b98a', '#d99a78', '#a9606a'); glow(c, 240, 260, 640, '255,240,190', 0.6);
+  c.fillStyle = '#7c4a5c'; c.fillRect(0, 1230, W, H); c.fillStyle = '#935a63'; c.fillRect(0, 1215, W, 26);
+  rrect(c, 250, 330, 580, 900, 14, '#5a3348'); rrect(c, 280, 360, 520, 870, 8, '#2f7f86');
+  for (const [y, h] of [[410, 300], [770, 390]]) { rrect(c, 335, y, 410, h, 14, '#276c74'); rrect(c, 350, y + 15, 380, h - 30, 10, '#358f95'); }
+  rrect(c, 480, 455, 120, 62, 12, '#f4d58a'); c.fillStyle = '#5a3348'; c.font = '700 46px Kanit'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('304', 540, 489);
+  circle(c, 735, 745, 32, '#c99a3f'); circle(c, 731, 740, 23, '#f4cf74');
+  lunchBag(c, 720, 765, 1.15, t); steam(c, 725, 885, t, 0.65);
+  rrect(c, 335, 1236, 410, 46, 10, '#5c3547');
+};
+
+const noodles = (c, t) => {
+  sky(c, '#1d2740', '#34405f', '#5b5a78'); rrect(c, 90, 340, 250, 330, 14, '#48557a'); rrect(c, 108, 358, 214, 294, 8, '#121a33');
+  for (let i = 0; i < 22; i++) { const y = 360 + mod(rnd(i) * 280 + t * 330, 280); line(c, [[115 + rnd(i, 1) * 195, y], [111 + rnd(i, 1) * 195, y + 14]], 'rgba(180,210,240,.55)', 3); }
+  line(c, [[600, 0], [600, 330]], '#1a2238', 9); c.beginPath(); c.moveTo(520, 400); c.lineTo(560, 322); c.lineTo(640, 322); c.lineTo(680, 400); c.fillStyle = '#c98a4b'; c.fill();
+  glow(c, 600, 560, 540, '255,205,130', 0.5);
+  person(c, 600, 800, 1.3, t, { shirt: '#5f7fb8', hair: '#2b2036', mood: -1 });
+  c.fillStyle = '#5c4038'; c.fillRect(0, 1085, W, H); c.fillStyle = '#74524a'; c.fillRect(0, 1075, W, 26);
+  c.beginPath(); c.moveTo(395, 950); c.lineTo(805, 950); c.quadraticCurveTo(775, 1088, 680, 1088); c.lineTo(520, 1088); c.quadraticCurveTo(425, 1088, 395, 950); c.fillStyle = '#f1ede4'; c.fill();
+  c.beginPath(); c.ellipse(600, 950, 205, 40, 0, 0, TAU); c.fillStyle = '#e6a24b'; c.fill();
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(480 + i * 40, 950, 24, Math.PI, TAU); c.strokeStyle = '#ffdf8f'; c.lineWidth = 7; c.stroke(); }
+  steam(c, 600, 900, t, 0.8); rrect(c, 160, 985, 160, 98, 10, '#e8604f'); rrect(c, 180, 1010, 120, 30, 6, '#ffe2a8');
+};
+
+const phone = (c, t) => {
+  sky(c, '#1a1c3d', '#3b2f63', '#7a4a78'); glow(c, W / 2, 700, 640, '150,220,255', 0.4);
+  const ring = Math.sin(t * 42) * (mod(t, 1.6) < 0.8 ? 1 : 0);
+  for (let i = 0; i < 3; i++) { const k = mod(t * 0.7 + i / 3, 1); c.beginPath(); c.arc(W / 2, 700, 330 + k * 280, 0, TAU); c.strokeStyle = `rgba(160,225,255,${0.35 * (1 - k)})`; c.lineWidth = 9; c.stroke(); }
+  c.save(); c.translate(W / 2, 700); c.rotate(ring * 0.025);
+  rrect(c, -215, -380, 430, 760, 58, '#120f26'); rrect(c, -190, -352, 380, 704, 38, '#29396b'); rrect(c, -60, -340, 120, 22, 11, '#120f26');
+  circle(c, 0, -125, 108, '#f7c98b'); c.save(); c.beginPath(); c.arc(0, -125, 108, 0, TAU); c.clip(); person(c, 0, -65, 0.62, t, { shirt: '#c56b8a', hair: '#5a4a5c', bun: true }); c.restore();
+  c.fillStyle = '#fff'; c.font = '700 86px Kanit'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('แม่', 0, 62);
+  for (const [x, col, a] of [[-95, '#ef5350', 2.35], [95, '#43c77a', 0]]) { circle(c, x, 230, 58, col); c.save(); c.translate(x, 230); c.rotate(a - 0.75); c.beginPath(); c.arc(0, -12, 32, 0.35, Math.PI - 0.35); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = 'round'; c.stroke(); c.restore(); }
+  c.restore();
+};
+
+// The paper shows this scene's big text, so anyone can write their own note.
+const paperNote = (c, t, p, text) => {
+  sky(c, '#f0b27a', '#d87f6b', '#8a4a63'); glow(c, W / 2, 660, 700, '255,240,190', 0.65);
+  const k = easeBack(t / 0.6); c.save(); c.translate(W / 2, 700); c.rotate(-0.06 + Math.sin(t * 1.1) * 0.015); c.scale(k, k);
+  rrect(c, -395, -245, 800, 520, 14, 'rgba(80,30,50,.28)'); rrect(c, -405, -260, 810, 520, 10, '#fff8e3');
+  for (let i = 0; i < 6; i++) rrect(c, -360, -165 + i * 72, 720, 3, 2, '#d9cdb4');
+  rrect(c, -90, -300, 180, 70, 6, 'rgba(244,190,110,.85)');
+  let size = 118; c.font = `500 ${size}px Kanit`; const w = c.measureText(text || '').width; if (w > 700) size *= 700 / w;
+  c.font = `500 ${size}px Kanit`; c.fillStyle = '#39477e'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.save(); c.beginPath(); c.rect(-400, -200, 800 * clamp((t - 0.5) / 1), 400); c.clip(); c.fillText(text || 'กินข้าวด้วยนะ', 0, 0); c.restore();
+  c.save(); c.translate(270, 165); c.scale(0.42, 0.42); c.beginPath(); c.moveTo(0, 95); c.bezierCurveTo(-190, -30, -115, -165, 0, -70); c.bezierCurveTo(115, -165, 190, -30, 0, 95); c.fillStyle = '#e8604f'; c.fill(); c.restore(); c.restore();
+};
+
+const hallway = (c, t, p) => {
+  sky(c, '#0c0d1f', '#1b1a36', '#0f0e20'); const vx = W / 2, vy = 640;
+  c.fillStyle = '#25223f'; c.beginPath(); c.moveTo(0, 0); c.lineTo(vx - 130, vy - 190); c.lineTo(vx - 130, vy + 210); c.lineTo(0, 1500); c.fill(); c.beginPath(); c.moveTo(W, 0); c.lineTo(vx + 130, vy - 190); c.lineTo(vx + 130, vy + 210); c.lineTo(W, 1500); c.fill();
+  c.fillStyle = '#3a2f49'; c.beginPath(); c.moveTo(0, 1500); c.lineTo(vx - 130, vy + 210); c.lineTo(vx + 130, vy + 210); c.lineTo(W, 1500); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  c.fillStyle = '#4b4468'; c.fillRect(vx - 130, vy - 190, 260, 400); glow(c, vx, vy, 390, '255,225,150', 0.55 + 0.12 * (Math.sin(t * 23) > 0.7 ? -2 : 0));
+  for (const s of [-1, 1]) for (const [a, b] of [[0.18, 0.42], [0.55, 0.74]]) {
+    const X = (k) => vx + s * lerp(W / 2, 130, k), T = (k) => lerp(330, vy - 125, k), B = (k) => lerp(1500, vy + 210, k);
+    c.beginPath(); c.moveTo(X(a), T(a)); c.lineTo(X(b), T(b)); c.lineTo(X(b), B(b)); c.lineTo(X(a), B(a)); c.fillStyle = '#2d5662'; c.fill();
+  }
+  // Someone small walks slowly closer, carrying a bag.
+  const k = 0.55 + 0.6 * p, y = lerp(870, 1090, p), sway = Math.sin(t * 3.4) * 9;
+  c.save(); c.translate(vx + sway, y); c.scale(k, k);
+  c.beginPath(); c.ellipse(0, 5, 135, 20, 0, 0, TAU); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(); c.fillStyle = '#07060f';
+  c.beginPath(); c.arc(0, -385, 62, 0, TAU); c.arc(0, -452, 30, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-60, -330); c.quadraticCurveTo(0, -355, 60, -330); c.lineTo(108, -20); c.lineTo(-108, -20); c.fill();
+  rrect(c, -50, -30, 34, 34 + Math.max(0, sway), 10, '#07060f'); rrect(c, 16, -30, 34, 34 + Math.max(0, -sway), 10, '#07060f'); line(c, [[55, -300], [115, -170]], '#07060f', 34); c.restore();
+  lunchBag(c, vx + sway + 116 * k, y - 170 * k, 0.5 * k, t * 1.6);
+};
+
+const auntie = (c, t) => {
+  sky(c, '#3d3358', '#a2607a', '#f0a97c'); glow(c, W / 2, 640, 640, '255,225,160', 0.6);
+  rrect(c, 95, 380, 890, 860, 20, 'rgba(60,35,70,.35)');
+  person(c, 520, 800, 1.55, t, { shirt: '#9a6fb0', hair: '#cfc8d6', bun: true, glasses: true });
+  c.fillStyle = '#9a6fb0'; c.fillRect(288, 1305, 464, 620);
+  for (const [x, y] of [[395, 960], [520, 1010], [650, 955], [600, 1090], [440, 1090]]) for (let i = 0; i < 5; i++) circle(c, x + Math.cos(i * TAU / 5) * 14, y + Math.sin(i * TAU / 5) * 14, 9, '#e9cdf2');
+  lunchBag(c, 830, 815, 1.05, t); circle(c, 830, 822, 40, '#f3bf98'); steam(c, 830, 925, t, 0.55);
+};
+
+const crying = (c, t) => {
+  sky(c, '#1f2748', '#4a4a7d', '#a4708a'); glow(c, W / 2, 620, 620, '255,215,170', 0.45);
+  person(c, W / 2, 830, 1.9, t, { shirt: '#5f7fb8', hair: '#2b2036', mood: -1, tears: true });
+  c.fillStyle = '#5f7fb8'; c.fillRect(W / 2 - 285, 1450, 570, 480);
+};
+
+const memory = (c, t) => {
+  sky(c, '#2a2342', '#5b3f5e', '#8d5a5c'); glow(c, 300, 930, 520 + 14 * Math.sin(t * 9), '255,205,120', 0.55);
+  rrect(c, 330, 330, 420, 520, 16, '#8a6238'); rrect(c, 352, 352, 376, 476, 8, '#d9b98a');
+  c.save(); c.beginPath(); c.rect(352, 352, 376, 476); c.clip(); person(c, W / 2, 660, 0.92, 1, { shirt: '#6f9a78', hair: '#3a2a33' }); c.restore();
+  c.fillStyle = '#4c3238'; c.fillRect(0, 1105, W, H); c.fillStyle = '#6b4648'; c.fillRect(0, 1095, W, 24);
+  rrect(c, 268, 985, 64, 112, 10, '#fff3dc'); c.beginPath(); c.moveTo(300, 905 + Math.sin(t * 11) * 5); c.quadraticCurveTo(326, 955, 300, 978); c.quadraticCurveTo(274, 955, 300, 905); c.fillStyle = '#ffc95a'; c.fill();
+  c.beginPath(); c.arc(720, 1010, 92, 0, Math.PI); c.fillStyle = '#f1ede4'; c.fill(); c.beginPath(); c.ellipse(720, 1010, 92, 46, 0, Math.PI, TAU); c.fillStyle = '#fff'; c.fill();
+  c.globalAlpha = Math.max(0, 1 - t / 5); steam(c, 720, 945, t, 0.55); c.globalAlpha = 1;
+};
+
+const meal = (c, t) => {
+  sky(c, '#f6b26b', '#ef8a6a', '#a34f6c'); glow(c, W / 2, 520, 720, '255,245,195', 0.75);
+  for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 330 + Math.sin(i * 0.8) * 26; circle(c, x, y, 15 + 2 * Math.sin(t * 3 + i), '#fff0b5'); glow(c, x, y, 55, '255,240,170', 0.6); }
+  person(c, 310, 850, 1.12, t, { shirt: '#5f7fb8', hair: '#2b2036', seed: 1 }); person(c, 770, 850, 1.12, t, { shirt: '#9a6fb0', hair: '#cfc8d6', bun: true, glasses: true, seed: 2 });
+  c.beginPath(); c.ellipse(W / 2, 1130, 500, 115, 0, 0, TAU); c.fillStyle = '#7a4538'; c.fill(); c.beginPath(); c.ellipse(W / 2, 1115, 500, 110, 0, 0, TAU); c.fillStyle = '#a8654c'; c.fill();
+  for (const x of [270, 810]) { c.beginPath(); c.arc(x, 1070, 84, 0, Math.PI); c.fillStyle = '#f5f0e6'; c.fill(); c.beginPath(); c.ellipse(x, 1070, 84, 42, 0, Math.PI, TAU); c.fillStyle = '#fff'; c.fill(); steam(c, x, 1010, t, 0.5); }
+  c.beginPath(); c.ellipse(W / 2, 1105, 140, 40, 0, 0, TAU); c.fillStyle = '#f5f0e6'; c.fill(); for (let i = 0; i < 12; i++) circle(c, W / 2 - 88 + (i % 6) * 35, 1094 + Math.floor(i / 6) * 17, 18, ['#5dab57', '#e8604f', '#f2b544'][i % 3]);
+};
 
 const jar = (c, t) => {
   sky(c, '#3a2758', '#8a4a6b', '#e79a6c'); glow(c, 800, 330, 520, '255,220,140', 0.5);
@@ -472,6 +591,16 @@ export const SCENES = {
   growth: { name: 'Rising chart', draw: growth, words: ['เพิ่ม', 'เติบโต', 'เปอร์เซ็นต์', 'สถิติ', 'สำเร็จ', 'มากขึ้น'] },
   money: { name: 'Coins', draw: money, words: ['เงิน', 'บาท', 'รวย', 'ราคา', 'ลงทุน', 'ธุรกิจ', 'ออม'] },
   heart: { name: 'Heartbeat', draw: heart, words: ['หัวใจ', 'รัก', 'สุขภาพ', 'ร่างกาย', 'เลือด', 'ความรู้สึก'] },
+  door: { name: 'Lunch on the door', draw: door, words: ['ประตู', 'หน้าห้อง', 'แขวน', 'ข้าวกล่อง'] },
+  noodles: { name: 'Eating alone', draw: noodles, words: ['บะหมี่', 'หิว', 'ท้องร้อง', 'อดข้าว'] },
+  phone: { name: 'Mum calling', draw: phone, words: ['โทรศัพท์', 'โทร', 'แม่'] },
+  note: { name: 'Paper note (shows the big text)', draw: paperNote, ownText: true, words: ['กระดาษ', 'โน้ต', 'เขียนว่า'] },
+  hallway: { name: 'Dark hallway', draw: hallway, words: ['ฝีเท้า', 'ทางเดิน', 'เงียบ', 'แอบ'] },
+  auntie: { name: 'Kind auntie', draw: auntie, words: ['ป้า', 'ยาย', 'คุณยาย'] },
+  crying: { name: 'Young man in tears', draw: crying, words: ['น้ำตา', 'ร้องไห้', 'เสียใจ'] },
+  memory: { name: 'Memory of someone', draw: memory, words: ['คิดถึง', 'จากไป', 'ความทรงจำ', 'ลูกชาย'] },
+  meal: { name: 'Sharing a meal', draw: meal, words: ['กินข้าว', 'อาหาร', 'อิ่ม', 'มื้อ'] },
+  walkBlue: { name: 'Person walking (blue)', draw: walkBlue, words: [] },
   jar: { name: 'Woman saving coins', draw: jar, words: ['ขวดโหล', 'หยอด', 'กระปุก', 'เหรียญ'] },
   friends: { name: 'Two friends', draw: friends, words: ['เพื่อน', 'ด้วยกัน', 'ครอบครัว', 'สองคน'] },
   letter: { name: 'Secret letter', draw: letter, words: ['จดหมาย', 'ข้อความ', 'ซ่อน'] },

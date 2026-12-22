@@ -1,4 +1,4 @@
-import { toSpeech } from './speech.js';
+import { COUNTED, toSpeech } from './speech.js';
 import { SCENES, W, H, easeOut } from './scenes.js';
 
 export const FPS = 30;
@@ -15,7 +15,7 @@ const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห
 const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
 
 // Pairs the browser treats as two words but that read as one.
-const PAIRS = ['ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
+const PAIRS = ['ข้าวกล่อง', 'หน้าห้อง', 'คุณรัก', 'เขากิน', 'คนคนนั้น', 'ความจริง', 'ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
 
 // Thai has no spaces between words, so let the browser find word boundaries.
 function thaiWords(text) {
@@ -37,7 +37,7 @@ function splitEvenly(phrase) {
   let best = 0, score = Infinity, head = '';
   for (let i = 1; i < words.length; i++) {
     head += words[i - 1];
-    const cost = Math.abs(visible(head) - target) + (leads(words[i - 1].trim()) ? 6 : 0) + (visible(head) > CAPTION_CHARS ? 4 : 0);
+    const cost = Math.abs(visible(head) - target) + (leads(words[i - 1].trim()) ? 6 : 0) + (/^\s*\d/.test(words.slice(i).join('')) ? 6 : 0) + (visible(head) > CAPTION_CHARS ? 4 : 0);
     if (cost < score) { score = cost; best = i; }
   }
   if (!best) return [phrase];
@@ -48,9 +48,14 @@ function splitEvenly(phrase) {
 export function splitCaptions(text) {
   const phrases = [];
   let held = '';
-  for (const part of text.trim().split(/\s+/)) {
+  const parts = text.trim().split(/\s+/), counted = new RegExp(`^(?:${COUNTED}|ที่)`);
+  for (const [i, part] of parts.entries()) {
+    if (/^[\d,.]+$/.test(part)) {
+      // A number stays with its unit (20 บาท), or else with the word before it (วันที่ 46).
+      if (counted.test(parts[i + 1] || '') || !phrases.length) held = part; else phrases[phrases.length - 1] += ` ${part}`;
+      continue;
+    }
     held = held ? `${held} ${part}` : part;
-    if (/^[\d,.]+$/.test(part)) continue; // keep a number with its unit
     phrases.push(held); held = '';
   }
   if (held) phrases.push(held);
@@ -124,7 +129,7 @@ function drawScene(c, item, local, i) {
     const shake = hit < 0.35 ? (1 - hit / 0.35) * 16 : 0;
     const zoom = z + (shake ? 0.035 : 0);
     c.translate(W / 2 + shake * Math.sin(local * 90), 760 + shake * Math.cos(local * 77)); c.scale(zoom, zoom); c.translate(-W / 2, -760);
-    (SCENES[item.scene] || SCENES.burst).draw(c, local, p);
+    (SCENES[item.scene] || SCENES.burst).draw(c, local, p, item.big?.trim());
   }
   c.restore();
 }
@@ -161,7 +166,7 @@ export function drawFrame(c, timeline, time) {
   g.addColorStop(0, 'rgba(10,8,30,0)'); g.addColorStop(0.45, 'rgba(10,8,30,.42)'); g.addColorStop(1, 'rgba(10,8,30,0)');
   c.fillStyle = g; c.fillRect(0, 1120, W, 500);
 
-  if (item.big?.trim()) {
+  if (item.big?.trim() && (item.image || !SCENES[item.scene]?.ownText)) {
     sparks(c, local);
     const k = easeOut((local - 0.15) / 0.35);
     if (k > 0) {
