@@ -37,8 +37,9 @@ export function toSpeech(text) {
   return text
     .replace(/กรุงเทพฯ/g, 'กรุงเทพ')
     .replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0x0e50)
-    // Hotlines and phone numbers are read one digit at a time.
-    .replace(/(โทร|สายด่วน|เบอร์|หมายเลข)\s*(\d[\d-]{2,})(?![\d-])(?!\s*(?:บาท|ครั้ง|คน|นาที|ชั่วโมง|วัน|สาย))/g, (_, w, n) => `${w} ${[...n.replace(/-/g, '')].map((d) => DIGITS[d]).join(' ')}`)
+    // Hotlines and phone numbers are read digit by digit. Digits are joined, because the voice
+    // breaks up when they are spaced out; long numbers are grouped as people say them (3-3-4).
+    .replace(/(โทร|สายด่วน|เบอร์|หมายเลข)\s*(\d[\d-]{2,})(?![\d-])(?!\s*(?:บาท|ครั้ง|คน|นาที|ชั่วโมง|วัน|สาย))/g, (_, w, n) => `${w} ${n.replace(/-/g, '').replace(/^(\d{2,3})(\d{3})(\d{4})$/, '$1 $2 $3').replace(/\d/g, (d) => DIGITS[d])}`)
     .replace(new RegExp(`฿\\s*(${NUMBER})`, 'g'), '$1 บาท')
     .replace(new RegExp(`(${NUMBER})\\s*(ซม\\.|กม\\.|กก\\.|ชม\\.|%)`, 'g'), (_, n, u) => `${n} ${UNITS[u]}`)
     .replace(new RegExp(`(${NUMBER})\\s*[-–]\\s*(?=\\d)`, 'g'), '$1ถึง')
