@@ -43,6 +43,9 @@ export function toSpeech(text) {
     .replace(new RegExp(`฿\\s*(${NUMBER})`, 'g'), '$1 บาท')
     .replace(new RegExp(`(${NUMBER})\\s*(ซม\\.|กม\\.|กก\\.|ชม\\.|%)`, 'g'), (_, n, u) => `${n} ${UNITS[u]}`)
     .replace(new RegExp(`(${NUMBER})\\s*[-–]\\s*(?=\\d)`, 'g'), '$1ถึง')
+    // The voice sounds the last letter of โทร (call), so it is given โท, as people say it.
+    // Longer words such as โทรศัพท์, โทรทัศน์ and โทรม keep their spelling.
+    .replace(/โทร(?!ศัพ|ทัศ|เลข|สาร|มาตร|จิต|คมนาคม|ม(?!า))/g, 'โท')
     // Thai is typed with spaces around numbers and after ๆ, but nobody pauses there when speaking.
     .replace(/ๆ\s+(?=[ก-ฮเ-ไ])/g, 'ๆ')
     .replace(new RegExp(`\\s*(${NUMBER})(?:\\s+(?=(?:${COUNTED})))?`, 'g'), (_, n) => numberToThai(n));
