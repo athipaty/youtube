@@ -74,10 +74,13 @@ const EFFECTS = {
   rocket: (c, o, at) => noise(c, o, { at, length: 2, level: 0.35, type: 'lowpass', from: 200, to: 900, attack: 0.4 }),
 };
 
+// These also suit a photo. The others only make sense with their animation.
+const AMBIENT = new Set(['storm', 'ocean', 'volcano', 'heart']);
+
 export function addEffects(ctx, out, timeline) {
   timeline.items.forEach((s, i) => {
     if (i) noise(ctx, out, { at: Math.max(0, s.at - 0.12), length: 0.5, level: 0.16, from: 400, to: 3200, q: 0.8, attack: 0.2 });
     if (s.big?.trim()) { note(ctx, out, { at: s.at + 0.18, midi: 76, length: 0.12, level: 0.16 }); note(ctx, out, { at: s.at + 0.25, midi: 83, length: 0.22, level: 0.14 }); }
-    if (!s.image) EFFECTS[s.scene]?.(ctx, out, s.at, s.duration);
+    if (!s.image || AMBIENT.has(s.scene)) EFFECTS[s.scene]?.(ctx, out, s.at, s.duration);
   });
 }
