@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -60,6 +60,12 @@ const EFFECTS = {
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
+  scamCall: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 80 : 74, length: 0.09, level: 0.12, type: 'triangle' }); },
+  scammer: (c, o, at) => note(c, o, { at, midi: 28, length: 3, level: 0.2, attack: 0.5 }),
+  afraid: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  transfer: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  hangup: (c, o, at) => { note(c, o, { at: at + 0.5, midi: 52, length: 0.12, level: 0.3 }); [79, 84, 91].forEach((m, i) => note(c, o, { at: at + 0.65 + i * 0.09, midi: m, length: 0.5, level: 0.09 })); },
+  hotline: (c, o, at) => [77, 82, 82, 77].forEach((m, i) => note(c, o, { at: at + 0.5 + i * 0.2, midi: m, length: 0.14, level: 0.13 })),
   door: (c, o, at) => [76, 83].forEach((m, i) => note(c, o, { at: at + 0.35 + i * 0.16, midi: m, length: 0.9, level: 0.06 })),
   note: (c, o, at) => { for (let i = 0; i < 7; i++) noise(c, o, { at: at + 0.5 + i * 0.13, length: 0.09, level: 0.07, from: 2600 + (i % 3) * 700, q: 1.5 }); },
   hallway: (c, o, at, len) => { for (let t = 0.2; t < len - 0.3; t += 0.92) { noise(c, o, { at: at + t, length: 0.13, level: 0.75, type: 'lowpass', from: 260, to: 90 }); noise(c, o, { at: at + t + 0.09, length: 0.05, level: 0.1, from: 1500 }); } },
@@ -70,7 +76,7 @@ const EFFECTS = {
     // Matches the lightning in the storm animation: 3.1 seconds apart, starting at 1.7.
     for (let t = 1.7; t < len - 0.3; t += 3.1) noise(c, o, { at: at + t, length: Math.min(1.8, len - t), level: 0.6, type: 'lowpass', from: 240, to: 50, attack: 0.04 });
   },
-  heart: (c, o, at, len) => { for (let t = 0.05; t < len; t += 1 / 1.15) { note(c, o, { at: at + t, midi: 33, length: 0.16, level: 0.5 }); note(c, o, { at: at + t + 0.22, midi: 30, length: 0.16, level: 0.35 }); } },
+  heart: (c, o, at, len) => { for (let t = 0.05; t < len; t += 1 / 1.15) { note(c, o, { at: at + t, midi: 33, length: 0.16, level: 0.3 }); note(c, o, { at: at + t + 0.22, midi: 30, length: 0.16, level: 0.2 }); } },
   volcano: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.35, type: 'lowpass', from: 130, to: 80, attack: 0.3 }),
   growth: (c, o, at) => [60, 62, 64, 67, 69, 72].forEach((m, i) => note(c, o, { at: at + 0.2 + i * 0.18, midi: m + 12, length: 0.25, level: 0.08, type: 'triangle' })),
   idea: (c, o, at) => [84, 88, 91, 96].forEach((m, i) => note(c, o, { at: at + 0.5 + i * 0.07, midi: m, length: 0.7, level: 0.07 })),

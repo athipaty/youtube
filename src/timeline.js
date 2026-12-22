@@ -15,7 +15,7 @@ const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห
 const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
 
 // Pairs the browser treats as two words but that read as one.
-const PAIRS = ['ข้าวกล่อง', 'หน้าห้อง', 'คุณรัก', 'เขากิน', 'คนคนนั้น', 'ความจริง', 'ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
+const PAIRS = ['เสียเงิน', 'โอนเงิน', 'บอกใคร', 'บัตรประชาชน', 'ข้าวกล่อง', 'หน้าห้อง', 'คุณรัก', 'เขากิน', 'คนคนนั้น', 'ความจริง', 'ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
 
 // Thai has no spaces between words, so let the browser find word boundaries.
 function thaiWords(text) {
@@ -44,6 +44,10 @@ function splitEvenly(phrase) {
   return [words.slice(0, best).join('').trim(), ...splitEvenly(words.slice(best).join('').trim())];
 }
 
+// Counting words such as ข้อสอง belong to the point that follows them.
+const LABEL = /^(?:ข้อ(?:ที่)?)?(?:แรก|หนึ่ง|สอง|สาม|สี่|ห้า|สุดท้าย)$/;
+const startsPoint = (p) => LABEL.test(p.split(' ')[0]);
+
 // The spaces in a Thai script mark natural pauses, so captions break there first.
 export function splitCaptions(text) {
   const phrases = [];
@@ -56,13 +60,14 @@ export function splitCaptions(text) {
       continue;
     }
     held = held ? `${held} ${part}` : part;
+    if (LABEL.test(part)) continue;
     phrases.push(held); held = '';
   }
   if (held) phrases.push(held);
   const out = [];
   let line = '';
   for (const p of phrases) {
-    if (line && visible(line) + visible(p) <= CAPTION_CHARS) { line += ` ${p}`; continue; }
+    if (line && !startsPoint(p) && visible(line) + visible(p) <= CAPTION_CHARS) { line += ` ${p}`; continue; }
     if (line) out.push(...splitEvenly(line));
     line = p;
   }

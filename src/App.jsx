@@ -69,7 +69,7 @@ function SceneRow({ scene, index, count, start, locked, onChange, onMove, onRemo
             </select>
           </label>
           <label>Big text (optional)
-            <input lang="th" value={scene.big} maxLength={40} onChange={(e) => onChange({ big: e.target.value })} />
+            <input lang="th" value={scene.big} maxLength={120} onChange={(e) => onChange({ big: e.target.value })} />
           </label>
         </div>
         <div className="scene-actions">

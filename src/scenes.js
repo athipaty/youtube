@@ -513,6 +513,83 @@ const memory = (c, t) => {
   c.globalAlpha = Math.max(0, 1 - t / 5); steam(c, 720, 945, t, 0.55); c.globalAlpha = 1;
 };
 
+function handset(c, x, y, screen) {
+  c.save(); c.translate(x, y); rrect(c, -245, -400, 490, 800, 62, '#0d0b1c'); c.save(); c.beginPath(); c.roundRect(-220, -372, 440, 744, 42); c.clip(); screen(); c.restore(); rrect(c, -62, -360, 124, 22, 11, '#0d0b1c'); c.restore();
+}
+function label(c, s, x, y, size, fill, max = 400, weight = 700) {
+  c.font = `${weight} ${size}px Kanit`; const w = c.measureText(s).width; if (w > max) c.font = `${weight} ${(size * max) / w}px Kanit`;
+  c.fillStyle = fill; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y);
+}
+
+const scamCall = (c, t) => {
+  sky(c, '#220a1c', '#5b1230', '#a02a37'); glow(c, W / 2, 720, 680, '255,70,70', 0.35 + 0.15 * Math.sin(t * 6));
+  const on = mod(t, 1.6) < 0.8 ? 1 : 0; c.save(); c.translate(Math.sin(t * 60) * 9 * on, 0);
+  handset(c, W / 2, 720, () => {
+    c.fillStyle = '#2b1530'; c.fillRect(-220, -372, 440, 744); circle(c, 0, -150, 105, '#6b3550'); label(c, '?', 0, -142, 150, '#ffd0d0');
+    label(c, 'สายแปลก', 0, 15, 66, '#fff'); label(c, 'กำลังโทรเข้า', 0, 82, 36, '#e5b5c4', 400, 400);
+    circle(c, -105, 245, 62 + 5 * on, '#ef4444'); circle(c, 105, 245, 62, '#3fbf74'); for (const x of [-105, 105]) { c.beginPath(); c.arc(x, 232, 33, 0.35, Math.PI - 0.35); c.strokeStyle = '#fff'; c.lineWidth = 15; c.lineCap = 'round'; c.stroke(); }
+  }); c.restore();
+};
+
+const scammer = (c, t) => {
+  sky(c, '#0a0712', '#2a0d1f', '#4a1220'); glow(c, W / 2, 560, 620, '255,50,50', 0.4 + 0.08 * Math.sin(t * 3));
+  for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 330 + i * 105, W, 48); }
+  c.save(); c.translate(W / 2, 800 + Math.sin(t * 1.6) * 6); c.fillStyle = '#05030a';
+  c.beginPath(); c.moveTo(-390, 600); c.bezierCurveTo(-400, 230, -260, 130, -90, 105); c.lineTo(90, 105); c.bezierCurveTo(260, 130, 400, 230, 390, 600); c.lineTo(390, 1300); c.lineTo(-390, 1300); c.fill();
+  c.beginPath(); c.ellipse(0, -80, 145, 185, 0, 0, TAU); c.fill(); rrect(c, -70, 50, 140, 110, 20, '#05030a');
+  c.beginPath(); c.moveTo(-190, -150); c.bezierCurveTo(-215, -330, 215, -330, 190, -150); c.fill(); c.beginPath(); c.ellipse(0, -150, 205, 36, 0, 0, TAU); c.fill();
+  const b = mod(t, 3.3) < 0.12 ? 0.1 : 1; for (const e of [-55, 55]) { glow(c, e, -85, 60, '255,60,60', 0.8); c.beginPath(); c.ellipse(e, -85, 24, 9 * b, e > 0 ? -0.25 : 0.25, 0, TAU); c.fillStyle = '#ff5a5a'; c.fill(); }
+  c.beginPath(); c.arc(0, -20, 58, 0.25, Math.PI - 0.25); c.strokeStyle = '#ff5a5a'; c.lineWidth = 9; c.lineCap = 'round'; c.stroke();
+  c.save(); c.translate(165, -60); c.rotate(0.2); rrect(c, -34, -115, 68, 230, 16, '#1d1a2e'); rrect(c, -27, -100, 54, 190, 8, '#7fd6f2'); c.restore(); circle(c, 182, 10, 48, '#05030a'); line(c, [[190, 30], [320, 230], [300, 420]], '#05030a', 90); c.restore();
+};
+
+const granny = (worried) => (c, t) => {
+  if (worried) sky(c, '#2a2348', '#5d3a63', '#a05a68'); else sky(c, '#f4c98a', '#eda077', '#a8627a');
+  glow(c, W / 2, 620, 640, worried ? '255,120,120' : '255,245,200', worried ? 0.3 : 0.65); const sh = worried ? Math.sin(t * 34) * 4 : 0;
+  person(c, W / 2 + sh, 810, 1.7, t, { shirt: '#c9785f', hair: '#d8d3dd', bun: true, glasses: true, mood: worried ? -1 : 1 });
+  c.fillStyle = '#c9785f'; c.fillRect(W / 2 + sh - 255, 1360, 510, 570);
+  if (worried) { const k = mod(t * 0.7, 1); c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(385, 580 + k * 130, 13, 21, 0, 0, TAU); c.fillStyle = '#9be2ff'; c.fill(); c.globalAlpha = 1; c.save(); c.translate(715 + sh, 670); c.rotate(0.15); rrect(c, -38, -125, 76, 250, 18, '#1d1a2e'); c.restore(); circle(c, 728 + sh, 735, 52, '#f3bf98'); line(c, [[740 + sh, 775], [845 + sh, 990], [735 + sh, 1230]], '#c9785f', 100); }
+};
+const teacher = granny(false), afraid = granny(true);
+
+const transfer = (c, t, p, text) => {
+  sky(c, '#2a0f24', '#6a1c37', '#b5413f'); glow(c, W / 2, 740, 660, '255,120,90', 0.4);
+  handset(c, W / 2, 720, () => {
+    c.fillStyle = '#f7f4fb'; c.fillRect(-220, -372, 440, 744); c.fillStyle = '#5a3d9a'; c.fillRect(-220, -372, 440, 140); label(c, 'โอนเงิน', 0, -285, 54, '#fff');
+    label(c, 'จำนวนเงิน', 0, -165, 36, '#7a7390', 400, 400); label(c, text || '850,000', 0, -85, 92, '#d6293e', 390); rrect(c, -180, -10, 360, 3, 1, '#ddd6ea'); label(c, 'บัญชีใครก็ไม่รู้', 0, 50, 38, '#4b4560');
+    rrect(c, -170, 165, 340, 110, 30, '#e5384d'); label(c, 'ยืนยัน', 0, 222, 58, '#fff');
+  });
+  const y = lerp(1210, 985, easeOut(t / Math.max(2, 2.4))) + Math.sin(t * 38) * 5; c.save(); c.translate(610 + Math.sin(t * 31) * 5, y); c.rotate(-0.25); rrect(c, -38, -20, 76, 330, 38, '#f3bf98'); rrect(c, -24, -8, 48, 48, 22, '#ffdcc4'); c.restore();
+};
+
+const family = (c, t) => {
+  sky(c, '#ffd28a', '#f39b72', '#a55a78'); glow(c, W / 2, 560, 700, '255,250,205', 0.75);
+  person(c, 330, 850, 1.22, t, { shirt: '#c9785f', hair: '#d8d3dd', bun: true, glasses: true, seed: 1 }); person(c, 760, 870, 1.12, t, { shirt: '#4f9fd1', hair: '#3a2433', long: true, seed: 2 });
+  c.fillStyle = '#c9785f'; c.fillRect(147, 1245, 366, 700); c.fillStyle = '#4f9fd1'; c.fillRect(592, 1232, 336, 700);
+};
+
+const hangup = (c, t) => {
+  sky(c, '#0f3a40', '#1c7a70', '#7fc98a'); const hit = easeBack((t - 0.5) / 0.35);
+  handset(c, W / 2, 720, () => { c.fillStyle = '#163238'; c.fillRect(-220, -372, 440, 744); label(c, t > 0.5 ? 'วางสายแล้ว' : 'กำลังคุยสาย', 0, -160, 64, '#fff'); label(c, 'สายแปลก', 0, -90, 38, '#a9cfcb', 400, 400); circle(c, 0, 150, 105 - (t > 0.5 && t < 0.7 ? 14 : 0), '#ef4444'); c.beginPath(); c.arc(0, 180, 52, Math.PI + 0.35, -0.35); c.strokeStyle = '#fff'; c.lineWidth = 24; c.lineCap = 'round'; c.stroke(); });
+  if (t > 0.5) { c.save(); c.translate(800, 440); c.scale(hit, hit); circle(c, 0, 0, 118, '#fff'); circle(c, 0, 0, 102, '#35b56a'); line(c, [[-48, 4], [-12, 42], [54, -38]], '#fff', 27); c.restore(); }
+  for (let i = 0; i < 14; i++) { const k = (t - 0.5) / 0.9; if (k <= 0 || k >= 1) break; const a = (i / 14) * TAU; circle(c, W / 2 + Math.cos(a) * 520 * k, 870 + Math.sin(a) * 420 * k, 14 * (1 - k), '#ffe58a'); }
+};
+
+// Big text becomes a list: the title first, then one point after each "|".
+const checklist = (c, t, p, text) => {
+  sky(c, '#1b2458', '#3a3c8c', '#6a4b9c'); const [title, ...points] = (text || 'จำไว้|ข้อหนึ่ง|ข้อสอง|ข้อสาม').split('|').map((s) => s.trim());
+  rrect(c, 85, 235, 910, 900, 44, 'rgba(10,10,45,.35)'); rrect(c, 75, 220, 910, 900, 44, '#fffaf0'); rrect(c, 75, 220, 910, 190, 44, '#e8463f'); c.fillStyle = '#e8463f'; c.fillRect(75, 330, 910, 80); label(c, title, W / 2, 318, 92, '#fff', 820);
+  const gap = 640 / Math.max(3, points.length);
+  points.slice(0, 5).forEach((s, i) => { const k = easeBack((p - 0.22 - (i * 0.45) / points.length) / 0.05); if (k <= 0) return; const y = 420 + gap * (i + 0.55); c.save(); c.translate(190, y); c.scale(k, k); circle(c, 0, 0, 62, '#ffc83d'); label(c, String(i + 1), 0, 4, 78, '#3a2a10'); c.restore(); c.globalAlpha = clamp(k); c.font = '700 82px Kanit'; const w = c.measureText(s).width; if (w > 660) c.font = `700 ${(82 * 660) / w}px Kanit`; c.fillStyle = '#2b2450'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, 285, y + 4); c.globalAlpha = 1; });
+};
+
+// Big text is the number, or "heading|number".
+const hotline = (c, t, p, text) => {
+  const [head, number] = text?.includes('|') ? text.split('|').map((s) => s.trim()) : ['โทรทันที', text || '1441'];
+  sky(c, '#0c2f5c', '#1766a8', '#4fb3d9'); for (let i = 0; i < 4; i++) { const k = mod(t * 0.45 + i / 4, 1); c.beginPath(); c.arc(W / 2, 700, 250 + k * 520, 0, TAU); c.strokeStyle = `rgba(255,255,255,${0.35 * (1 - k)})`; c.lineWidth = 12; c.stroke(); }
+  const k = easeBack(t / 0.6) * (1 + 0.025 * Math.sin(t * 5)); c.save(); c.translate(W / 2, 700); c.scale(k, k); rrect(c, -430, -255, 860, 520, 60, '#fff'); rrect(c, -430, -255, 860, 150, 60, '#e8463f'); c.fillStyle = '#e8463f'; c.fillRect(-430, -180, 860, 75); label(c, head, 0, -178, 88, '#fff', 780); label(c, number, 0, 85, 330, '#123a6b', 780); c.restore();
+};
+
 const meal = (c, t) => {
   sky(c, '#f6b26b', '#ef8a6a', '#a34f6c'); glow(c, W / 2, 520, 720, '255,245,195', 0.75);
   for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 330 + Math.sin(i * 0.8) * 26; circle(c, x, y, 15 + 2 * Math.sin(t * 3 + i), '#fff0b5'); glow(c, x, y, 55, '255,240,170', 0.6); }
@@ -599,6 +676,15 @@ export const SCENES = {
   auntie: { name: 'Kind auntie', draw: auntie, words: ['ป้า', 'ยาย', 'คุณยาย'] },
   crying: { name: 'Young man in tears', draw: crying, words: ['น้ำตา', 'ร้องไห้', 'เสียใจ'] },
   memory: { name: 'Memory of someone', draw: memory, words: ['คิดถึง', 'จากไป', 'ความทรงจำ', 'ลูกชาย'] },
+  scamCall: { name: 'Unknown caller', draw: scamCall, words: ['สายแปลก', 'เบอร์แปลก', 'คอลเซ็นเตอร์'] },
+  scammer: { name: 'Scammer', draw: scammer, words: ['มิจฉาชีพ', 'โกง', 'หลอก'] },
+  teacher: { name: 'Older woman', draw: teacher, words: ['ครู', 'เกษียณ'] },
+  afraid: { name: 'Older woman, afraid', draw: afraid, words: ['มือสั่น', 'ตกใจ'] },
+  transfer: { name: 'Money transfer (shows the big text)', draw: transfer, ownText: true, words: ['โอนเงิน'] },
+  family: { name: 'Granddaughter and grandma', draw: family, words: ['หลาน', 'คนในบ้าน'] },
+  hangup: { name: 'Hang up', draw: hangup, words: ['วางสาย'] },
+  checklist: { name: 'Checklist (big text: title|one|two)', draw: checklist, ownText: true, words: ['ข้อ', 'วิธี', 'สรุป'] },
+  hotline: { name: 'Phone number (shows the big text)', draw: hotline, ownText: true, words: ['สายด่วน'] },
   meal: { name: 'Sharing a meal', draw: meal, words: ['กินข้าว', 'อาหาร', 'อิ่ม', 'มื้อ'] },
   walkBlue: { name: 'Person walking (blue)', draw: walkBlue, words: [] },
   jar: { name: 'Woman saving coins', draw: jar, words: ['ขวดโหล', 'หยอด', 'กระปุก', 'เหรียญ'] },
