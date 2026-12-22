@@ -9,7 +9,7 @@ let n = 0;
 export const newScene = (text = '', extra = {}) => ({ id: `${Date.now().toString(36)}-${n++}`, text, scene: pickScene(text), auto: true, big: '', ...extra });
 
 export const sampleProject = () => ({
-  title: 'ดวงจันทร์กำลังหนีเรา', voice: VOICES[0][0], rate: 1.1,
+  title: 'ดวงจันทร์กำลังหนีเรา', voice: VOICES[0][0], rate: 1.1, music: true, effects: true,
   scenes: [
     newScene('รู้ไหมว่า ดวงจันทร์กำลังค่อยๆ หนีไปจากเรา', { scene: 'moon', auto: false, big: 'ดวงจันทร์กำลังหนี!' }),
     newScene('ทุกปี ดวงจันทร์จะโคจรห่างจากโลกออกไป ประมาณ 3.8 เซนติเมตร', { scene: 'earth', auto: false, big: '3.8 ซม. ต่อปี' }),
@@ -20,7 +20,8 @@ export const sampleProject = () => ({
 });
 
 export function loadProject() {
-  try { const p = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(p?.scenes) && p.scenes.length) return p; } catch { /* start from the sample */ }
+  try { const p = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(p?.scenes) && p.scenes.length) return { music: true, effects: true, ...p }; } catch { /* start from the sample */ }
   return sampleProject();
 }
-export const saveProject = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage is full or blocked */ } };
+// Returns false when the browser has no room left, which many uploaded photos can cause.
+export const saveProject = (p) => { try { localStorage.setItem(KEY, JSON.stringify(p)); return true; } catch { return false; } };

@@ -13,34 +13,62 @@ const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห
 // Numbers also stay with their unit (18 ชั่วโมง).
 const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
 
-// Thai has no spaces between words, so let the browser find word boundaries
-// and never cut a caption in the middle of a word.
-export function splitCaptions(text) {
-  const words = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text.replace(/\s+/g, ' ').trim())].map((s) => s.segment);
+// Pairs the browser treats as two words but that read as one.
+const PAIRS = ['ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
+
+// Thai has no spaces between words, so let the browser find word boundaries.
+function thaiWords(text) {
   const out = [];
-  let cur = [];
-  const flush = (keep = []) => { const line = cur.join('').trim(); if (line) out.push(line); cur = keep; };
-  for (const w of words) {
-    const last = cur.findLast((x) => x !== ' ');
-    if (w === ' ' && visible(cur.join('')) >= CAPTION_CHARS * 0.5 && !leads(last)) { flush(); continue; }
-    // Thai repeat mark and punctuation stay attached to the word before them.
-    if (cur.length && !/^[ๆฯ!?.,%"”)\s]+$/.test(w) && visible(cur.join('') + w) > CAPTION_CHARS) {
-      // Carry a leading word over to the next caption with the word it belongs to.
-      const from = cur.lastIndexOf(last);
-      if (leads(last) && from > 0) { const carried = cur.splice(from); flush(carried); } else flush();
-    }
-    cur.push(w);
+  for (const { segment: w } of new Intl.Segmenter('th', { granularity: 'word' }).segment(text)) {
+    const last = out.at(-1);
+    // Repeat marks and punctuation stay attached to the word before them.
+    if (last && (/^[ๆฯ!?.,%"”)\s]+$/.test(w) || PAIRS.some((x) => x.startsWith(last + w)))) out[out.length - 1] += w;
+    else out.push(w);
   }
-  flush();
-  // Avoid leaving one tiny word alone on screen.
-  if (out.length > 1 && visible(out.at(-1)) < 4) { const last = out.pop(); out[out.length - 1] += ` ${last}`; }
+  return out;
+}
+
+// Cuts one long phrase into parts of similar length, never inside a word.
+function splitEvenly(phrase) {
+  const count = Math.ceil(visible(phrase) / CAPTION_CHARS);
+  if (count < 2) return [phrase];
+  const words = thaiWords(phrase), target = visible(phrase) / count;
+  let best = 0, score = Infinity, head = '';
+  for (let i = 1; i < words.length; i++) {
+    head += words[i - 1];
+    const cost = Math.abs(visible(head) - target) + (leads(words[i - 1].trim()) ? 6 : 0) + (visible(head) > CAPTION_CHARS ? 4 : 0);
+    if (cost < score) { score = cost; best = i; }
+  }
+  if (!best) return [phrase];
+  return [words.slice(0, best).join('').trim(), ...splitEvenly(words.slice(best).join('').trim())];
+}
+
+// The spaces in a Thai script mark natural pauses, so captions break there first.
+export function splitCaptions(text) {
+  const phrases = [];
+  let held = '';
+  for (const part of text.trim().split(/\s+/)) {
+    held = held ? `${held} ${part}` : part;
+    if (/^[\d,.]+$/.test(part)) continue; // keep a number with its unit
+    phrases.push(held); held = '';
+  }
+  if (held) phrases.push(held);
+  const out = [];
+  let line = '';
+  for (const p of phrases) {
+    if (line && visible(line) + visible(p) <= CAPTION_CHARS) { line += ` ${p}`; continue; }
+    if (line) out.push(...splitEvenly(line));
+    line = p;
+  }
+  if (line) out.push(...splitEvenly(line));
   return out;
 }
 
 const estimate = (text, rate) => Math.max(1.5, visible(text) / (11 * rate));
 
 // narration: a map from scene id to { buffer, start, end } where start/end bound the audible speech.
-export function buildTimeline(project, narration) {
+// images: looks up a loaded photo by its address.
+export function buildTimeline(project, narration, images = () => undefined) {
   let at = 0;
   const items = project.scenes.filter((s) => s.text.trim()).map((s) => {
     const n = narration[s.id];
@@ -52,7 +80,7 @@ export function buildTimeline(project, narration) {
     let c = start;
     const captions = parts.map((p) => { const from = c; c += ((visible(p) + 1) / total) * (end - start); return { text: p, from, to: c }; });
     if (captions.length) captions.at(-1).to = duration;
-    const item = { ...s, at, duration, captions, buffer: n?.buffer };
+    const item = { ...s, at, duration, captions, buffer: n?.buffer, speechStart: start, speechEnd: end, mood: s.scene, image: s.photo && images(s.photo.url) };
     at += duration;
     return item;
   });
@@ -71,10 +99,49 @@ function outlined(c, text, x, y, fill, stroke, width) {
   c.fillStyle = fill; c.fillText(text, x, y);
 }
 
-function drawScene(c, item, local) {
+// Slowly pushes across a photo so that it feels filmed. Neighbouring scenes move in different directions.
+function drawPhoto(c, img, p, i) {
+  const zoom = 1.06 + 0.14 * (i % 2 ? 1 - p : p);
+  const k = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom, w = img.naturalWidth * k, h = img.naturalHeight * k;
+  const pan = (i % 2 ? 1 : -1) * (p - 0.5) * Math.min(260, (w - W) * 0.7);
+  c.drawImage(img, (W - w) / 2 + pan, (H - h) / 2, w, h);
+  const g = c.createRadialGradient(W / 2, 850, 500, W / 2, 960, 1250);
+  g.addColorStop(0, 'rgba(20,12,45,.08)'); g.addColorStop(1, 'rgba(20,12,45,.7)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const top = c.createLinearGradient(0, 0, 0, 480); top.addColorStop(0, 'rgba(20,12,45,.55)'); top.addColorStop(1, 'rgba(20,12,45,0)');
+  c.fillStyle = top; c.fillRect(0, 0, W, 480);
+}
+
+function drawScene(c, item, local, i) {
+  const p = Math.min(1, local / item.duration);
   c.save();
-  (SCENES[item.scene] || SCENES.burst).draw(c, local, Math.min(1, local / item.duration));
+  if (item.image) drawPhoto(c, item.image, p, i);
+  else {
+    // A slow camera push, plus a short shake when lightning strikes.
+    const z = 1 + 0.06 * (i % 2 ? 1 - p : p), hit = item.scene === 'storm' ? (local + 1.4) % 3.1 : 9;
+    const shake = hit < 0.35 ? (1 - hit / 0.35) * 16 : 0;
+    const zoom = z + (shake ? 0.035 : 0);
+    c.translate(W / 2 + shake * Math.sin(local * 90), 760 + shake * Math.cos(local * 77)); c.scale(zoom, zoom); c.translate(-W / 2, -760);
+    (SCENES[item.scene] || SCENES.burst).draw(c, local, p);
+  }
   c.restore();
+}
+
+// Three ways to change scene, used in turn.
+function transition(c, items, i, local) {
+  const k = easeOut(local / FADE), from = () => drawScene(c, items[i - 1], items[i - 1].duration + local, i - 1), to = () => drawScene(c, items[i], local, i);
+  if (i % 3 === 1) { from(); c.save(); c.beginPath(); c.arc(W / 2, 760, 1500 * k, 0, Math.PI * 2); c.clip(); to(); c.restore(); }
+  else if (i % 3 === 2) { c.save(); c.translate(-W * k, 0); c.beginPath(); c.rect(0, 0, W, H); c.clip(); from(); c.restore(); c.save(); c.translate(W * (1 - k), 0); c.beginPath(); c.rect(0, 0, W, H); c.clip(); to(); c.restore(); }
+  else { to(); c.fillStyle = `rgba(255,246,225,${0.85 * (1 - k)})`; c.fillRect(0, 0, W, H); }
+}
+
+// Sparks fly out from the big text when it appears.
+function sparks(c, local) {
+  const k = (local - 0.15) / 0.7; if (k <= 0 || k >= 1) return;
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2, d = 150 + 330 * easeOut(k) * (0.7 + 0.3 * Math.sin(i * 5));
+    c.beginPath(); c.arc(W / 2 + Math.cos(a) * d * 1.25, 270 + Math.sin(a) * d * 0.55, 13 * (1 - k), 0, Math.PI * 2);
+    c.fillStyle = ['#ffd95f', '#ff8d7a', '#fff'][i % 3]; c.fill();
+  }
 }
 
 export function drawFrame(c, timeline, time) {
@@ -84,12 +151,7 @@ export function drawFrame(c, timeline, time) {
   if (i < 0) i = items.length - 1;
   const item = items[i], local = Math.max(0, time - item.at);
 
-  if (i > 0 && local < FADE) {
-    // The new scene opens as a growing circle over the end of the last one.
-    drawScene(c, items[i - 1], items[i - 1].duration + local);
-    c.save(); c.beginPath(); c.arc(W / 2, 760, 1500 * easeOut(local / FADE), 0, Math.PI * 2); c.clip();
-    drawScene(c, item, local); c.restore();
-  } else drawScene(c, item, local);
+  if (i > 0 && local < FADE) transition(c, items, i, local); else drawScene(c, item, local, i);
 
   // Darken behind the caption so it stays readable on bright scenes.
   const g = c.createLinearGradient(0, 1120, 0, 1620);
@@ -97,6 +159,7 @@ export function drawFrame(c, timeline, time) {
   c.fillStyle = g; c.fillRect(0, 1120, W, 500);
 
   if (item.big?.trim()) {
+    sparks(c, local);
     const k = easeOut((local - 0.15) / 0.35);
     if (k > 0) {
       c.save(); c.globalAlpha = k; c.translate(W / 2, 270); c.scale(0.7 + 0.3 * k, 0.7 + 0.3 * k);

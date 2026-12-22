@@ -1,0 +1,83 @@
+// Music and sound effects are made from scratch here, so there is no copyright to worry about.
+const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+const BEAT = 60 / 84, BAR = BEAT * 4;
+const TENSE = new Set(['storm', 'volcano', 'heart']);
+const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
+const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
+
+function note(ctx, out, { at, midi, length, level, type = 'sine', attack = 0.01, cutoff }) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = hz(midi);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + attack);
+  g.gain.setTargetAtTime(0, at + Math.max(attack, length * 0.55), length * 0.18);
+  if (cutoff) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff; o.connect(f).connect(g); } else o.connect(g);
+  g.connect(out); o.start(at); o.stop(at + length * 1.6);
+}
+
+let noiseData;
+function noise(ctx, out, { at, length, level, type = 'bandpass', from, to = from, q = 1, attack = 0.005 }) {
+  if (!noiseData) { noiseData = new Float32Array(48000 * 2); for (let i = 0; i < noiseData.length; i++) noiseData[i] = Math.random() * 2 - 1; }
+  const b = ctx.createBuffer(1, noiseData.length, 48000); b.copyToChannel(noiseData, 0);
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = b; s.loop = true; f.type = type; f.Q.value = q;
+  f.frequency.setValueAtTime(from, at); f.frequency.exponentialRampToValueAtTime(to, at + length);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + attack); g.gain.linearRampToValueAtTime(0, at + length);
+  s.connect(f).connect(g).connect(out); s.start(at); s.stop(at + length);
+}
+
+export function addMusic(ctx, destination, timeline) {
+  const { items, duration } = timeline;
+  const bus = ctx.createGain(), tone = ctx.createBiquadFilter(), echo = ctx.createDelay(1), feedback = ctx.createGain(), wet = ctx.createGain();
+  tone.type = 'lowpass'; tone.frequency.value = 3800; echo.delayTime.value = BEAT * 0.75; feedback.gain.value = 0.32; wet.gain.value = 0.35;
+  bus.connect(tone); tone.connect(echo).connect(feedback).connect(echo); echo.connect(wet);
+  const level = ctx.createGain(); tone.connect(level); wet.connect(level); level.connect(destination);
+  // Loud between sentences, quieter while the narrator speaks.
+  level.gain.setValueAtTime(0.9, 0);
+  for (const s of items) {
+    level.gain.setTargetAtTime(0.45, Math.max(0, s.at + s.speechStart - 0.1), 0.12);
+    level.gain.setTargetAtTime(0.9, s.at + s.speechEnd, 0.2);
+  }
+  level.gain.setTargetAtTime(0, Math.max(0, duration - 1), 0.3);
+
+  for (let bar = 0; bar * BAR < duration; bar++) {
+    const at = bar * BAR, scene = items.findLast((s) => s.at <= at + BAR / 2) || items[0];
+    const tense = TENSE.has(scene.mood), chord = (tense ? TENSE_CHORDS : WARM_CHORDS)[bar % 4];
+    chord.forEach((m) => note(ctx, bus, { at, midi: m + (tense ? 0 : 12), length: BAR, level: 0.05, type: 'triangle', attack: 0.5, cutoff: tense ? 700 : 1500 }));
+    note(ctx, bus, { at, midi: chord[0] - 12, length: BAR * 0.9, level: 0.16, attack: 0.04 });
+    if (tense) {
+      for (let i = 0; i < 8; i++) note(ctx, bus, { at: at + i * BEAT / 2, midi: chord[0], length: 0.22, level: i % 4 ? 0.07 : 0.13, type: 'sawtooth', cutoff: 420 });
+    } else {
+      [0, 2, 1, 3, 2, 3, 1, 2].forEach((n, i) => note(ctx, bus, { at: at + i * BEAT / 2, midi: chord[n] + 24, length: 0.55, level: i % 2 ? 0.045 : 0.075, type: 'triangle' }));
+    }
+    if (bar > 1) for (let i = 0; i < 4; i++) {
+      if (i % 2 === 0) note(ctx, bus, { at: at + i * BEAT, midi: 31, length: 0.2, level: 0.26, attack: 0.004 });
+      noise(ctx, bus, { at: at + (i + 0.5) * BEAT, length: 0.05, level: 0.05, type: 'highpass', from: 6500 });
+    }
+  }
+}
+
+const EFFECTS = {
+  money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
+  jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
+  letter: (c, o, at) => [72, 76, 79, 83, 88].forEach((m, i) => note(c, o, { at: at + 1 + i * 0.16, midi: m, length: 1, level: 0.07 })),
+  clock: (c, o, at, len) => { for (let t = 0; t < len; t += 0.5) noise(c, o, { at: at + t, length: 0.025, level: 0.22, from: (t * 2) % 2 ? 2600 : 3400, q: 6 }); },
+  storm: (c, o, at, len) => {
+    noise(c, o, { at, length: len, level: 0.045, type: 'highpass', from: 2500, attack: 0.5 });
+    // Matches the lightning in the storm animation: 3.1 seconds apart, starting at 1.7.
+    for (let t = 1.7; t < len - 0.3; t += 3.1) noise(c, o, { at: at + t, length: Math.min(1.8, len - t), level: 0.6, type: 'lowpass', from: 240, to: 50, attack: 0.04 });
+  },
+  heart: (c, o, at, len) => { for (let t = 0.05; t < len; t += 1 / 1.15) { note(c, o, { at: at + t, midi: 33, length: 0.16, level: 0.5 }); note(c, o, { at: at + t + 0.22, midi: 30, length: 0.16, level: 0.35 }); } },
+  volcano: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.35, type: 'lowpass', from: 130, to: 80, attack: 0.3 }),
+  growth: (c, o, at) => [60, 62, 64, 67, 69, 72].forEach((m, i) => note(c, o, { at: at + 0.2 + i * 0.18, midi: m + 12, length: 0.25, level: 0.08, type: 'triangle' })),
+  idea: (c, o, at) => [84, 88, 91, 96].forEach((m, i) => note(c, o, { at: at + 0.5 + i * 0.07, midi: m, length: 0.7, level: 0.07 })),
+  ocean: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.08, type: 'lowpass', from: 900, to: 400, attack: 1 }),
+  rocket: (c, o, at) => noise(c, o, { at, length: 2, level: 0.35, type: 'lowpass', from: 200, to: 900, attack: 0.4 }),
+};
+
+export function addEffects(ctx, out, timeline) {
+  timeline.items.forEach((s, i) => {
+    if (i) noise(ctx, out, { at: Math.max(0, s.at - 0.12), length: 0.5, level: 0.16, from: 400, to: 3200, q: 0.8, attack: 0.2 });
+    if (s.big?.trim()) { note(ctx, out, { at: s.at + 0.18, midi: 76, length: 0.12, level: 0.16 }); note(ctx, out, { at: s.at + 0.25, midi: 83, length: 0.22, level: 0.14 }); }
+    if (!s.image) EFFECTS[s.scene]?.(ctx, out, s.at, s.duration);
+  });
+}

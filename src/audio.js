@@ -1,3 +1,5 @@
+import { addEffects, addMusic } from './sound.js';
+
 const RATE = 48000;
 let shared;
 export function audioContext() { return (shared ??= new AudioContext({ sampleRate: RATE })); }
@@ -31,11 +33,18 @@ export async function narrate(scene, project, password) {
   cache.set(key, { buffer, ...speechBounds(buffer) });
 }
 
-export function mixdown(timeline) {
+// The preview and the finished video both use this mix, so they sound the same.
+export function mixdown(timeline, { music, effects }) {
   const ctx = new OfflineAudioContext(2, Math.ceil(timeline.duration * RATE), RATE);
+  const master = ctx.createDynamicsCompressor();
+  master.threshold.value = -6; master.knee.value = 4; master.ratio.value = 12; master.attack.value = 0.002; master.release.value = 0.15;
+  const trim = ctx.createGain(); trim.gain.value = 0.85;
+  master.connect(trim).connect(ctx.destination);
   for (const item of timeline.items) {
     if (!item.buffer) continue;
-    const src = ctx.createBufferSource(); src.buffer = item.buffer; src.connect(ctx.destination); src.start(item.at);
+    const src = ctx.createBufferSource(); src.buffer = item.buffer; src.connect(master); src.start(item.at);
   }
+  if (music) { const g = ctx.createGain(); g.gain.value = 0.5; g.connect(master); addMusic(ctx, g, timeline); }
+  if (effects) { const g = ctx.createGain(); g.gain.value = 0.6; g.connect(master); addEffects(ctx, g, timeline); }
   return ctx.startRendering();
 }

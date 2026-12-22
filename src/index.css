@@ -48,3 +48,11 @@ progress { width: 100%; accent-color: var(--gold); }
   .thumb { width: 72px; height: 88px; }
   .scene-options { grid-template-columns: minmax(0, 1fr); }
 }
+img.thumb { object-fit: cover; }
+.checks label { flex: 0 1 auto; display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 16px; min-height: 32px; }
+.checks input { width: 20px; height: 20px; accent-color: var(--gold); }
+.picker { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.picker .row input { flex: 1; min-width: 0; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 360px; overflow: auto; padding: 4px; }
+.photos button { padding: 0; aspect-ratio: 3 / 4; overflow: hidden; }
+.photos img { width: 100%; height: 100%; object-fit: cover; display: block; }

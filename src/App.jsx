@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SCENES, W, H, pickScene } from './scenes.js';
 import { buildTimeline, drawFrame } from './timeline.js';
-import { audioContext, audioKey, cached, narrate } from './audio.js';
+import { audioContext, audioKey, cached, mixdown, narrate } from './audio.js';
 import { exportVideo } from './exportVideo.js';
+import { loadImage, loadedImage, readUpload, searchPhotos } from './photos.js';
 import { VOICES, loadProject, newScene, saveProject } from './project.js';
 
 const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -16,11 +17,45 @@ function SceneThumb({ scene }) {
   return <canvas ref={ref} width="108" height="132" className="thumb" aria-hidden="true" />;
 }
 
+function PhotoPicker({ scene, onPick, onClose }) {
+  const [query, setQuery] = useState('');
+  const [found, setFound] = useState(null);
+  const [state, setState] = useState('');
+  const pick = async (get) => {
+    setState('Loading the photo');
+    try { const photo = await get(); await loadImage(photo); onPick(photo); onClose(); } catch (e) { setState(e.message); }
+  };
+  const search = async (e) => {
+    e.preventDefault(); if (!query.trim()) return;
+    setState('Searching'); setFound(null);
+    try { const list = await searchPhotos(query.trim()); setFound(list); setState(list.length ? '' : 'No free photos found. Try a simpler English word.'); }
+    catch (err) { setState(err instanceof TypeError ? 'Could not reach the photo library. Check your connection.' : err.message); }
+  };
+  return (
+    <div className="picker">
+      <form className="row" onSubmit={search}>
+        <input value={query} aria-label="Search free photos" placeholder="Search in English, such as coins" onChange={(e) => setQuery(e.target.value)} />
+        <button>Search</button>
+      </form>
+      <label>Or use your own photo<input type="file" accept="image/*" onChange={(e) => e.target.files[0] && pick(() => readUpload(e.target.files[0]))} /></label>
+      {state && <p className="note" role="status">{state}</p>}
+      {found?.length > 0 && <div className="photos">{found.map((p) => (
+        <button key={p.page} title={`${p.title}, ${p.license}`} aria-label={p.title} onClick={() => pick(async () => p)}><img src={p.url} alt="" loading="lazy" /></button>
+      ))}</div>}
+      <div className="row">
+        {scene.photo && <button onClick={() => { onPick(undefined); onClose(); }}>Remove photo</button>}
+        <button onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}
+
 function SceneRow({ scene, index, count, start, locked, onChange, onMove, onRemove, onShow }) {
+  const [picking, setPicking] = useState(false);
   return (
     <li className="scene">
       <button className="thumb-button" onClick={onShow} aria-label={`Show scene ${index + 1} in the preview`}>
-        <SceneThumb scene={scene.scene} /><span>{start == null ? '–' : clockText(start)}</span>
+        {scene.photo ? <img className="thumb" src={scene.photo.url} alt="" /> : <SceneThumb scene={scene.scene} />}<span>{start == null ? '–' : clockText(start)}</span>
       </button>
       <fieldset className="fields" disabled={locked}>
         <textarea lang="th" rows={3} maxLength={600} value={scene.text} aria-label={`Scene ${index + 1} narration`} placeholder="พิมพ์บทพูดของฉากนี้"
@@ -38,10 +73,12 @@ function SceneRow({ scene, index, count, start, locked, onChange, onMove, onRemo
           </label>
         </div>
         <div className="scene-actions">
+          <button onClick={() => setPicking(!picking)}>{scene.photo ? 'Change photo' : 'Use a photo'}</button>
           <button disabled={index === 0} onClick={() => onMove(-1)}>Move up</button>
           <button disabled={index === count - 1} onClick={() => onMove(1)}>Move down</button>
           <button disabled={count === 1} onClick={onRemove}>Delete</button>
         </div>
+        {picking && <PhotoPicker scene={scene} onPick={(photo) => onChange({ photo })} onClose={() => setPicking(false)} />}
       </fieldset>
     </li>
   );
@@ -58,14 +95,22 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [result, setResult] = useState(null);
-  const canvas = useRef(null), sources = useRef([]), abort = useRef(null), timeRef = useRef(0);
+  const canvas = useRef(null), sources = useRef([]), abort = useRef(null), timeRef = useRef(0), mix = useRef(null), latest = useRef(null);
 
-  useEffect(() => saveProject(project), [project]);
+  const [unsaved, setUnsaved] = useState(false);
+  useEffect(() => setUnsaved(!saveProject(project)), [project]);
+  // Photos chosen on an earlier visit need loading again.
+  const photoUrls = project.scenes.map((s) => s.photo?.url).filter(Boolean).join('\n');
+  useEffect(() => {
+    const todo = project.scenes.map((s) => s.photo).filter((p) => p && !loadedImage(p.url));
+    if (todo.length) Promise.all(todo.map(loadImage)).catch((e) => setError(e.message)).finally(() => setRevision((r) => r + 1));
+  }, [photoUrls]);
   const timeline = useMemo(() => {
     const voices = {};
     for (const s of project.scenes) { const n = cached(audioKey(s, project)); if (n) voices[s.id] = n; }
-    return buildTimeline(project, voices);
+    return buildTimeline(project, voices, loadedImage);
   }, [project, revision]);
+  const photosReady = timeline.items.every((s) => !s.photo || s.image);
   const missing = timeline.items.filter((s) => !s.buffer).length;
 
   const paint = useCallback((t) => {
@@ -77,7 +122,7 @@ export default function App() {
   const seek = (t) => { stop(); timeRef.current = t; setTime(t); paint(t); };
 
   // Any edit stops playback and makes the last export out of date.
-  useEffect(() => { stop(); setResult(null); const t = Math.min(timeRef.current, timeline.duration); timeRef.current = t; setTime(t); }, [timeline, stop]);
+  useEffect(() => { stop(); mix.current = null; latest.current = null; setResult(null); const t = Math.min(timeRef.current, timeline.duration); timeRef.current = t; setTime(t); }, [timeline, stop]);
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
   useEffect(() => { document.fonts.load('700 90px Kanit', 'กA').then(() => paint(timeRef.current)); }, [paint]);
 
@@ -85,10 +130,8 @@ export default function App() {
     if (!playing) return;
     const ctx = audioContext(), from = timeRef.current, t0 = ctx.currentTime + 0.05;
     let raf;
-    sources.current = timeline.items.filter((s) => s.buffer && s.at + s.buffer.duration > from).map((s) => {
-      const src = ctx.createBufferSource(); src.buffer = s.buffer; src.connect(ctx.destination);
-      src.start(t0 + Math.max(0, s.at - from), Math.max(0, from - s.at)); return src;
-    });
+    const src = ctx.createBufferSource(); src.buffer = mix.current; src.connect(ctx.destination);
+    src.start(t0, Math.min(from, mix.current.duration)); sources.current = [src];
     const loop = () => {
       const t = Math.max(from, from + ctx.currentTime - t0);
       if (t >= timeline.duration) { timeRef.current = 0; setTime(0); paint(0); stop(); return; }
@@ -115,14 +158,21 @@ export default function App() {
   async function makeVideo() {
     setError(''); stop(); abort.current = new AbortController(); setBusy({ kind: 'export', done: 0 });
     try {
-      const { blob, ext } = await exportVideo(timeline, { signal: abort.current.signal, onProgress: (done) => setBusy({ kind: 'export', done }) });
+      const { blob, ext } = await exportVideo(timeline, { sound: project, signal: abort.current.signal, onProgress: (done) => setBusy({ kind: 'export', done }) });
       const name = `${project.title.trim().replace(/[\\/:*?"<>|]/g, '') || 'short'}.${ext}`;
       setResult({ url: URL.createObjectURL(blob), name, size: blob.size });
     } catch (e) { if (e.name !== 'AbortError') setError(e.message); }
     setBusy(null);
   }
 
-  const togglePlay = async () => { if (playing) return stop(); await audioContext().resume(); setPlaying(true); };
+  const togglePlay = async () => {
+    if (playing) return stop();
+    await audioContext().resume();
+    const wanted = timeline; latest.current = timeline;
+    const sound = mix.current || await mixdown(timeline, project);
+    if (latest.current !== wanted) return; // edited while the sound was being mixed
+    mix.current = sound; setPlaying(true);
+  };
   const percent = busy ? Math.round(busy.done * 100) : 0;
 
   return (
@@ -145,6 +195,11 @@ export default function App() {
               </select>
             </label>
             <button disabled={!!busy} onClick={() => setPaste(paste === null ? '' : null)}>Paste a full script</button>
+          </div>
+          <div className="settings checks">
+            {[['music', 'Background music'], ['effects', 'Sound effects']].map(([k, name]) => (
+              <label key={k}><input type="checkbox" checked={project[k]} disabled={!!busy} onChange={(e) => setProject({ ...project, [k]: e.target.checked })} />{name}</label>
+            ))}
           </div>
         </header>
 
@@ -181,6 +236,7 @@ export default function App() {
           <span>{clockText(time)} / {clockText(timeline.duration)}</span>
         </div>
         {timeline.duration > 180 && <p className="note">This is over 3 minutes, so YouTube will not treat it as a Short.</p>}
+        {unsaved && <p className="error" role="alert">There is no room left to save this project in the browser. Remove some of your own photos, or it will be lost when you close this tab.</p>}
         {askPassword && (
           <label>App password
             <input type="password" value={password} onChange={(e) => { setPassword(e.target.value); localStorage.setItem('app-password', e.target.value); }} />
@@ -197,7 +253,7 @@ export default function App() {
           <button className="primary big" disabled={!timeline.items.length} onClick={makeNarration}>Record narration{missing ? ` (${missing} ${missing === 1 ? 'scene' : 'scenes'})` : ''}</button>
         ) : result ? (
           <a className="primary big" href={result.url} download={result.name}>Download video ({(result.size / 1e6).toFixed(1)} MB)</a>
-        ) : <button className="primary big" onClick={makeVideo}>Make video</button>}
+        ) : <button className="primary big" disabled={!photosReady} onClick={makeVideo}>Make video</button>}
       </aside>
     </div>
   );
