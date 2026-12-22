@@ -1,0 +1,21 @@
+# Thai Shorts Maker
+
+Write a Thai script, and the app narrates it, animates it, adds captions and exports a vertical 1080 x 1920 video.
+All animations are drawn by code in `src/scenes.js`. Videos are encoded in the browser (use Chrome or Edge on a computer).
+
+## Run it on your computer
+
+1. Create a Google Cloud API key with the Text-to-Speech API enabled.
+2. Put it in a file named `.env.local`: `GOOGLE_TTS_API_KEY=your-key`
+3. Run `npm install`, then `npm run dev`.
+
+## Put it on Vercel
+
+Set two environment variables in the Vercel project, then deploy:
+
+- `GOOGLE_TTS_API_KEY`: the Google key. It stays on the server.
+- `APP_PASSWORD`: a password you choose. The app asks for it, so strangers cannot use your key.
+
+## Add an animation
+
+Add a `draw(ctx, t, p)` function in `src/scenes.js` and list it in `SCENES` with the Thai words that should select it.
