@@ -8,22 +8,32 @@ const CAPTION_CHARS = 17;
 // Thai vowel and tone marks sit above or below a letter and take no width.
 const visible = (s) => s.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\s]/g, '').length;
 
+// These words belong to the word after them. Splitting ไม่ | แน่นอน would show the opposite meaning.
+const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห้าม', 'ค่า', 'การ', 'ความ', 'ที่', 'จะ', 'และ', 'หรือ', 'แต่', 'เมื่อ', 'ใน', 'ราว', 'แค่', 'ประมาณ']);
+// Numbers also stay with their unit (18 ชั่วโมง).
+const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
+
 // Thai has no spaces between words, so let the browser find word boundaries
 // and never cut a caption in the middle of a word.
 export function splitCaptions(text) {
   const words = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(text.replace(/\s+/g, ' ').trim())].map((s) => s.segment);
   const out = [];
-  let cur = '';
-  const flush = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+  let cur = [];
+  const flush = (keep = []) => { const line = cur.join('').trim(); if (line) out.push(line); cur = keep; };
   for (const w of words) {
-    if (w === ' ' && visible(cur) >= CAPTION_CHARS * 0.5) { flush(); continue; }
+    const last = cur.findLast((x) => x !== ' ');
+    if (w === ' ' && visible(cur.join('')) >= CAPTION_CHARS * 0.5 && !leads(last)) { flush(); continue; }
     // Thai repeat mark and punctuation stay attached to the word before them.
-    if (cur && !/^[ๆฯ!?.,%"”)\s]+$/.test(w) && visible(cur + w) > CAPTION_CHARS) flush();
-    cur += w;
+    if (cur.length && !/^[ๆฯ!?.,%"”)\s]+$/.test(w) && visible(cur.join('') + w) > CAPTION_CHARS) {
+      // Carry a leading word over to the next caption with the word it belongs to.
+      const from = cur.lastIndexOf(last);
+      if (leads(last) && from > 0) { const carried = cur.splice(from); flush(carried); } else flush();
+    }
+    cur.push(w);
   }
   flush();
   // Avoid leaving one tiny word alone on screen.
-  if (out.length > 1 && visible(out.at(-1)) < 4) { const last = out.pop(); out[out.length - 1] += last; }
+  if (out.length > 1 && visible(out.at(-1)) < 4) { const last = out.pop(); out[out.length - 1] += ` ${last}`; }
   return out;
 }
 
