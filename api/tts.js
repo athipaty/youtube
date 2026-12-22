@@ -3,7 +3,7 @@
 // so the API key never reaches the browser.
 import { timingSafeEqual } from 'node:crypto';
 
-const MAX_CHARS = 600;
+const MAX_CHARS = 1500; // numbers grow when written out as words
 
 export async function synthesize({ text, voice, rate }, key) {
   const clean = typeof text === 'string' ? text.trim() : '';

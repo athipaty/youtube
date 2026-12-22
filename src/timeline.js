@@ -1,3 +1,4 @@
+import { toSpeech } from './speech.js';
 import { SCENES, W, H, easeOut } from './scenes.js';
 
 export const FPS = 30;
@@ -14,7 +15,7 @@ const LEADING = new Set(['ไม่', 'ไม่ได้', 'อย่า', 'ห
 const leads = (w) => LEADING.has(w) || /^[\d,.]+$/.test(w || '');
 
 // Pairs the browser treats as two words but that read as one.
-const PAIRS = ['ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
+const PAIRS = ['ทั้งคู่', 'ทั้งสองคน', 'เงินนอกระบบ', 'หยอดใหม่', 'ว่างเปล่า', 'เสียหาย', 'ตัวเอง', 'ขวดโหล', 'ก็คือ', 'ก็ทำให้', 'หรือยัง', 'ด้วยซ้ำ', 'ใครเลย', 'ไม่กี่นาที', 'ได้ไหม', 'ทันไหม', 'จดหมาย'];
 
 // Thai has no spaces between words, so let the browser find word boundaries.
 function thaiWords(text) {
@@ -64,7 +65,9 @@ export function splitCaptions(text) {
   return out;
 }
 
-const estimate = (text, rate) => Math.max(1.5, visible(text) / (11 * rate));
+// How long a text takes to say: 73,000 is short to read but long to speak.
+const spoken = (text) => visible(toSpeech(text));
+const estimate = (text, rate) => Math.max(1.5, spoken(text) / (11 * rate));
 
 // narration: a map from scene id to { buffer, start, end } where start/end bound the audible speech.
 // images: looks up a loaded photo by its address.
@@ -76,9 +79,9 @@ export function buildTimeline(project, narration, images = () => undefined) {
     const end = n ? n.end : 0.1 + estimate(s.text, project.rate);
     const duration = end + GAP;
     const parts = splitCaptions(s.text);
-    const total = parts.reduce((sum, p) => sum + visible(p) + 1, 0);
+    const total = parts.reduce((sum, p) => sum + spoken(p) + 1, 0);
     let c = start;
-    const captions = parts.map((p) => { const from = c; c += ((visible(p) + 1) / total) * (end - start); return { text: p, from, to: c }; });
+    const captions = parts.map((p) => { const from = c; c += ((spoken(p) + 1) / total) * (end - start); return { text: p, from, to: c }; });
     if (captions.length) captions.at(-1).to = duration;
     const item = { ...s, at, duration, captions, buffer: n?.buffer, speechStart: start, speechEnd: end, mood: s.scene, image: s.photo && images(s.photo.url) };
     at += duration;

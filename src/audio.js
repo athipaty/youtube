@@ -1,3 +1,4 @@
+import { toSpeech } from './speech.js';
 import { addEffects, addMusic } from './sound.js';
 
 const RATE = 48000;
@@ -24,7 +25,7 @@ export async function narrate(scene, project, password) {
   const res = await fetch('/api/tts', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-app-password': encodeURIComponent(password) },
-    body: JSON.stringify({ text: scene.text, voice: project.voice, rate: project.rate }),
+    body: JSON.stringify({ text: toSpeech(scene.text), voice: project.voice, rate: project.rate }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(data.error || `The voice service failed (${res.status}).`), { status: res.status });
