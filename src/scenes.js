@@ -597,14 +597,16 @@ const hotline = (c, t, p, text) => {
 };
 
 // A second character style with mix-and-match looks, so that stories do not share one face.
-// hair: 'receding' | 'quiff' | 'bob' | 'curly' | 'scarf' | 'slick' | 'long' | 'crop';
-// clothes: 'polo' | 'hoodie' | 'coat' | 'blouse' | 'apron' | 'floral' | 'suit' | 'uniform'. face sets the width of the head.
+// hair: 'receding' | 'quiff' | 'bob' | 'curly' | 'scarf' | 'slick' | 'long' | 'crop' | 'mop' | 'updo' | 'cap' | 'hijab';
+// clothes: 'polo' | 'hoodie' | 'coat' | 'blouse' | 'apron' | 'floral' | 'suit' | 'uniform' | 'tie' | 'blazer'. face sets the width of the head.
 // mood: 1 happy, 0 calm, -1 worried, -2 angry. droop (0 to 1) pulls one side of the face down.
-export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairColor = '#231a2b', clothes = 'hoodie', shirt = '#d9534f', trim = '#fff', moustache, glasses, shades, shock, face = 1, mood = 1, droop = 0, talk, seed = 0 }) {
+export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairColor = '#231a2b', clothes = 'hoodie', shirt = '#d9534f', trim = '#fff', moustache, glasses, shades, shock, beard, face = 1, mood = 1, droop = 0, talk, seed = 0 }) {
   const dark = 'rgba(70,25,20,.28)', ink = '#2a1c2e'; c.save(); c.translate(x, y + Math.sin(t * 1.8 + seed) * 5); c.scale(k, k); c.lineCap = c.lineJoin = 'round';
   if (hair === 'bob') { c.beginPath(); c.moveTo(-128, 25); c.bezierCurveTo(-160, -250, 160, -250, 128, 25); c.quadraticCurveTo(95, 52, 62, 20); c.lineTo(-62, 20); c.quadraticCurveTo(-95, 52, -128, 25); c.fillStyle = hairColor; c.fill(); }
   if (hair === 'curly') for (let i = 0; i < 11; i++) circle(c, Math.cos(i * 0.36 + 2.86) * 118, -108 + Math.sin(i * 0.36 + 2.86) * 112, 46, hairColor);
   if (hair === 'long') { c.beginPath(); c.moveTo(-120, 230); c.bezierCurveTo(-150, 60, -150, -255, 0, -255); c.bezierCurveTo(150, -255, 150, 60, 120, 230); c.closePath(); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'updo') { c.beginPath(); c.ellipse(0, -262, 74, 62, 0, 0, TAU); c.fillStyle = hairColor; c.fill(); line(c, [[-40, -250], [48, -285]], 'rgba(255,255,255,.18)', 9); }
+  if (hair === 'hijab') { c.beginPath(); c.moveTo(-150, 215); c.bezierCurveTo(-165, -10, -150, -250, 0, -250); c.bezierCurveTo(150, -250, 165, -10, 150, 215); c.closePath(); c.fillStyle = hairColor; c.fill(); }
   if (hair === 'scarf') { circle(c, 72, -232, 50, hairColor); circle(c, 60, -245, 20, 'rgba(255,255,255,.12)'); }
   if (clothes === 'hoodie') { c.beginPath(); c.ellipse(0, 40, 128, 62, 0, 0, TAU); c.fillStyle = shirt; c.fill(); c.beginPath(); c.ellipse(0, 36, 96, 40, 0, 0, TAU); c.fillStyle = dark; c.fill(); }
   rrect(c, -36, -15, 72, 92, 20, skin); rrect(c, -36, 0, 72, 30, 10, dark);
@@ -615,10 +617,12 @@ export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairCo
   if (clothes === 'apron') { rrect(c, -108, 190, 216, 1300, 26, trim); line(c, [[-88, 200], [-58, 66]], trim, 20); line(c, [[88, 200], [58, 66]], trim, 20); rrect(c, -62, 300, 124, 92, 18, dark); }
   if (clothes === 'floral') { for (let i = 0; i < 12; i++) { const fx = -138 + (i % 4) * 92 + ((i >> 2) % 2) * 26, fy = 145 + (i >> 2) * 92; for (let j = 0; j < 5; j++) circle(c, fx + Math.cos(j * 1.26) * 16, fy + Math.sin(j * 1.26) * 16, 13, trim); circle(c, fx, fy, 9, '#ffcf4a'); } c.beginPath(); c.moveTo(-46, 46); c.lineTo(0, 170); c.lineTo(46, 46); c.quadraticCurveTo(0, 80, -46, 46); c.fillStyle = skin; c.fill(); c.beginPath(); c.moveTo(-60, 60); c.quadraticCurveTo(0, 235, 60, 60); c.strokeStyle = '#f7c22f'; c.lineWidth = 15; c.stroke(); circle(c, 0, 152, 24, '#ffd95c'); }
   if (clothes === 'suit') { c.beginPath(); c.moveTo(-50, 48); c.lineTo(0, 250); c.lineTo(50, 48); c.quadraticCurveTo(0, 94, -50, 48); c.fillStyle = trim; c.fill(); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 52, 46); c.lineTo(q * 108, 130); c.lineTo(q * 74, 150); c.lineTo(0, 268); c.closePath(); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill(); } circle(c, 0, 310, 9, dark); }
+  if (clothes === 'tie') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 48, 42); c.lineTo(q * 86, 72); c.lineTo(q * 40, 118); c.lineTo(0, 76); c.fillStyle = '#fff'; c.fill(); } line(c, [[-70, 72], [0, 250], [70, 72]], trim, 13); rrect(c, -48, 245, 96, 122, 12, '#fff'); rrect(c, -48, 245, 96, 30, 10, trim); circle(c, 0, 308, 19, '#c9d2de'); rrect(c, -28, 336, 56, 9, 4, '#9aa7b8'); }
+  if (clothes === 'blazer') { c.beginPath(); c.moveTo(-50, 48); c.lineTo(0, 225); c.lineTo(50, 48); c.quadraticCurveTo(0, 94, -50, 48); c.fillStyle = trim; c.fill(); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 54, 46); c.quadraticCurveTo(q * 128, 110, q * 60, 175); c.lineTo(0, 240); c.closePath(); c.fillStyle = 'rgba(0,0,0,.2)'; c.fill(); } for (let i = 0; i < 9; i++) { const a = 0.35 + i * 0.305; circle(c, Math.cos(a) * 66, 42 + Math.sin(a) * 52, 9, '#fff8ea'); } rrect(c, 78, 180, 62, 14, 5, '#ffd95c'); }
   if (clothes === 'uniform') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 48, 42); c.lineTo(q * 90, 70); c.lineTo(q * 42, 122); c.lineTo(0, 78); c.fillStyle = trim; c.fill(); rrect(c, q * 90 - 40, 185, 80, 66, 8, dark); rrect(c, q * 142 - 34, 82, 68, 20, 8, '#f2c94c'); } line(c, [[0, 85], [0, 1400]], dark, 6); }
   if (clothes === 'blouse') for (let i = 0; i < 12; i++) circle(c, -140 + (i % 4) * 92, 150 + (i >> 2) * 78, 13, trim);
   c.scale(face, 1);
-  for (const q of [-1, 1]) { circle(c, q * 104, -78, 25, skin); circle(c, q * 104, -78, 12, dark); }
+  if (hair !== 'hijab') for (const q of [-1, 1]) { circle(c, q * 104, -78, 25, skin); circle(c, q * 104, -78, 12, dark); if (hair === 'updo') circle(c, q * 108, -44, 12, '#ffd95c'); }
   c.beginPath(); c.moveTo(-102, -130); c.bezierCurveTo(-104, -215, 104, -215, 102, -130); c.lineTo(100, -62); c.bezierCurveTo(98, 12, 52, 34, 0, 34); c.bezierCurveTo(-52, 34, -98, 12, -100, -62); c.fillStyle = skin; c.fill();
   if (hair === 'receding') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 112, -72); c.bezierCurveTo(q * 126, -165, q * 98, -205, q * 58, -204); c.bezierCurveTo(q * 84, -172, q * 90, -140, q * 88, -96); c.fillStyle = hairColor; c.fill(); } for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-58, -198 + i * 5); c.quadraticCurveTo(0, -222 + i * 13, 62, -196 + i * 5); c.strokeStyle = hairColor; c.lineWidth = 8; c.stroke(); } }
   if (hair === 'quiff') { c.beginPath(); c.moveTo(-108, -95); c.lineTo(-114, -165); c.bezierCurveTo(-120, -250, -20, -300, 96, -262); c.bezierCurveTo(138, -235, 122, -165, 108, -95); c.lineTo(92, -148); c.bezierCurveTo(40, -178, -40, -140, -90, -158); c.fillStyle = hairColor; c.fill(); }
@@ -627,6 +631,11 @@ export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairCo
   if (hair === 'scarf') { c.beginPath(); c.moveTo(-108, -118); c.bezierCurveTo(-125, -250, 125, -250, 108, -118); c.bezierCurveTo(60, -178, -60, -178, -108, -118); c.fillStyle = hairColor; c.fill(); c.beginPath(); c.moveTo(-110, -142); c.bezierCurveTo(-70, -215, 70, -215, 110, -142); c.lineTo(104, -180); c.bezierCurveTo(60, -243, -60, -243, -104, -180); c.closePath(); c.fillStyle = trim; c.fill(); for (let i = 0; i < 5; i++) circle(c, -76 + i * 38, -194 - Math.sin((i + 0.5) / 5 * Math.PI) * 14, 7, '#fff'); }
   if (hair === 'slick') { c.beginPath(); c.moveTo(-106, -84); c.bezierCurveTo(-128, -238, 128, -238, 106, -84); c.bezierCurveTo(100, -150, 58, -172, 0, -150); c.bezierCurveTo(-58, -172, -100, -150, -106, -84); c.fillStyle = hairColor; c.fill(); for (let i = -2; i < 3; i++) line(c, [[i * 24, -164], [i * 27, -184]], 'rgba(255,255,255,.14)', 6); }
   if (hair === 'long') { c.beginPath(); c.moveTo(-110, -20); c.bezierCurveTo(-128, -245, 128, -245, 110, -20); c.bezierCurveTo(100, -100, 60, -170, 0, -182); c.bezierCurveTo(-60, -170, -100, -100, -110, -20); c.fillStyle = hairColor; c.fill(); }
+  if (beard) { c.beginPath(); c.moveTo(-101, -78); c.bezierCurveTo(-104, 40, -50, 66, 0, 66); c.bezierCurveTo(50, 66, 104, 40, 101, -78); c.bezierCurveTo(82, -36, 52, -40, 0, -40); c.bezierCurveTo(-52, -40, -82, -36, -101, -78); c.fillStyle = beard; c.fill(); }
+  if (hair === 'mop') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(0, -226); c.bezierCurveTo(q * 90, -262, q * 150, -190, q * 122, -78); c.bezierCurveTo(q * 100, -92, q * 96, -118, q * 88, -132); c.bezierCurveTo(q * 58, -132, q * 18, -160, 0, -198); c.fillStyle = hairColor; c.fill(); } line(c, [[0, -222], [0, -200]], 'rgba(255,255,255,.2)', 5); }
+  if (hair === 'updo') { c.beginPath(); c.moveTo(-108, -82); c.bezierCurveTo(-122, -248, 122, -248, 108, -82); c.bezierCurveTo(100, -140, 88, -168, 62, -178); c.bezierCurveTo(10, -150, -70, -150, -108, -82); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'cap') { for (const q of [-1, 1]) rrect(c, q * 98 - 13, -140, 26, 62, 10, beard || hairColor); c.beginPath(); c.moveTo(-118, -138); c.bezierCurveTo(-150, -258, 150, -258, 118, -138); c.closePath(); c.fillStyle = hairColor; c.fill(); c.beginPath(); c.ellipse(0, -138, 128, 24, 0, 0, TAU); c.fillStyle = '#10172e'; c.fill(); circle(c, 0, -190, 24, '#ffd95c'); circle(c, 0, -190, 12, '#d99a2b'); }
+  if (hair === 'hijab') { c.save(); c.beginPath(); c.rect(-170, -260, 340, 330); c.ellipse(0, -72, 88, 104, 0, 0, TAU, true); c.clip('evenodd'); c.beginPath(); c.ellipse(0, -90, 128, 150, 0, 0, TAU); c.fillStyle = hairColor; c.fill(); c.restore(); c.beginPath(); c.moveTo(-96, 0); c.quadraticCurveTo(10, 95, 118, 40); c.strokeStyle = 'rgba(0,0,0,.13)'; c.lineWidth = 9; c.stroke(); circle(c, 82, 66, 12, trim); }
   if (hair === 'crop') { c.beginPath(); c.moveTo(-107, -105); c.bezierCurveTo(-118, -232, 118, -232, 107, -105); c.lineTo(94, -152); c.bezierCurveTo(50, -168, -50, -168, -94, -152); c.fillStyle = hairColor; c.fill(); }
   const blink = mod(t + seed * 1.3, 3.4) < 0.13 ? 0.08 : 1;
   for (const q of [-1, 1]) {
@@ -794,6 +803,62 @@ const compare = (c, t, p, text) => {
   rrect(c, 615, 1075 - small, 290, small, 6, '#5fe0a0'); label(c, `${b} บาท`, 760, 1005 - small, 88, '#fff', 330); label(c, 'ตามกฎหมาย', 760, 1140, 62, '#bff5d8', 360);
 };
 
+// The resignation letter story: an office worker, a manager, a security guard and a labour officer.
+export const KONG = { skin: '#eab58c', hair: 'mop', hairColor: '#3b2418', clothes: 'tie', shirt: '#7fb4d9', trim: '#f08a3c', glasses: true, face: 1.08, seed: 1 };
+export const BOSS = { skin: '#f3c7a2', hair: 'updo', hairColor: '#6b2436', clothes: 'blazer', shirt: '#7a3f8f', trim: '#fbe3ef', face: 0.93, seed: 2 };
+const GUARD = { skin: '#b97c54', hair: 'cap', hairColor: '#24305c', beard: '#eceaf0', moustache: false, clothes: 'uniform', shirt: '#3c4f86', trim: '#5a6fa8', seed: 3 };
+const INSPECTOR = { skin: '#dfa57b', hair: 'hijab', hairColor: '#3fa394', clothes: 'blouse', shirt: '#f4efe4', trim: '#e8b04a', seed: 4 };
+function letter2(c, x, y, k, a, signed) {
+  c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); rrect(c, -282, -372, 580, 770, 16, 'rgba(0,0,0,.28)'); rrect(c, -290, -385, 580, 770, 16, '#fffdf6'); label(c, 'ใบลาออก', 0, -300, 104, '#d6293e', 480);
+  for (let i = 0; i < 6; i++) rrect(c, -220, -205 + i * 54, i % 3 === 2 ? 290 : 440, 16, 8, '#d9d3c7'); label(c, 'ลงชื่อ', -160, 262, 54, '#5b5468', 160); line(c, [[-70, 285], [220, 285]], '#5b5468', 6);
+  if (signed) line(c, [[-50, 262], [-20, 215], [0, 275], [35, 230], [60, 270], [120, 235]], '#2a4bb0', 9); c.restore();
+}
+const signPaper = (c, t) => {
+  sky(c, '#2a1236', '#6a2247', '#c8563f'); glow(c, W / 2, 740, 640, '255,210,150', 0.35); letter2(c, 500, 760, 1, -0.03);
+  const y = 960 + Math.sin(t * 1.3) * 28, sh = Math.sin(t * 31) * 5; c.save(); c.translate(690 + sh, y); line(c, [[0, 0], [150, -190]], '#22315f', 34); line(c, [[0, 0], [22, -28]], '#ffd95c', 26); line(c, [[95, 60], [330, 330], [480, 620]], KONG.shirt, 150); line(c, [[80, -20], [150, 90]], KONG.skin, 100); for (let i = 0; i < 4; i++) line(c, [[52 + i * 22, -72 + i * 26], [118 + i * 18, -44 + i * 32]], KONG.skin, 32); c.restore();
+};
+const desk = (c, t) => {
+  sky(c, '#d7eef2', '#b9d9df', '#7fa9b8'); for (let i = 0; i < 3; i++) { rrect(c, 70 + i * 330, 330, 280, 330, 12, '#fff'); rrect(c, 86 + i * 330, 346, 248, 298, 6, '#a8dcf0'); cloud(c, 210 + i * 330 + Math.sin(t * 0.4 + i) * 30, 470 + i * 25, 0.3, '#fff'); }
+  figure(c, 430, 830, 1.35, t, KONG); c.fillStyle = '#b98a5c'; c.fillRect(0, 1090, W, 50); c.fillStyle = '#92683f'; c.fillRect(0, 1140, W, 780);
+  rrect(c, 640, 790, 340, 230, 18, '#2a2f45'); rrect(c, 656, 806, 308, 198, 8, '#3f6fa8'); for (let i = 0; i < 5; i++) rrect(c, 680, 830 + i * 32, 90 + mod(rnd(i) * 200 + t * 60, 160), 14, 6, 'rgba(255,255,255,.75)'); rrect(c, 785, 1020, 50, 60, 4, '#2a2f45'); rrect(c, 725, 1072, 170, 20, 8, '#2a2f45');
+  rrect(c, 120, 1010, 74, 82, 10, '#e8604f'); c.beginPath(); c.arc(116, 1050, 24, 0, TAU); c.strokeStyle = '#e8604f'; c.lineWidth = 11; c.stroke(); steam(c, 158, 985, t, 0.35);
+};
+const manager = (c, t) => {
+  sky(c, '#e8dcec', '#b79ac4', '#6a4a7a'); rrect(c, 90, 340, 250, 330, 10, '#8a6a9a'); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#d8c8e0' : '#c4b0d0'; c.fillRect(100, 350 + i * 39, 230, 39); } glow(c, W / 2, 620, 560, '255,245,255', 0.5);
+  figure(c, 590, 800, 1.5, t, { ...BOSS, mood: 0, talk: mod(t, 2.3) < 1.7 }); c.fillStyle = '#7d4f3c'; c.fillRect(0, 1105, W, 40); c.fillStyle = '#5f3a2c'; c.fillRect(0, 1145, W, 780); letter2(c, 250, 1010, 0.36, -0.14); line(c, [[380, 1090], [470, 1060]], '#22315f', 18);
+};
+const kongNervous = (c, t) => {
+  sky(c, '#33285a', '#6b3f78', '#c06a6a'); glow(c, W / 2, 620, 600, '255,215,190', 0.4); figure(c, W / 2, 830, 1.65, t, { ...KONG, mood: -1 });
+  for (const [x, o] of [[330, 0], [752, 0.5]]) { const k = mod(t * 0.6 + o, 1); c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(x, 610 + k * 150, 13, 22, 0, 0, TAU); c.fillStyle = '#9be2ff'; c.fill(); c.globalAlpha = 1; }
+};
+const kongAsk = (c, t) => {
+  sky(c, '#4a3468', '#8a5a8e', '#e0a58a'); glow(c, 460, 620, 600, '255,225,200', 0.45); figure(c, 470, 830, 1.6, t, { ...KONG, mood: -1, talk: t > 1.6 && mod(t, 1.9) < 1.4 }); const k = easeBack((t - 1.5) / 0.4); if (k > 0) { c.save(); c.translate(860, 560); c.rotate(0.1 * Math.sin(t * 2)); c.scale(k, k); circle(c, 0, 0, 105, '#fff'); label(c, '?', 0, 8, 170, '#7a3f8f'); c.restore(); }
+};
+const kongFirm = (c, t) => {
+  sky(c, '#124a5a', '#2a8a86', '#f2c27a'); glow(c, W / 2, 620, 620, '255,245,205', 0.55); figure(c, W / 2, 830, 1.65, t, { ...KONG, mood: 1, talk: mod(t, 2.1) < 1.5 && t > 2.2 });
+};
+const guard = (c, t) => {
+  sky(c, '#1a2048', '#4a3f7a', '#e88a5f'); for (let i = 0; i < 5; i++) { c.fillStyle = '#141a3a'; c.fillRect(60 + i * 220, 420 + rnd(i) * 160, 180, 900); for (let j = 0; j < 12; j++) if (rnd(i * 13 + j) > 0.5) { c.fillStyle = '#ffd98a'; c.fillRect(85 + i * 220 + (j % 3) * 48, 620 + (j >> 2) * 70, 28, 34); } }
+  glow(c, 470, 640, 560, '255,215,150', 0.5); figure(c, 470, 830, 1.6, t, { ...GUARD, mood: 0, talk: mod(t, 2.2) < 1.5 && t > 2.6 }); rrect(c, 830, 880, 40, 700, 8, '#c9ccd8'); c.save(); c.translate(850, 900); c.rotate(-1.05 + 0.05 * Math.sin(t)); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#fff' : '#e5384d'; c.fillRect(i * 70, -20, 70, 40); } c.restore();
+};
+const inspector = (c, t) => {
+  sky(c, '#cfeee6', '#8fcfc2', '#4a8f8a'); rrect(c, 150, 235, 780, 140, 18, '#2f7a70'); label(c, 'พนักงานตรวจแรงงาน', W / 2, 308, 84, '#fff', 720); glow(c, W / 2, 660, 600, '255,255,240', 0.5); figure(c, W / 2, 840, 1.55, t, { ...INSPECTOR, talk: mod(t, 2.2) < 1.6 && t > 2.5 });
+};
+const thanks = (c, t) => {
+  sky(c, '#ffb98a', '#ffd9a0', '#fff3cf'); glow(c, W / 2, 560, 720, '255,255,230', 0.8); for (let i = 0; i < 18; i++) { const y = mod(rnd(i) * 1500 + t * 130, 1500) - 60; c.save(); c.translate(60 + rnd(i + 30) * 960, y); c.rotate(t * 2 + i); rrect(c, -11, -7, 22, 14, 3, ['#e8604f', '#3fa394', '#7a3f8f', '#f2b544'][i % 4]); c.restore(); }
+  figure(c, 340, 860, 1.3, t, GUARD); figure(c, 755, 860, 1.3, t, KONG);
+};
+// Big text: "left title|left amount|right title|right amount".
+const versus = (c, t, p, text) => {
+  const [a, x, b, y] = (text || 'ลาออกเอง|0|ถูกเลิกจ้าง|120,000').split('|').map((s) => s.trim()); sky(c, '#1e2350', '#3a3f86', '#7a5a9a');
+  for (const [q, title, sum, fill, tone, at] of [[-1, a, x, '#fff', '#d6293e', 0.05], [1, b, y, '#fff', '#1f9d62', 0.35]]) { const k = easeBack((p - at) / 0.07); if (k <= 0) continue; c.save(); c.translate(W / 2 + q * 245, 690); c.scale(k, k); c.rotate(q * 0.02); rrect(c, -218, -370, 436, 740, 36, fill); rrect(c, -218, -370, 436, 170, 36, tone); c.fillStyle = tone; c.fillRect(-218, -260, 436, 60); label(c, title, 0, -282, 76, '#fff', 390); label(c, sum, 0, 10, 160, tone, 385); label(c, 'บาท', 0, 135, 72, '#5b5468'); if (q < 0) { line(c, [[-45, 225], [45, 315]], tone, 24); line(c, [[45, 225], [-45, 315]], tone, 24); } else line(c, [[-55, 270], [-15, 312], [65, 225]], tone, 24); c.restore(); }
+};
+// Big text: "title|years=days|years=days..."; rows appear one by one.
+const rates = (c, t, p, text) => {
+  const [title, ...rows] = (text || 'ค่าชดเชย|ครบ 1 ปี=90 วัน').split('|').map((s) => s.trim()); sky(c, '#0f4a48', '#1f7a6e', '#e0a85a'); rrect(c, 75, 225, 930, 900, 40, '#fffaf0'); rrect(c, 75, 225, 930, 165, 40, '#1f7a6e'); c.fillStyle = '#1f7a6e'; c.fillRect(75, 330, 930, 60); label(c, title, W / 2, 310, 84, '#fff', 850); const gap = 720 / rows.length;
+  rows.forEach((r, i) => { const [l, v] = r.split('='), k = clamp((p - 0.04 - i * (0.78 / rows.length)) / 0.05); if (!k) return; const y = 400 + gap * (i + 0.5); c.globalAlpha = k; if (i % 2) { c.fillStyle = '#f1e6d2'; c.fillRect(75, y - gap / 2, 930, gap); } label(c, l, 330 - 40 * (1 - k), y + 4, 68, '#2b2450', 430); label(c, v || '', 780, y + 4, 86, '#d6293e', 380); c.globalAlpha = 1; });
+};
+
 const meal = (c, t) => {
   sky(c, '#f6b26b', '#ef8a6a', '#a34f6c'); glow(c, W / 2, 520, 720, '255,245,195', 0.75);
   for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 330 + Math.sin(i * 0.8) * 26; circle(c, x, y, 15 + 2 * Math.sin(t * 3 + i), '#fff0b5'); glow(c, x, y, 55, '255,240,170', 0.6); }
@@ -880,6 +945,17 @@ export const SCENES = {
   auntie: { name: 'Kind auntie', draw: auntie, words: ['ป้า', 'ยาย', 'คุณยาย'] },
   crying: { name: 'Young man in tears', draw: crying, words: ['น้ำตา', 'ร้องไห้', 'เสียใจ'] },
   memory: { name: 'Memory of someone', draw: memory, words: ['คิดถึง', 'จากไป', 'ความทรงจำ', 'ลูกชาย'] },
+  signPaper: { name: 'Resignation letter', draw: signPaper, words: ['ใบลาออก', 'เซ็น'] },
+  desk: { name: 'Office worker at a desk', draw: desk, words: ['ทำงาน', 'บริษัท'] },
+  manager: { name: 'Manager with a letter', draw: manager, words: ['ฝ่ายบุคคล', 'ผู้จัดการ'] },
+  kongNervous: { name: 'Office worker, nervous', draw: kongNervous, words: ['เครียด'] },
+  kongAsk: { name: 'Office worker asks', draw: kongAsk, words: ['ถามว่า'] },
+  kongFirm: { name: 'Office worker speaks up', draw: kongFirm, words: ['สุภาพ', 'มั่นใจ'] },
+  guard: { name: 'Security guard', draw: guard, words: ['ยาม'] },
+  inspector: { name: 'Labour officer', draw: inspector, words: ['ตรวจแรงงาน'] },
+  thanks: { name: 'Worker and guard celebrate', draw: thanks, words: ['ขอบคุณ', 'งานใหม่'] },
+  versus: { name: 'Two amounts (big text: left|0|right|120,000)', draw: versus, ownText: true, words: ['ต่างกัน'] },
+  rates: { name: 'Table (big text: title|years=days|...)', draw: rates, ownText: true, words: ['อายุงาน', 'ค่าชดเชย'] },
   stall: { name: 'Papaya salad stall', draw: stall, words: ['ส้มตำ', 'แม่ค้า', 'ขายของ'] },
   lender: { name: 'Loan shark offers cash', draw: lender, words: ['เงินกู้', 'ยื่นเงิน'] },
   lenderNight: { name: 'Loan shark at night', draw: lenderNight, words: ['ทวงหนี้', 'มาทวง'] },

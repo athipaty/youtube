@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -62,6 +62,11 @@ const EFFECTS = {
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
   // The glass breaks 1.1 seconds into the animation.
   dropGlass: (c, o, at) => { noise(c, o, { at: at + 1.1, length: 0.35, level: 0.4, type: 'highpass', from: 3200 }); [96, 103, 99, 107, 101].forEach((m, i) => note(c, o, { at: at + 1.1 + i * 0.055, midi: m, length: 0.3, level: 0.08 })); },
+  signPaper: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  desk: (c, o, at, len) => { for (let i = 0; i < Math.min(16, len * 3); i++) noise(c, o, { at: at + 0.3 + i * 0.17 + (i % 3) * 0.04, length: 0.025, level: 0.08, from: 2900 + (i % 4) * 300, q: 3 }); },
+  thanks: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.12, midi: m, length: 0.6, level: 0.07 })),
+  versus: (c, o, at, len) => { note(c, o, { at: at + len * 0.05, midi: 50, length: 0.35, level: 0.16 }); [79, 86].forEach((m, i) => note(c, o, { at: at + len * 0.36 + i * 0.1, midi: m, length: 0.4, level: 0.1 })); },
+  rates: (c, o, at, len) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + len * (0.04 + i * 0.13), midi: 72 + i * 2, length: 0.15, level: 0.08, type: 'triangle' }); },
   stall: (c, o, at, len) => { for (let t = 0.02; t < len - 0.2; t += Math.PI / 5) noise(c, o, { at: at + t, length: 0.09, level: 0.16, type: 'lowpass', from: 420, to: 160 }); },
   lender: (c, o, at) => { for (let i = 0; i < 5; i++) noise(c, o, { at: at + 0.35 + i * 0.09, length: 0.06, level: 0.12, type: 'highpass', from: 3800 }); },
   lenderNight: (c, o, at) => [0.12, 0.42, 0.72].forEach((d) => noise(c, o, { at: at + d, length: 0.16, level: 0.8, type: 'lowpass', from: 320, to: 90 })),
