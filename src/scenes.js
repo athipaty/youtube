@@ -384,7 +384,7 @@ const walk = walker('#ea5a5f', '#c74250', '#f2b544');
 const walkBlue = walker('#5f7fb8', '#48649a', '#8a5a44');
 
 // A character seen from the front, from the waist up. (x, y) is the chin.
-function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0, bun, glasses, tears }) {
+function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0, bun, glasses, tears, droop = 0, talk }) {
   c.save(); c.translate(x, y + Math.sin(t * 1.8 + seed) * 5); c.scale(k, k);
   if (bun) circle(c, 0, -225, 62, hair);
   if (long) { rrect(c, -112, -205, 224, 300, 95, hair); }
@@ -396,6 +396,12 @@ function person(c, x, y, k, t, { shirt, hair, long, mood = 1, seed = 0, bun, gla
   for (const e of [-34, 34]) { c.beginPath(); c.ellipse(e, -85, 9, 13 * shut, 0, 0, TAU); c.fillStyle = '#2a1b36'; c.fill(); circle(c, e * 1.6, -52, 15, 'rgba(240,120,110,.35)'); }
   if (glasses) { c.strokeStyle = '#5b4a6b'; c.lineWidth = 6; for (const e of [-36, 36]) { c.beginPath(); c.arc(e, -84, 28, 0, TAU); c.stroke(); } line(c, [[-8, -86], [8, -86]], '#5b4a6b', 6); }
   if (tears) for (const e of [-36, 36]) { const k = mod(t * 0.6 + (e > 0 ? 0.4 : 0), 1); c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(e, -62 + k * 75, 8, 13, 0, 0, TAU); c.fillStyle = '#8fdcff'; c.fill(); c.globalAlpha = 1; }
+  // droop pulls one side of the mouth and eyelid down, a warning sign of a stroke.
+  if (droop) {
+    c.fillStyle = '#f3bf98'; c.fillRect(-50, -102, 32, 14 * droop); line(c, [[-52, -108 + 12 * droop], [-18, -108 + 8 * droop]], '#8a6455', 5);
+    c.beginPath(); c.moveTo(-34, -24 + 22 * droop); c.quadraticCurveTo(-8, -20, 32, -46); c.strokeStyle = '#a24f45'; c.lineWidth = 9; c.lineCap = 'round'; c.stroke(); c.restore(); return;
+  }
+  if (talk) { c.beginPath(); c.ellipse(0, -36, 17, 5 + 11 * Math.abs(Math.sin(t * 9)), 0, 0, TAU); c.fillStyle = '#8c3038'; c.fill(); c.restore(); return; }
   c.beginPath(); if (mood > 0) c.arc(0, -55, 24, 0.25, Math.PI - 0.25); else c.arc(0, -18, 24, Math.PI + 0.35, -0.35);
   c.strokeStyle = '#a24f45'; c.lineWidth = 7; c.lineCap = 'round'; c.stroke(); c.restore();
 }
@@ -590,6 +596,83 @@ const hotline = (c, t, p, text) => {
   const k = easeBack(t / 0.6) * (1 + 0.025 * Math.sin(t * 5)); c.save(); c.translate(W / 2, 700); c.scale(k, k); rrect(c, -430, -255, 860, 520, 60, '#fff'); rrect(c, -430, -255, 860, 150, 60, '#e8463f'); c.fillStyle = '#e8463f'; c.fillRect(-430, -180, 860, 75); label(c, head, 0, -178, 88, '#fff', 780); label(c, number, 0, 85, 330, '#123a6b', 780); c.restore();
 };
 
+const DAD = { shirt: '#5a9a78', hair: '#8f8a9c', seed: 1 }, SON = { shirt: '#e0823d', hair: '#2b2036', seed: 2 };
+const torso = (c, x, y, k, shirt) => { c.fillStyle = shirt; c.fillRect(x - 150 * k, y + 325 * k, 300 * k, 1100); };
+function glass(c, x, y, k = 1) {
+  c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); c.moveTo(-42, -62); c.lineTo(42, -62); c.lineTo(32, 62); c.lineTo(-32, 62); c.closePath(); c.fillStyle = 'rgba(220,245,255,.45)'; c.fill();
+  c.beginPath(); c.moveTo(-38, -18); c.lineTo(38, -18); c.lineTo(31, 57); c.lineTo(-31, 57); c.closePath(); c.fillStyle = '#6cc4ee'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.strokeRect(0, 0, 0, 0); c.beginPath(); c.moveTo(-42, -62); c.lineTo(-32, 62); c.lineTo(32, 62); c.lineTo(42, -62); c.stroke(); c.restore();
+}
+
+const breakfast = (c, t) => {
+  sky(c, '#ffe3a8', '#f8bb80', '#c9785f'); glow(c, 800, 420, 620, '255,255,225', 0.8);
+  rrect(c, 640, 300, 330, 330, 20, '#fff7e0'); rrect(c, 660, 320, 290, 290, 10, '#9bd8f0'); circle(c, 860, 410, 46, '#ffe27a'); line(c, [[805, 320], [805, 610]], '#fff7e0', 14); line(c, [[660, 465], [950, 465]], '#fff7e0', 14);
+  person(c, 310, 850, 1.12, t, DAD); person(c, 770, 850, 1.12, t, SON);
+  c.beginPath(); c.ellipse(W / 2, 1130, 500, 115, 0, 0, TAU); c.fillStyle = '#7a4538'; c.fill(); c.beginPath(); c.ellipse(W / 2, 1115, 500, 110, 0, 0, TAU); c.fillStyle = '#a8654c'; c.fill();
+  for (const x of [280, 800]) { c.beginPath(); c.arc(x, 1070, 78, 0, Math.PI); c.fillStyle = '#f5f0e6'; c.fill(); c.beginPath(); c.ellipse(x, 1070, 78, 38, 0, Math.PI, TAU); c.fillStyle = '#fff'; c.fill(); steam(c, x, 1010, t, 0.5); }
+  glass(c, 450, 1060); glass(c, 630, 1060);
+};
+
+// The glass slips from the hand, falls and breaks at 1.1 seconds.
+const dropGlass = (c, t) => {
+  sky(c, '#3a3560', '#7a4a6a', '#d0785a'); glow(c, 640, 560, 560, '255,220,170', 0.4);
+  const k = clamp((t - 0.45) / 0.65), hit = t - 1.1, x = 560, y = lerp(520, 1060, k * k);
+  line(c, [[-60, 300], [250, 420], [430, 470]], DAD.shirt, 150); line(c, [[380, 455], [500, 490]], '#f3bf98', 92);
+  const open = clamp((t - 0.35) / 0.2); for (let i = 0; i < 4; i++) line(c, [[505, 462 + i * 26], [585 + 20 * open, 440 + i * (30 + 13 * open)]], '#f3bf98', 27);
+  c.fillStyle = '#5b3347'; c.fillRect(0, 1120, W, 800); c.fillStyle = '#6d3f50'; c.fillRect(0, 1120, W, 16);
+  if (hit < 0) { c.save(); c.translate(x, y); c.rotate(k * 1.9); glass(c, 0, 0, 1.25); c.restore(); return; }
+  c.save(); c.beginPath(); c.ellipse(x, 1140, 330 * easeOut(hit / 0.5), 44 * easeOut(hit / 0.5), 0, 0, TAU); c.fillStyle = 'rgba(120,205,240,.75)'; c.fill(); c.restore();
+  for (let i = 0; i < 18; i++) {
+    const a = -Math.PI * (0.08 + 0.84 * rnd(i)), v = 520 + rnd(i + 40) * 520, h = Math.min(hit, 0.95), px = x + Math.cos(a) * v * h, py = Math.min(1138 + (i % 4) * 9, 1100 + Math.sin(a) * v * h + 1150 * h * h), s = 17 + rnd(i + 9) * 24;
+    c.save(); c.translate(px, py); c.rotate(i + h * 7); c.beginPath(); c.moveTo(-s, s * 0.7); c.lineTo(s * 0.2, -s); c.lineTo(s, s * 0.5); c.closePath(); c.fillStyle = i % 3 ? 'rgba(225,246,255,.9)' : '#7ccdf0'; c.fill(); c.restore();
+  }
+};
+
+const dadTired = (c, t) => {
+  sky(c, '#2d3560', '#5b4a78', '#b56a68'); glow(c, W / 2, 620, 620, '255,200,170', 0.35);
+  c.save(); c.translate(W / 2, 1000); c.rotate(-0.07 + Math.sin(t * 1.2) * 0.02); person(c, 0, -190, 1.7, t, { ...DAD, droop: 0.7 }); c.fillStyle = DAD.shirt; c.fillRect(-255, 360, 510, 900); c.restore();
+};
+const sonWorried = (c, t) => {
+  sky(c, '#1f2a55', '#3f4a86', '#b06a6a'); glow(c, W / 2, 620, 620, '255,225,180', 0.4); person(c, W / 2, 810, 1.7, t, { ...SON, mood: -1 }); torso(c, W / 2, 810, 1.7, SON.shirt);
+  const k = easeBack((t - 0.5) / 0.4); c.save(); c.translate(835, 520); c.scale(k, k); circle(c, 0, 0, 92, '#ffd84d'); label(c, '!', 0, 6, 150, '#3a2a10'); c.restore();
+};
+
+// The three checks: smile, raise both arms, speak.
+function badge(c, n, t) { const k = easeBack((t - 0.1) / 0.4); c.save(); c.translate(150, 500); c.scale(k, k); circle(c, 0, 0, 84, '#ffc83d'); label(c, String(n), 0, 5, 112, '#3a2a10'); c.restore(); }
+const checkSmile = (c, t, p) => {
+  sky(c, '#1c4f63', '#2f8a8a', '#f0b27a'); glow(c, W / 2, 620, 600, '255,250,215', 0.5); const d = easeOut((p - 0.42) / 0.14);
+  person(c, W / 2, 850, 1.95, t, { ...DAD, droop: d || 0, mood: 1 }); torso(c, W / 2, 850, 1.95, DAD.shirt); badge(c, 1, t);
+  if (d > 0.05) { c.save(); c.globalAlpha = clamp(d); const s = 1 + 0.06 * Math.sin(t * 7); c.beginPath(); c.arc(W / 2 - 55, 812, 78 * s, 0, TAU); c.strokeStyle = '#ff4b4b'; c.lineWidth = 14; c.stroke(); c.restore(); }
+};
+const checkArms = (c, t, p) => {
+  sky(c, '#2b3a78', '#5667b5', '#f0a884'); glow(c, W / 2, 620, 600, '255,250,215', 0.45); const f = easeOut((p - 0.5) / 0.3), up = easeOut(t / 0.7), y = 800, wob = Math.sin(t * 9) * 5;
+  torso(c, W / 2, y, 1.4, DAD.shirt); person(c, W / 2, y, 1.4, t, { ...DAD, droop: 0.8 });
+  for (const q of [-1, 1]) { const bad = q < 0, h = lerp(1190, 760, up), hy = bad ? lerp(h, 1130, f) + wob : h, hx = W / 2 + q * (bad ? lerp(410, 330, f) : 410); line(c, [[W / 2 + q * 165, 950], [W / 2 + q * 290, (950 + hy) / 2 + 25], [hx, hy]], '#4c8768', 88); circle(c, hx, hy - 12, 50, '#f3bf98'); for (let i = -1; i < 2; i++) line(c, [[hx + i * 24, hy - 38], [hx + i * 28, hy - 92]], '#f3bf98', 21); }
+  badge(c, 2, t); if (f > 0.05) { const b = Math.sin(t * 6) * 14; c.globalAlpha = clamp(f); line(c, [[92, 720 + b], [92, 930 + b]], '#ff4b4b', 24); line(c, [[42, 875 + b], [92, 935 + b], [142, 875 + b]], '#ff4b4b', 24); c.globalAlpha = 1; }
+};
+const checkSpeech = (c, t, p) => {
+  sky(c, '#4a2a68', '#8a4a86', '#f0a07a'); glow(c, 400, 700, 600, '255,235,215', 0.4); person(c, 400, 900, 1.65, t, { ...DAD, droop: p > 0.5 ? 0.8 + 0.2 * Math.sin(t * 8) : 0.6 }); torso(c, 400, 900, 1.65, DAD.shirt); badge(c, 3, t);
+  const k = easeBack((p - 0.5) / 0.06); if (k > 0) { c.save(); c.translate(790, 610); c.scale(k, k); rrect(c, -215, -125, 430, 250, 70, '#fff'); c.beginPath(); c.moveTo(-150, 95); c.lineTo(-215, 195); c.lineTo(-60, 120); c.fillStyle = '#fff'; c.fill(); const pts = []; for (let i = 0; i <= 60; i++) pts.push([-150 + i * 5, Math.sin(i * 0.75 + t * 7) * (20 + 28 * rnd(i >> 2))]); line(c, pts, '#d6293e', 15); c.restore(); }
+};
+
+const allGone = (c, t) => {
+  sky(c, '#ffd79a', '#f2a27c', '#a55a78'); glow(c, W / 2, 620, 640, '255,250,210', 0.65); person(c, W / 2, 810, 1.7, t, { ...DAD, talk: mod(t, 2.4) < 1.6 && t > 3 }); torso(c, W / 2, 810, 1.7, DAD.shirt);
+  const w = Math.sin(t * 5) * 45; line(c, [[765, 1130], [880, 960], [885 + w, 770]], '#4c8768', 92); circle(c, 885 + w, 735, 55, '#f3bf98'); for (let i = -1; i < 3; i++) line(c, [[870 + w + i * 24, 705], [866 + w + i * 32, 640]], '#f3bf98', 22);
+};
+
+const ambulance = (c, t) => {
+  sky(c, '#10183f', '#2a3a78', '#7a5a8a'); for (let i = 0; i < 8; i++) { const x = mod(i * 190 - t * 90, 1500) - 200, h = 260 + rnd(i) * 300; rrect(c, x, 960 - h, 165, h + 20, 8, '#1a2350'); for (let j = 0; j < 8; j++) if (rnd(i * 9 + j) > 0.45) { c.fillStyle = '#ffd98a'; c.fillRect(x + 28 + (j % 2) * 68, 985 - h + (j >> 1) * 62, 36, 34); } }
+  c.fillStyle = '#252a44'; c.fillRect(0, 975, W, 950); for (let i = 0; i < 6; i++) rrect(c, mod(i * 260 - t * 900, 1560) - 250, 1115, 150, 16, 8, '#f5e6b0');
+  const b = Math.sin(t * 22) * 4, on = mod(t, 0.7) < 0.35; c.save(); c.translate(W / 2, 800 + b); glow(c, 40, -250, 330, on ? '255,60,60' : '80,140,255', 0.75);
+  rrect(c, -20, -262, 120, 50, 16, on ? '#ff5050' : '#5a94ff'); rrect(c, -400, -215, 560, 390, 34, '#fff'); c.beginPath(); c.moveTo(150, -130); c.lineTo(285, -130); c.quadraticCurveTo(330, -120, 370, 5); c.lineTo(420, 40); c.lineTo(420, 175); c.lineTo(150, 175); c.fillStyle = '#fff'; c.fill();
+  c.beginPath(); c.moveTo(190, -92); c.lineTo(278, -92); c.lineTo(325, 12); c.lineTo(190, 12); c.fillStyle = '#7cc4e8'; c.fill(); c.fillStyle = '#e8463f'; c.fillRect(-400, 65, 820, 42); rrect(c, -158, -170, 56, 180, 8, '#e8463f'); rrect(c, -220, -108, 180, 56, 8, '#e8463f'); circle(c, 408, 85, 17, '#ffe27a');
+  for (const x of [-245, 270]) { circle(c, x, 180, 78, '#15182c'); circle(c, x, 180, 36, '#b9c0d8'); line(c, [[x, 180], [x + Math.cos(t * 16) * 34, 180 + Math.sin(t * 16) * 34]], '#5d6480', 9); } c.restore();
+};
+
+const doctor = (c, t) => {
+  sky(c, '#bfe8ea', '#8cc9d2', '#5b8fae'); rrect(c, 90, 330, 330, 260, 16, '#f7fdff'); line(c, [[120, 470], [190, 470], [215, 400], [250, 540], [280, 470], [390, 470]], '#e8463f', 11); glow(c, W / 2, 620, 600, '255,255,255', 0.55);
+  const x = 600; person(c, x, 830, 1.62, t, { shirt: '#fff', hair: '#3a2433', bun: true, glasses: true, talk: true }); torso(c, x, 830, 1.62, '#fff'); line(c, [[x, 930], [x, 1900]], '#cddbe4', 7); line(c, [[x - 78, 895], [x - 70, 1050], [x, 1105], [x + 70, 1050], [x + 78, 895]], '#38506e', 15); circle(c, x, 1112, 34, '#b9c8d8'); circle(c, x, 1112, 20, '#7d90a8'); rrect(c, x + 95, 1055, 95, 60, 8, '#e8463f');
+};
+
 const meal = (c, t) => {
   sky(c, '#f6b26b', '#ef8a6a', '#a34f6c'); glow(c, W / 2, 520, 720, '255,245,195', 0.75);
   for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 330 + Math.sin(i * 0.8) * 26; circle(c, x, y, 15 + 2 * Math.sin(t * 3 + i), '#fff0b5'); glow(c, x, y, 55, '255,240,170', 0.6); }
@@ -676,6 +759,16 @@ export const SCENES = {
   auntie: { name: 'Kind auntie', draw: auntie, words: ['ป้า', 'ยาย', 'คุณยาย'] },
   crying: { name: 'Young man in tears', draw: crying, words: ['น้ำตา', 'ร้องไห้', 'เสียใจ'] },
   memory: { name: 'Memory of someone', draw: memory, words: ['คิดถึง', 'จากไป', 'ความทรงจำ', 'ลูกชาย'] },
+  breakfast: { name: 'Father and son at breakfast', draw: breakfast, words: ['ข้าวเช้า', 'พ่อ'] },
+  dropGlass: { name: 'Glass falls and breaks', draw: dropGlass, words: ['แก้ว', 'แตก'] },
+  dadTired: { name: 'Father feels unwell', draw: dadTired, words: ['ปากเบี้ยว', 'เหนื่อย'] },
+  sonWorried: { name: 'Worried son', draw: sonWorried, words: ['ใจหาย', 'กังวล'] },
+  checkSmile: { name: 'Stroke check 1: smile', draw: checkSmile, words: ['ยิ้ม'] },
+  checkArms: { name: 'Stroke check 2: raise arms', draw: checkArms, words: ['ยกแขน'] },
+  checkSpeech: { name: 'Stroke check 3: speak', draw: checkSpeech, words: ['พูดไม่ชัด', 'พูดตาม'] },
+  allGone: { name: 'Father waves it off', draw: allGone, words: ['หายดี'] },
+  ambulance: { name: 'Ambulance', draw: ambulance, words: ['รถพยาบาล', 'โรงพยาบาล', 'ฉุกเฉิน'] },
+  doctor: { name: 'Doctor', draw: doctor, words: ['หมอ', 'แพทย์'] },
   scamCall: { name: 'Unknown caller', draw: scamCall, words: ['สายแปลก', 'เบอร์แปลก', 'คอลเซ็นเตอร์'] },
   scammer: { name: 'Scammer', draw: scammer, words: ['มิจฉาชีพ', 'โกง', 'หลอก'] },
   teacher: { name: 'Older woman', draw: teacher, words: ['ครู', 'เกษียณ'] },

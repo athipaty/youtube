@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -60,6 +60,10 @@ const EFFECTS = {
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
+  // The glass breaks 1.1 seconds into the animation.
+  dropGlass: (c, o, at) => { noise(c, o, { at: at + 1.1, length: 0.35, level: 0.4, type: 'highpass', from: 3200 }); [96, 103, 99, 107, 101].forEach((m, i) => note(c, o, { at: at + 1.1 + i * 0.055, midi: m, length: 0.3, level: 0.08 })); },
+  sonWorried: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  ambulance: (c, o, at, len) => { for (let t = 0.1, i = 0; t < len - 0.5; t += 0.6, i++) note(c, o, { at: at + t, midi: i % 2 ? 74 : 79, length: 0.55, level: 0.045, attack: 0.05, type: 'triangle' }); },
   scamCall: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 80 : 74, length: 0.09, level: 0.12, type: 'triangle' }); },
   scammer: (c, o, at) => note(c, o, { at, midi: 28, length: 3, level: 0.2, attack: 0.5 }),
   afraid: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
