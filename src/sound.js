@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -62,6 +62,11 @@ const EFFECTS = {
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
   // The glass breaks 1.1 seconds into the animation.
   dropGlass: (c, o, at) => { noise(c, o, { at: at + 1.1, length: 0.35, level: 0.4, type: 'highpass', from: 3200 }); [96, 103, 99, 107, 101].forEach((m, i) => note(c, o, { at: at + 1.1 + i * 0.055, midi: m, length: 0.3, level: 0.08 })); },
+  choke: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  backBlow: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) { note(c, o, { at: at + s, midi: 38, length: 0.16, level: 0.2 }); noise(c, o, { at: at + s, length: 0.06, level: 0.12, from: 700, q: 1 }); } },
+  thrust: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) note(c, o, { at: at + s, midi: 41, length: 0.22, level: 0.16 }); },
+  popOut: (c, o, at) => { note(c, o, { at: at + 0.5, midi: 84, length: 0.12, level: 0.16 }); [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 1.3 + i * 0.11, midi: m, length: 0.5, level: 0.07 })); },
+  cutFood: (c, o, at, len) => { for (let s = 0.3; s < Math.min(len, 5); s += 0.63) noise(c, o, { at: at + s, length: 0.04, level: 0.1, from: 1500, q: 2 }); },
   signPaper: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
   desk: (c, o, at, len) => { for (let i = 0; i < Math.min(16, len * 3); i++) noise(c, o, { at: at + 0.3 + i * 0.17 + (i % 3) * 0.04, length: 0.025, level: 0.08, from: 2900 + (i % 4) * 300, q: 3 }); },
   thanks: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.12, midi: m, length: 0.6, level: 0.07 })),
