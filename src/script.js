@@ -8,6 +8,8 @@ export const CHARACTERS = {
   หลาน: 'th-TH-Chirp3-HD-Leda',
   พ่อ: 'th-TH-Chirp3-HD-Charon',
   หมอ: 'th-TH-Chirp3-HD-Aoede',
+  เฮีย: 'th-TH-Chirp3-HD-Orus',
+  ทนาย: 'th-TH-Chirp3-HD-Despina',
   แม่: 'th-TH-Chirp3-HD-Sulafat',
   ป้า: 'th-TH-Chirp3-HD-Gacrux',
   ขู่: 'th-TH-Chirp3-HD-Algenib',

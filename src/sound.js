@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -62,6 +62,11 @@ const EFFECTS = {
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
   // The glass breaks 1.1 seconds into the animation.
   dropGlass: (c, o, at) => { noise(c, o, { at: at + 1.1, length: 0.35, level: 0.4, type: 'highpass', from: 3200 }); [96, 103, 99, 107, 101].forEach((m, i) => note(c, o, { at: at + 1.1 + i * 0.055, midi: m, length: 0.3, level: 0.08 })); },
+  stall: (c, o, at, len) => { for (let t = 0.02; t < len - 0.2; t += Math.PI / 5) noise(c, o, { at: at + t, length: 0.09, level: 0.16, type: 'lowpass', from: 420, to: 160 }); },
+  lender: (c, o, at) => { for (let i = 0; i < 5; i++) noise(c, o, { at: at + 0.35 + i * 0.09, length: 0.06, level: 0.12, type: 'highpass', from: 3800 }); },
+  lenderNight: (c, o, at) => [0.12, 0.42, 0.72].forEach((d) => noise(c, o, { at: at + d, length: 0.16, level: 0.8, type: 'lowpass', from: 320, to: 90 })),
+  ledger: (c, o, at, len) => { for (let i = 0; i < 15; i++) noise(c, o, { at: at + len * (0.12 + (0.55 * i) / 15), length: 0.03, level: 0.14, from: 2400, q: 4 }); note(c, o, { at: at + len * 0.76, midi: 40, length: 0.4, level: 0.25 }); },
+  compare: (c, o, at, len) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + len * 0.1 + i * 0.13, midi: 60 + i * 3, length: 0.16, level: 0.07, type: 'triangle' }); },
   sonWorried: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
   ambulance: (c, o, at, len) => { for (let t = 0.1, i = 0; t < len - 0.5; t += 0.6, i++) note(c, o, { at: at + t, midi: i % 2 ? 74 : 79, length: 0.55, level: 0.045, attack: 0.05, type: 'triangle' }); },
   scamCall: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 80 : 74, length: 0.09, level: 0.12, type: 'triangle' }); },

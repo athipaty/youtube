@@ -597,35 +597,49 @@ const hotline = (c, t, p, text) => {
 };
 
 // A second character style with mix-and-match looks, so that stories do not share one face.
-// hair: 'receding' | 'quiff' | 'bob' | 'curly'; clothes: 'polo' | 'hoodie' | 'coat' | 'blouse'.
-// mood: 1 happy, 0 calm, -1 worried. droop (0 to 1) pulls one side of the face down.
-export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairColor = '#231a2b', clothes = 'hoodie', shirt = '#d9534f', trim = '#fff', moustache, glasses, mood = 1, droop = 0, talk, seed = 0 }) {
+// hair: 'receding' | 'quiff' | 'bob' | 'curly' | 'scarf' | 'slick' | 'long' | 'crop';
+// clothes: 'polo' | 'hoodie' | 'coat' | 'blouse' | 'apron' | 'floral' | 'suit' | 'uniform'. face sets the width of the head.
+// mood: 1 happy, 0 calm, -1 worried, -2 angry. droop (0 to 1) pulls one side of the face down.
+export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairColor = '#231a2b', clothes = 'hoodie', shirt = '#d9534f', trim = '#fff', moustache, glasses, shades, shock, face = 1, mood = 1, droop = 0, talk, seed = 0 }) {
   const dark = 'rgba(70,25,20,.28)', ink = '#2a1c2e'; c.save(); c.translate(x, y + Math.sin(t * 1.8 + seed) * 5); c.scale(k, k); c.lineCap = c.lineJoin = 'round';
   if (hair === 'bob') { c.beginPath(); c.moveTo(-128, 25); c.bezierCurveTo(-160, -250, 160, -250, 128, 25); c.quadraticCurveTo(95, 52, 62, 20); c.lineTo(-62, 20); c.quadraticCurveTo(-95, 52, -128, 25); c.fillStyle = hairColor; c.fill(); }
   if (hair === 'curly') for (let i = 0; i < 11; i++) circle(c, Math.cos(i * 0.36 + 2.86) * 118, -108 + Math.sin(i * 0.36 + 2.86) * 112, 46, hairColor);
+  if (hair === 'long') { c.beginPath(); c.moveTo(-120, 230); c.bezierCurveTo(-150, 60, -150, -255, 0, -255); c.bezierCurveTo(150, -255, 150, 60, 120, 230); c.closePath(); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'scarf') { circle(c, 72, -232, 50, hairColor); circle(c, 60, -245, 20, 'rgba(255,255,255,.12)'); }
   if (clothes === 'hoodie') { c.beginPath(); c.ellipse(0, 40, 128, 62, 0, 0, TAU); c.fillStyle = shirt; c.fill(); c.beginPath(); c.ellipse(0, 36, 96, 40, 0, 0, TAU); c.fillStyle = dark; c.fill(); }
   rrect(c, -36, -15, 72, 92, 20, skin); rrect(c, -36, 0, 72, 30, 10, dark);
   c.beginPath(); c.moveTo(-178, 1500); c.lineTo(-178, 190); c.bezierCurveTo(-178, 85, -120, 62, -46, 48); c.quadraticCurveTo(0, 96, 46, 48); c.bezierCurveTo(120, 62, 178, 85, 178, 190); c.lineTo(178, 1500); c.fillStyle = shirt; c.fill();
   if (clothes === 'polo') { for (const h of [205, 285, 365]) { c.fillStyle = trim; c.globalAlpha = 0.55; c.fillRect(-178, h, 356, 22); c.globalAlpha = 1; } for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 48, 40); c.lineTo(q * 92, 66); c.lineTo(q * 46, 128); c.lineTo(0, 78); c.fillStyle = trim; c.fill(); } for (const h of [112, 148]) circle(c, 0, h, 7, trim); }
   if (clothes === 'hoodie') { for (const q of [-1, 1]) { line(c, [[q * 34, 72], [q * 38, 165]], trim, 8); circle(c, q * 38, 172, 8, trim); } rrect(c, -95, 270, 190, 110, 30, dark); }
   if (clothes === 'coat') { c.beginPath(); c.moveTo(-50, 50); c.lineTo(0, 190); c.lineTo(50, 50); c.quadraticCurveTo(0, 96, -50, 50); c.fillStyle = trim; c.fill(); line(c, [[-52, 52], [0, 195], [0, 1500]], '#c4d3de', 6); line(c, [[52, 52], [0, 195]], '#c4d3de', 6); }
+  if (clothes === 'apron') { rrect(c, -108, 190, 216, 1300, 26, trim); line(c, [[-88, 200], [-58, 66]], trim, 20); line(c, [[88, 200], [58, 66]], trim, 20); rrect(c, -62, 300, 124, 92, 18, dark); }
+  if (clothes === 'floral') { for (let i = 0; i < 12; i++) { const fx = -138 + (i % 4) * 92 + ((i >> 2) % 2) * 26, fy = 145 + (i >> 2) * 92; for (let j = 0; j < 5; j++) circle(c, fx + Math.cos(j * 1.26) * 16, fy + Math.sin(j * 1.26) * 16, 13, trim); circle(c, fx, fy, 9, '#ffcf4a'); } c.beginPath(); c.moveTo(-46, 46); c.lineTo(0, 170); c.lineTo(46, 46); c.quadraticCurveTo(0, 80, -46, 46); c.fillStyle = skin; c.fill(); c.beginPath(); c.moveTo(-60, 60); c.quadraticCurveTo(0, 235, 60, 60); c.strokeStyle = '#f7c22f'; c.lineWidth = 15; c.stroke(); circle(c, 0, 152, 24, '#ffd95c'); }
+  if (clothes === 'suit') { c.beginPath(); c.moveTo(-50, 48); c.lineTo(0, 250); c.lineTo(50, 48); c.quadraticCurveTo(0, 94, -50, 48); c.fillStyle = trim; c.fill(); for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 52, 46); c.lineTo(q * 108, 130); c.lineTo(q * 74, 150); c.lineTo(0, 268); c.closePath(); c.fillStyle = 'rgba(0,0,0,.22)'; c.fill(); } circle(c, 0, 310, 9, dark); }
+  if (clothes === 'uniform') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 48, 42); c.lineTo(q * 90, 70); c.lineTo(q * 42, 122); c.lineTo(0, 78); c.fillStyle = trim; c.fill(); rrect(c, q * 90 - 40, 185, 80, 66, 8, dark); rrect(c, q * 142 - 34, 82, 68, 20, 8, '#f2c94c'); } line(c, [[0, 85], [0, 1400]], dark, 6); }
   if (clothes === 'blouse') for (let i = 0; i < 12; i++) circle(c, -140 + (i % 4) * 92, 150 + (i >> 2) * 78, 13, trim);
+  c.scale(face, 1);
   for (const q of [-1, 1]) { circle(c, q * 104, -78, 25, skin); circle(c, q * 104, -78, 12, dark); }
   c.beginPath(); c.moveTo(-102, -130); c.bezierCurveTo(-104, -215, 104, -215, 102, -130); c.lineTo(100, -62); c.bezierCurveTo(98, 12, 52, 34, 0, 34); c.bezierCurveTo(-52, 34, -98, 12, -100, -62); c.fillStyle = skin; c.fill();
   if (hair === 'receding') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 112, -72); c.bezierCurveTo(q * 126, -165, q * 98, -205, q * 58, -204); c.bezierCurveTo(q * 84, -172, q * 90, -140, q * 88, -96); c.fillStyle = hairColor; c.fill(); } for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-58, -198 + i * 5); c.quadraticCurveTo(0, -222 + i * 13, 62, -196 + i * 5); c.strokeStyle = hairColor; c.lineWidth = 8; c.stroke(); } }
   if (hair === 'quiff') { c.beginPath(); c.moveTo(-108, -95); c.lineTo(-114, -165); c.bezierCurveTo(-120, -250, -20, -300, 96, -262); c.bezierCurveTo(138, -235, 122, -165, 108, -95); c.lineTo(92, -148); c.bezierCurveTo(40, -178, -40, -140, -90, -158); c.fillStyle = hairColor; c.fill(); }
   if (hair === 'bob') { c.beginPath(); c.moveTo(-108, -70); c.bezierCurveTo(-125, -235, 125, -235, 108, -70); c.bezierCurveTo(98, -130, 70, -160, 30, -170); c.bezierCurveTo(-10, -128, -70, -120, -108, -70); c.fillStyle = hairColor; c.fill(); }
   if (hair === 'curly') for (let i = 0; i < 7; i++) circle(c, -84 + i * 28, -178 - Math.sin(i * 0.52) * 20, 32, hairColor);
+  if (hair === 'scarf') { c.beginPath(); c.moveTo(-108, -118); c.bezierCurveTo(-125, -250, 125, -250, 108, -118); c.bezierCurveTo(60, -178, -60, -178, -108, -118); c.fillStyle = hairColor; c.fill(); c.beginPath(); c.moveTo(-110, -142); c.bezierCurveTo(-70, -215, 70, -215, 110, -142); c.lineTo(104, -180); c.bezierCurveTo(60, -243, -60, -243, -104, -180); c.closePath(); c.fillStyle = trim; c.fill(); for (let i = 0; i < 5; i++) circle(c, -76 + i * 38, -194 - Math.sin((i + 0.5) / 5 * Math.PI) * 14, 7, '#fff'); }
+  if (hair === 'slick') { c.beginPath(); c.moveTo(-106, -84); c.bezierCurveTo(-128, -238, 128, -238, 106, -84); c.bezierCurveTo(100, -150, 58, -172, 0, -150); c.bezierCurveTo(-58, -172, -100, -150, -106, -84); c.fillStyle = hairColor; c.fill(); for (let i = -2; i < 3; i++) line(c, [[i * 24, -164], [i * 27, -184]], 'rgba(255,255,255,.14)', 6); }
+  if (hair === 'long') { c.beginPath(); c.moveTo(-110, -20); c.bezierCurveTo(-128, -245, 128, -245, 110, -20); c.bezierCurveTo(100, -100, 60, -170, 0, -182); c.bezierCurveTo(-60, -170, -100, -100, -110, -20); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'crop') { c.beginPath(); c.moveTo(-107, -105); c.bezierCurveTo(-118, -232, 118, -232, 107, -105); c.lineTo(94, -152); c.bezierCurveTo(50, -168, -50, -168, -94, -152); c.fillStyle = hairColor; c.fill(); }
   const blink = mod(t + seed * 1.3, 3.4) < 0.13 ? 0.08 : 1;
   for (const q of [-1, 1]) {
     const e = q * 42, low = q < 0 ? droop : 0; c.save(); c.translate(e, -88 + low * 5); c.scale(1, blink); c.beginPath(); c.ellipse(0, 0, 21, 24, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); circle(c, 2, 2, 15, ink); circle(c, 7, -4, 5, '#fff'); c.restore();
     if (low) { c.beginPath(); c.ellipse(e, -108 + low * 8, 31, 22, 0, 0, TAU); c.fillStyle = skin; c.fill(); line(c, [[e - 25, -88 + low * 4], [e + 25, -91 + low * 4]], '#6b4038', 6); }
-    const inner = mood < 0 ? -16 : 0; line(c, [[e - q * 26, -132 + inner + low * 10], [e + q * 26, -134 - inner * 0.5 + low * 12]], moustache ? hairColor : ink, moustache ? 14 : 10);
+    const inner = mood === -2 ? 17 : mood < 0 ? -16 : 0; line(c, [[e - q * 26, -132 + inner + low * 10], [e + q * 26, -134 - inner * 0.5 + low * 12]], moustache ? hairColor : ink, moustache ? 14 : 10);
     if (glasses) { c.beginPath(); c.roundRect(e - 36, -121, 72, 64, 20); c.strokeStyle = '#24406b'; c.lineWidth = 8; c.stroke(); }
   }
+  if (shades) { for (const q of [-1, 1]) { rrect(c, q * 45 - 40, -120, 80, 56, 20, '#17141f'); line(c, [[q * 45 - 20, -76], [q * 45 + 6, -108]], 'rgba(255,255,255,.35)', 9); } line(c, [[-104, -104], [104, -104]], '#17141f', 11); }
   if (glasses) line(c, [[-7, -92], [7, -92]], '#24406b', 8);
   c.beginPath(); c.moveTo(0, -76); c.quadraticCurveTo(20, -44, -4, -42); c.strokeStyle = 'rgba(120,55,40,.55)'; c.lineWidth = 8; c.stroke();
   if (droop) { c.beginPath(); c.moveTo(-46, 0 + 14 * droop); c.quadraticCurveTo(-4, -2, 42, -26); c.strokeStyle = '#8c3a34'; c.lineWidth = 11; c.stroke(); }
+  else if (shock) { c.beginPath(); c.ellipse(0, -2, 25, 31, 0, 0, TAU); c.fillStyle = '#7a262d'; c.fill(); c.beginPath(); c.ellipse(0, 16, 16, 11, 0, 0, TAU); c.fillStyle = '#e8707a'; c.fill(); }
   else if (talk) { c.beginPath(); c.ellipse(0, -8, 23, 6 + 13 * Math.abs(Math.sin(t * 9)), 0, 0, TAU); c.fillStyle = '#7a262d'; c.fill(); }
   else if (mood > 0) { c.beginPath(); c.moveTo(-38, -20); c.quadraticCurveTo(0, 34, 38, -20); c.closePath(); c.fillStyle = '#7a262d'; c.fill(); c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-40, -22, 80, 13); c.restore(); }
   else { c.beginPath(); c.moveTo(-26, mood < 0 ? 4 : -6); c.quadraticCurveTo(0, mood < 0 ? -20 : -6, 26, mood < 0 ? 4 : -6); c.strokeStyle = '#8c3a34'; c.lineWidth = 10; c.stroke(); }
@@ -720,6 +734,66 @@ const together = (c, t) => {
   }
 };
 
+// The loan story: a papaya salad seller, a loan shark, a lawyer and an officer.
+export const FON = { skin: '#c98a5e', hair: 'scarf', hairColor: '#2a1a1c', clothes: 'apron', shirt: '#f0ece2', trim: '#e2574c', face: 0.94, seed: 1 };
+export const LENDER = { skin: '#dba277', hair: 'slick', hairColor: '#16131c', clothes: 'floral', shirt: '#3b2a5e', trim: '#e8557a', shades: true, moustache: true, face: 1.12, seed: 2 };
+const LAWYER = { skin: '#efbd98', hair: 'long', hairColor: '#3a2220', clothes: 'suit', shirt: '#2f4f7f', trim: '#fff', face: 0.92, seed: 3 };
+const OFFICER = { skin: '#d79b6f', hair: 'crop', hairColor: '#1f1a22', clothes: 'uniform', shirt: '#b59a62', trim: '#cdb47c', seed: 4 };
+function banknote(c, x, y, k, a) { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); rrect(c, -95, -48, 190, 96, 10, '#9aa7b8'); rrect(c, -85, -39, 170, 78, 6, '#c9d2de'); circle(c, 38, 0, 27, '#8593a8'); label(c, '1,000', -36, 2, 38, '#46546a', 90); c.restore(); }
+function stallFront(c, t) {
+  c.fillStyle = '#8a5230'; c.fillRect(60, 1010, 960, 60); c.fillStyle = '#a86a3f'; c.fillRect(60, 1000, 960, 26); c.fillStyle = '#c98148'; c.fillRect(90, 1070, 900, 850); for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(90,45,20,.18)'; c.fillRect(90 + i * 150, 1070, 8, 850); }
+  for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(45 + i * 110, 330); c.lineTo(155 + i * 110, 330); c.lineTo(155 + i * 110, 430); c.arc(100 + i * 110, 430, 55, 0, Math.PI); c.fillStyle = i % 2 ? '#fff4dc' : '#e2574c'; c.fill(); }
+  for (const [x, a] of [[790, 0.2], [880, -0.25], [835, 0.05]]) { c.save(); c.translate(x, x === 835 ? 925 : 970); c.rotate(a); c.beginPath(); c.ellipse(0, 0, 66, 38, 0, 0, TAU); c.fillStyle = '#5da04c'; c.fill(); c.beginPath(); c.ellipse(-8, -10, 42, 13, 0, 0, TAU); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); c.restore(); }
+  for (let i = 0; i < 6; i++) circle(c, 160 + (i % 3) * 52 + (i > 2 ? 26 : 0), i > 2 ? 940 : 980, 27, '#e5483d');
+}
+const stall = (c, t) => {
+  sky(c, '#8fd6e8', '#ffe2a6', '#f3a66a'); glow(c, 780, 480, 520, '255,250,210', 0.7); hills(c, 900, 40, '#9cc98a', 2, 0);
+  c.fillStyle = '#7a4a2c'; c.fillRect(75, 380, 26, 640); c.fillRect(979, 380, 26, 640); figure(c, W / 2, 800, 1.2, t, FON); stallFront(c, t);
+  const h = Math.abs(Math.sin(t * 5)) * 75; line(c, [[600, 800 - h], [560, 960 - h]], '#7a4a2c', 34); line(c, [[680, 960], [600, 790 - h]], FON.shirt, 62); circle(c, 602, 795 - h, 36, FON.skin);
+  c.beginPath(); c.moveTo(455, 905); c.lineTo(665, 905); c.lineTo(630, 1040); c.lineTo(490, 1040); c.fillStyle = '#7d5a45'; c.fill(); c.beginPath(); c.ellipse(560, 905, 105, 26, 0, 0, TAU); c.fillStyle = '#5c3f30'; c.fill(); if (h < 18) for (let i = 0; i < 5; i++) line(c, [[520 + i * 20, 890], [500 + i * 30, 850]], '#a9d977', 8);
+};
+const lender = (c, t) => {
+  sky(c, '#2b1b4a', '#7a2f62', '#f08a5a'); glow(c, W / 2, 600, 620, '255,200,120', 0.45); figure(c, 480, 830, 1.6, t, { ...LENDER, talk: mod(t, 1.9) < 1.2 && t > 2.4 });
+  const k = easeOut(t / 0.7), y = lerp(1300, 900, k); for (let i = 0; i < 5; i++) banknote(c, 800 + i * 12, y - 95 + i * 4, 1.35, -0.55 + i * 0.24); line(c, [[720, 1130], [880, 1180], [815, y + 45]], LENDER.shirt, 105); circle(c, 815, y + 25, 58, LENDER.skin); for (let i = 0; i < 4; i++) line(c, [[780 + i * 24, y], [782 + i * 24, y - 42]], LENDER.skin, 24);
+};
+const lenderNight = (c, t) => {
+  sky(c, '#05071a', '#151a3d', '#2c2146'); stars(c, t, 40, 6, 500); moonDisc(c, 850, 380, 70, t, 2); glow(c, W / 2, 700, 560, '255,70,60', 0.3);
+  figure(c, W / 2, 830, 1.75, t, { ...LENDER, mood: -2, talk: t > 3 && mod(t, 1.6) < 1.1 }); const b = Math.max(0, Math.sin(t * 9)) * (mod(t, 2.4) < 1 ? 55 : 0); line(c, [[840, 1220], [930, 1060], [900, 850 - b]], LENDER.shirt, 115); rrect(c, 832, 745 - b, 136, 118, 42, LENDER.skin); for (let i = 1; i < 4; i++) line(c, [[832 + i * 34, 752 - b], [832 + i * 34, 805 - b]], 'rgba(90,40,25,.35)', 6);
+};
+const fonWorried = (c, t) => {
+  sky(c, '#141a3a', '#2c3566', '#5a4a78'); rrect(c, 640, 330, 340, 380, 14, '#0c1130'); circle(c, 860, 440, 40, '#f5e9b8'); line(c, [[810, 330], [810, 710]], '#59618e', 14); line(c, [[640, 520], [980, 520]], '#59618e', 14); glow(c, 400, 760, 520, '255,210,150', 0.35);
+  c.save(); c.translate(440, 900); c.rotate(-0.06); figure(c, 0, 0, 1.6, t, { ...FON, mood: -1 }); c.restore(); const k = mod(t * 0.45, 1); c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(372, 795 + k * 100, 11, 18, 0, 0, TAU); c.fillStyle = '#9be2ff'; c.fill(); c.globalAlpha = 1;
+};
+const lawyer = (c, t) => {
+  sky(c, '#e9d9b8', '#d3b083', '#8a6a5a'); for (let r = 0; r < 4; r++) { c.fillStyle = '#7d5238'; c.fillRect(40, 520 + r * 190, 1000, 20); for (let i = 0; i < 17; i++) { const h = 105 + rnd(i + r * 20) * 55; c.fillStyle = ['#a8453d', '#2f6b6a', '#c99a3d', '#4a4f86', '#7a4a6a'][(i * 3 + r) % 5]; c.fillRect(56 + i * 58, 520 + r * 190 - h, 46, h); } }
+  c.fillStyle = 'rgba(60,35,30,.35)'; c.fillRect(0, 0, W, H); glow(c, W / 2, 640, 560, '255,240,200', 0.6); figure(c, W / 2, 830, 1.65, t, { ...LAWYER, talk: mod(t, 2.2) < 1.6 });
+};
+const support = (c, t) => {
+  sky(c, '#ff9f7a', '#ffc98a', '#fff0c0'); glow(c, W / 2, 560, 720, '255,255,230', 0.8); for (let i = 0; i < 12; i++) { c.save(); c.translate(W / 2, 620); c.rotate((i / 12) * TAU + t * 0.1); c.beginPath(); c.moveTo(0, 0); c.lineTo(-70, -1300); c.lineTo(70, -1300); c.fillStyle = 'rgba(255,255,255,.13)'; c.fill(); c.restore(); }
+  figure(c, 345, 860, 1.3, t, FON); figure(c, 755, 860, 1.3, t, LAWYER);
+};
+const office = (c, t) => {
+  sky(c, '#cfe6ea', '#a9cdd4', '#6d93a8'); rrect(c, 330, 300, 420, 130, 14, '#2f4f7f'); label(c, 'ศูนย์ดำรงธรรม', W / 2, 370, 62, '#fff', 380); glow(c, W / 2, 640, 600, '255,255,240', 0.5);
+  figure(c, W / 2, 740, 0.92, t, { ...OFFICER, talk: mod(t, 2) < 1.4 }); figure(c, 215, 860, 1.0, t, { ...FON, mood: 0 }); figure(c, 865, 860, 1.0, t, { ...LENDER, mood: -1 });
+  c.beginPath(); c.moveTo(130, 1080); c.lineTo(950, 1080); c.lineTo(1060, 1200); c.lineTo(20, 1200); c.fillStyle = '#a8703f'; c.fill(); c.fillStyle = '#7d4f2c'; c.fillRect(20, 1200, 1040, 720); for (const [x, a] of [[500, -0.1], [590, 0.12]]) { c.save(); c.translate(x, 1135); c.rotate(a); rrect(c, -62, -34, 124, 68, 5, '#fff'); for (let i = 0; i < 3; i++) rrect(c, -46, -20 + i * 16, 92 - i * 18, 6, 3, '#9aa7b8'); c.restore(); }
+};
+// Big text: "borrowed|paid". The paid amount counts up while daily payments are ticked off.
+const ledger = (c, t, p, text) => {
+  const [owed, paid] = (text || '10,000|18,000').split('|').map((s) => s.trim()), total = Number(paid.replace(/\D/g, '')) || 0, k = clamp((p - 0.12) / 0.55);
+  sky(c, '#3a1430', '#7a2743', '#d9694f'); c.save(); c.translate(W / 2, 690); c.rotate(-0.025); rrect(c, -415, -440, 850, 900, 26, 'rgba(0,0,0,.3)'); rrect(c, -430, -455, 860, 900, 26, '#fffaf0'); for (let i = 0; i < 9; i++) circle(c, -380 + i * 95, -455, 15, '#5b3347');
+  label(c, 'หนี้ที่ยืมมา', 0, -375, 58, '#6b5a66', 780, 400); label(c, `${owed} บาท`, 0, -285, 118, '#2b2450', 780);
+  for (let i = 0; i < 30; i++) { const x = -337 + (i % 10) * 75, y = -165 + Math.floor(i / 10) * 72; rrect(c, x - 30, y - 28, 60, 56, 10, '#eee3d3'); if (i / 30 < k) line(c, [[x - 15, y], [x - 4, y + 13], [x + 17, y - 14]], '#e5384d', 9); }
+  label(c, 'จ่ายไปแล้ว', 0, 100, 58, '#6b5a66', 780, 400); label(c, `${Math.round((total * k) / 200) * 200 ? (Math.round((total * k) / 200) * 200).toLocaleString('en-US') : 0} บาท`, 0, 200, 132, '#d6293e', 780);
+  const s = easeBack((p - 0.74) / 0.05); if (s > 0) { c.save(); c.translate(0, 345); c.rotate(-0.05); c.scale(s, s); rrect(c, -355, -58, 710, 116, 18, '#d6293e'); label(c, `ยังเป็นหนี้ ${owed}`, 0, 4, 80, '#fff', 660); c.restore(); } c.restore();
+};
+// Big text: "his amount|legal amount", both per day.
+const compare = (c, t, p, text) => {
+  const [a, b] = (text || '200|4').split('|').map((s) => s.trim()), big = easeOut((p - 0.08) / 0.3) * 560, small = Math.max(14, big * (Number(b) / Number(a)));
+  sky(c, '#123047', '#1f5a6b', '#58a08c'); label(c, 'ดอกเบี้ยต่อวัน', W / 2, 270, 96, '#ffe14a', 900); line(c, [[90, 1080], [990, 1080]], '#fff', 10);
+  rrect(c, 175, 1075 - big, 290, big, 18, '#e5384d'); label(c, `${a} บาท`, 320, 1025 - big, 88, '#fff', 330); label(c, 'ที่เขาเก็บ', 320, 1140, 62, '#ffc3c3', 340);
+  rrect(c, 615, 1075 - small, 290, small, 6, '#5fe0a0'); label(c, `${b} บาท`, 760, 1005 - small, 88, '#fff', 330); label(c, 'ตามกฎหมาย', 760, 1140, 62, '#bff5d8', 360);
+};
+
 const meal = (c, t) => {
   sky(c, '#f6b26b', '#ef8a6a', '#a34f6c'); glow(c, W / 2, 520, 720, '255,245,195', 0.75);
   for (let i = 0; i < 9; i++) { const x = 70 + i * 118, y = 330 + Math.sin(i * 0.8) * 26; circle(c, x, y, 15 + 2 * Math.sin(t * 3 + i), '#fff0b5'); glow(c, x, y, 55, '255,240,170', 0.6); }
@@ -806,6 +880,15 @@ export const SCENES = {
   auntie: { name: 'Kind auntie', draw: auntie, words: ['ป้า', 'ยาย', 'คุณยาย'] },
   crying: { name: 'Young man in tears', draw: crying, words: ['น้ำตา', 'ร้องไห้', 'เสียใจ'] },
   memory: { name: 'Memory of someone', draw: memory, words: ['คิดถึง', 'จากไป', 'ความทรงจำ', 'ลูกชาย'] },
+  stall: { name: 'Papaya salad stall', draw: stall, words: ['ส้มตำ', 'แม่ค้า', 'ขายของ'] },
+  lender: { name: 'Loan shark offers cash', draw: lender, words: ['เงินกู้', 'ยื่นเงิน'] },
+  lenderNight: { name: 'Loan shark at night', draw: lenderNight, words: ['ทวงหนี้', 'มาทวง'] },
+  fonWorried: { name: 'Seller, worried at home', draw: fonWorried, words: ['ไม่กล้า'] },
+  lawyer: { name: 'Lawyer', draw: lawyer, words: ['ทนาย', 'กฎหมาย'] },
+  support: { name: 'Seller and lawyer smile', draw: support, words: ['ไม่ต้องทน'] },
+  office: { name: 'Talks at the government office', draw: office, words: ['เจ้าหน้าที่', 'ไกล่เกลี่ย'] },
+  ledger: { name: 'Debt book (big text: borrowed|paid)', draw: ledger, ownText: true, words: ['หนี้', 'เงินต้น'] },
+  compare: { name: 'Daily interest compared (big text: 200|4)', draw: compare, ownText: true, words: ['ดอกเบี้ย'] },
   breakfast: { name: 'Father and son at breakfast', draw: breakfast, words: ['ข้าวเช้า', 'พ่อ'] },
   dropGlass: { name: 'Glass falls and breaks', draw: dropGlass, words: ['แก้ว', 'แตก'] },
   dadTired: { name: 'Father feels unwell', draw: dadTired, words: ['ปากเบี้ยว', 'เหนื่อย'] },
