@@ -596,8 +596,45 @@ const hotline = (c, t, p, text) => {
   const k = easeBack(t / 0.6) * (1 + 0.025 * Math.sin(t * 5)); c.save(); c.translate(W / 2, 700); c.scale(k, k); rrect(c, -430, -255, 860, 520, 60, '#fff'); rrect(c, -430, -255, 860, 150, 60, '#e8463f'); c.fillStyle = '#e8463f'; c.fillRect(-430, -180, 860, 75); label(c, head, 0, -178, 88, '#fff', 780); label(c, number, 0, 85, 330, '#123a6b', 780); c.restore();
 };
 
-const DAD = { shirt: '#5a9a78', hair: '#8f8a9c', seed: 1 }, SON = { shirt: '#e0823d', hair: '#2b2036', seed: 2 };
-const torso = (c, x, y, k, shirt) => { c.fillStyle = shirt; c.fillRect(x - 150 * k, y + 325 * k, 300 * k, 1100); };
+// A second character style with mix-and-match looks, so that stories do not share one face.
+// hair: 'receding' | 'quiff' | 'bob' | 'curly'; clothes: 'polo' | 'hoodie' | 'coat' | 'blouse'.
+// mood: 1 happy, 0 calm, -1 worried. droop (0 to 1) pulls one side of the face down.
+export function figure(c, x, y, k, t, { skin = '#e8ac80', hair = 'quiff', hairColor = '#231a2b', clothes = 'hoodie', shirt = '#d9534f', trim = '#fff', moustache, glasses, mood = 1, droop = 0, talk, seed = 0 }) {
+  const dark = 'rgba(70,25,20,.28)', ink = '#2a1c2e'; c.save(); c.translate(x, y + Math.sin(t * 1.8 + seed) * 5); c.scale(k, k); c.lineCap = c.lineJoin = 'round';
+  if (hair === 'bob') { c.beginPath(); c.moveTo(-128, 25); c.bezierCurveTo(-160, -250, 160, -250, 128, 25); c.quadraticCurveTo(95, 52, 62, 20); c.lineTo(-62, 20); c.quadraticCurveTo(-95, 52, -128, 25); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'curly') for (let i = 0; i < 11; i++) circle(c, Math.cos(i * 0.36 + 2.86) * 118, -108 + Math.sin(i * 0.36 + 2.86) * 112, 46, hairColor);
+  if (clothes === 'hoodie') { c.beginPath(); c.ellipse(0, 40, 128, 62, 0, 0, TAU); c.fillStyle = shirt; c.fill(); c.beginPath(); c.ellipse(0, 36, 96, 40, 0, 0, TAU); c.fillStyle = dark; c.fill(); }
+  rrect(c, -36, -15, 72, 92, 20, skin); rrect(c, -36, 0, 72, 30, 10, dark);
+  c.beginPath(); c.moveTo(-178, 1500); c.lineTo(-178, 190); c.bezierCurveTo(-178, 85, -120, 62, -46, 48); c.quadraticCurveTo(0, 96, 46, 48); c.bezierCurveTo(120, 62, 178, 85, 178, 190); c.lineTo(178, 1500); c.fillStyle = shirt; c.fill();
+  if (clothes === 'polo') { for (const h of [205, 285, 365]) { c.fillStyle = trim; c.globalAlpha = 0.55; c.fillRect(-178, h, 356, 22); c.globalAlpha = 1; } for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 48, 40); c.lineTo(q * 92, 66); c.lineTo(q * 46, 128); c.lineTo(0, 78); c.fillStyle = trim; c.fill(); } for (const h of [112, 148]) circle(c, 0, h, 7, trim); }
+  if (clothes === 'hoodie') { for (const q of [-1, 1]) { line(c, [[q * 34, 72], [q * 38, 165]], trim, 8); circle(c, q * 38, 172, 8, trim); } rrect(c, -95, 270, 190, 110, 30, dark); }
+  if (clothes === 'coat') { c.beginPath(); c.moveTo(-50, 50); c.lineTo(0, 190); c.lineTo(50, 50); c.quadraticCurveTo(0, 96, -50, 50); c.fillStyle = trim; c.fill(); line(c, [[-52, 52], [0, 195], [0, 1500]], '#c4d3de', 6); line(c, [[52, 52], [0, 195]], '#c4d3de', 6); }
+  if (clothes === 'blouse') for (let i = 0; i < 12; i++) circle(c, -140 + (i % 4) * 92, 150 + (i >> 2) * 78, 13, trim);
+  for (const q of [-1, 1]) { circle(c, q * 104, -78, 25, skin); circle(c, q * 104, -78, 12, dark); }
+  c.beginPath(); c.moveTo(-102, -130); c.bezierCurveTo(-104, -215, 104, -215, 102, -130); c.lineTo(100, -62); c.bezierCurveTo(98, 12, 52, 34, 0, 34); c.bezierCurveTo(-52, 34, -98, 12, -100, -62); c.fillStyle = skin; c.fill();
+  if (hair === 'receding') { for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * 112, -72); c.bezierCurveTo(q * 126, -165, q * 98, -205, q * 58, -204); c.bezierCurveTo(q * 84, -172, q * 90, -140, q * 88, -96); c.fillStyle = hairColor; c.fill(); } for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-58, -198 + i * 5); c.quadraticCurveTo(0, -222 + i * 13, 62, -196 + i * 5); c.strokeStyle = hairColor; c.lineWidth = 8; c.stroke(); } }
+  if (hair === 'quiff') { c.beginPath(); c.moveTo(-108, -95); c.lineTo(-114, -165); c.bezierCurveTo(-120, -250, -20, -300, 96, -262); c.bezierCurveTo(138, -235, 122, -165, 108, -95); c.lineTo(92, -148); c.bezierCurveTo(40, -178, -40, -140, -90, -158); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'bob') { c.beginPath(); c.moveTo(-108, -70); c.bezierCurveTo(-125, -235, 125, -235, 108, -70); c.bezierCurveTo(98, -130, 70, -160, 30, -170); c.bezierCurveTo(-10, -128, -70, -120, -108, -70); c.fillStyle = hairColor; c.fill(); }
+  if (hair === 'curly') for (let i = 0; i < 7; i++) circle(c, -84 + i * 28, -178 - Math.sin(i * 0.52) * 20, 32, hairColor);
+  const blink = mod(t + seed * 1.3, 3.4) < 0.13 ? 0.08 : 1;
+  for (const q of [-1, 1]) {
+    const e = q * 42, low = q < 0 ? droop : 0; c.save(); c.translate(e, -88 + low * 5); c.scale(1, blink); c.beginPath(); c.ellipse(0, 0, 21, 24, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); circle(c, 2, 2, 15, ink); circle(c, 7, -4, 5, '#fff'); c.restore();
+    if (low) { c.beginPath(); c.ellipse(e, -108 + low * 8, 31, 22, 0, 0, TAU); c.fillStyle = skin; c.fill(); line(c, [[e - 25, -88 + low * 4], [e + 25, -91 + low * 4]], '#6b4038', 6); }
+    const inner = mood < 0 ? -16 : 0; line(c, [[e - q * 26, -132 + inner + low * 10], [e + q * 26, -134 - inner * 0.5 + low * 12]], moustache ? hairColor : ink, moustache ? 14 : 10);
+    if (glasses) { c.beginPath(); c.roundRect(e - 36, -121, 72, 64, 20); c.strokeStyle = '#24406b'; c.lineWidth = 8; c.stroke(); }
+  }
+  if (glasses) line(c, [[-7, -92], [7, -92]], '#24406b', 8);
+  c.beginPath(); c.moveTo(0, -76); c.quadraticCurveTo(20, -44, -4, -42); c.strokeStyle = 'rgba(120,55,40,.55)'; c.lineWidth = 8; c.stroke();
+  if (droop) { c.beginPath(); c.moveTo(-46, 0 + 14 * droop); c.quadraticCurveTo(-4, -2, 42, -26); c.strokeStyle = '#8c3a34'; c.lineWidth = 11; c.stroke(); }
+  else if (talk) { c.beginPath(); c.ellipse(0, -8, 23, 6 + 13 * Math.abs(Math.sin(t * 9)), 0, 0, TAU); c.fillStyle = '#7a262d'; c.fill(); }
+  else if (mood > 0) { c.beginPath(); c.moveTo(-38, -20); c.quadraticCurveTo(0, 34, 38, -20); c.closePath(); c.fillStyle = '#7a262d'; c.fill(); c.save(); c.clip(); c.fillStyle = '#fff'; c.fillRect(-40, -22, 80, 13); c.restore(); }
+  else { c.beginPath(); c.moveTo(-26, mood < 0 ? 4 : -6); c.quadraticCurveTo(0, mood < 0 ? -20 : -6, 26, mood < 0 ? 4 : -6); c.strokeStyle = '#8c3a34'; c.lineWidth = 10; c.stroke(); }
+  if (moustache) { c.save(); c.translate(0, -26); c.rotate(-0.16 * droop); c.beginPath(); c.moveTo(0, -12); c.bezierCurveTo(30, -18, 50, 0, 54, 9); c.bezierCurveTo(28, 14, 12, 8, 0, 4); c.bezierCurveTo(-12, 8, -28, 14, -54, 9); c.bezierCurveTo(-50, 0, -30, -18, 0, -12); c.fillStyle = hairColor; c.fill(); c.restore(); }
+  c.restore();
+}
+export const DAD = { skin: '#d3946a', hair: 'receding', hairColor: '#8d8a94', clothes: 'polo', shirt: '#e6ae3c', trim: '#fff6df', moustache: true, seed: 1 };
+const SON = { skin: '#e2a67a', hair: 'quiff', hairColor: '#241a30', clothes: 'hoodie', shirt: '#d64f55', trim: '#fff', seed: 2 };
+const MUM = { skin: '#e6ae86', hair: 'curly', hairColor: '#4a2c2a', clothes: 'blouse', shirt: '#4f9a94', trim: '#ffe7a8', seed: 3 };
 function glass(c, x, y, k = 1) {
   c.save(); c.translate(x, y); c.scale(k, k); c.beginPath(); c.moveTo(-42, -62); c.lineTo(42, -62); c.lineTo(32, 62); c.lineTo(-32, 62); c.closePath(); c.fillStyle = 'rgba(220,245,255,.45)'; c.fill();
   c.beginPath(); c.moveTo(-38, -18); c.lineTo(38, -18); c.lineTo(31, 57); c.lineTo(-31, 57); c.closePath(); c.fillStyle = '#6cc4ee'; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.strokeRect(0, 0, 0, 0); c.beginPath(); c.moveTo(-42, -62); c.lineTo(-32, 62); c.lineTo(32, 62); c.lineTo(42, -62); c.stroke(); c.restore();
@@ -606,7 +643,7 @@ function glass(c, x, y, k = 1) {
 const breakfast = (c, t) => {
   sky(c, '#ffe3a8', '#f8bb80', '#c9785f'); glow(c, 800, 420, 620, '255,255,225', 0.8);
   rrect(c, 640, 300, 330, 330, 20, '#fff7e0'); rrect(c, 660, 320, 290, 290, 10, '#9bd8f0'); circle(c, 860, 410, 46, '#ffe27a'); line(c, [[805, 320], [805, 610]], '#fff7e0', 14); line(c, [[660, 465], [950, 465]], '#fff7e0', 14);
-  person(c, 310, 850, 1.12, t, DAD); person(c, 770, 850, 1.12, t, SON);
+  figure(c, 310, 850, 1.12, t, DAD); figure(c, 770, 850, 1.12, t, SON);
   c.beginPath(); c.ellipse(W / 2, 1130, 500, 115, 0, 0, TAU); c.fillStyle = '#7a4538'; c.fill(); c.beginPath(); c.ellipse(W / 2, 1115, 500, 110, 0, 0, TAU); c.fillStyle = '#a8654c'; c.fill();
   for (const x of [280, 800]) { c.beginPath(); c.arc(x, 1070, 78, 0, Math.PI); c.fillStyle = '#f5f0e6'; c.fill(); c.beginPath(); c.ellipse(x, 1070, 78, 38, 0, Math.PI, TAU); c.fillStyle = '#fff'; c.fill(); steam(c, x, 1010, t, 0.5); }
   glass(c, 450, 1060); glass(c, 630, 1060);
@@ -616,8 +653,8 @@ const breakfast = (c, t) => {
 const dropGlass = (c, t) => {
   sky(c, '#3a3560', '#7a4a6a', '#d0785a'); glow(c, 640, 560, 560, '255,220,170', 0.4);
   const k = clamp((t - 0.45) / 0.65), hit = t - 1.1, x = 560, y = lerp(520, 1060, k * k);
-  line(c, [[-60, 300], [250, 420], [430, 470]], DAD.shirt, 150); line(c, [[380, 455], [500, 490]], '#f3bf98', 92);
-  const open = clamp((t - 0.35) / 0.2); for (let i = 0; i < 4; i++) line(c, [[505, 462 + i * 26], [585 + 20 * open, 440 + i * (30 + 13 * open)]], '#f3bf98', 27);
+  line(c, [[-60, 300], [250, 420], [430, 470]], DAD.shirt, 150); line(c, [[380, 455], [500, 490]], DAD.skin, 92);
+  const open = clamp((t - 0.35) / 0.2); for (let i = 0; i < 4; i++) line(c, [[505, 462 + i * 26], [585 + 20 * open, 440 + i * (30 + 13 * open)]], DAD.skin, 27);
   c.fillStyle = '#5b3347'; c.fillRect(0, 1120, W, 800); c.fillStyle = '#6d3f50'; c.fillRect(0, 1120, W, 16);
   if (hit < 0) { c.save(); c.translate(x, y); c.rotate(k * 1.9); glass(c, 0, 0, 1.25); c.restore(); return; }
   c.save(); c.beginPath(); c.ellipse(x, 1140, 330 * easeOut(hit / 0.5), 44 * easeOut(hit / 0.5), 0, 0, TAU); c.fillStyle = 'rgba(120,205,240,.75)'; c.fill(); c.restore();
@@ -629,34 +666,34 @@ const dropGlass = (c, t) => {
 
 const dadTired = (c, t) => {
   sky(c, '#2d3560', '#5b4a78', '#b56a68'); glow(c, W / 2, 620, 620, '255,200,170', 0.35);
-  c.save(); c.translate(W / 2, 1000); c.rotate(-0.07 + Math.sin(t * 1.2) * 0.02); person(c, 0, -190, 1.7, t, { ...DAD, droop: 0.7 }); c.fillStyle = DAD.shirt; c.fillRect(-255, 360, 510, 900); c.restore();
+  c.save(); c.translate(W / 2, 1000); c.rotate(-0.07 + Math.sin(t * 1.2) * 0.02); figure(c, 0, -190, 1.7, t, { ...DAD, droop: 0.7 }); c.restore();
 };
 const sonWorried = (c, t) => {
-  sky(c, '#1f2a55', '#3f4a86', '#b06a6a'); glow(c, W / 2, 620, 620, '255,225,180', 0.4); person(c, W / 2, 810, 1.7, t, { ...SON, mood: -1 }); torso(c, W / 2, 810, 1.7, SON.shirt);
+  sky(c, '#1f2a55', '#3f4a86', '#b06a6a'); glow(c, W / 2, 620, 620, '255,225,180', 0.4); figure(c, W / 2, 810, 1.7, t, { ...SON, mood: -1 });
   const k = easeBack((t - 0.5) / 0.4); c.save(); c.translate(835, 520); c.scale(k, k); circle(c, 0, 0, 92, '#ffd84d'); label(c, '!', 0, 6, 150, '#3a2a10'); c.restore();
 };
 
 // The three checks: smile, raise both arms, speak.
 function badge(c, n, t) { const k = easeBack((t - 0.1) / 0.4); c.save(); c.translate(150, 500); c.scale(k, k); circle(c, 0, 0, 84, '#ffc83d'); label(c, String(n), 0, 5, 112, '#3a2a10'); c.restore(); }
 const checkSmile = (c, t, p) => {
-  sky(c, '#1c4f63', '#2f8a8a', '#f0b27a'); glow(c, W / 2, 620, 600, '255,250,215', 0.5); const d = easeOut((p - 0.42) / 0.14);
-  person(c, W / 2, 850, 1.95, t, { ...DAD, droop: d || 0, mood: 1 }); torso(c, W / 2, 850, 1.95, DAD.shirt); badge(c, 1, t);
+  sky(c, '#1c4f63', '#2f8a8a', '#f0b27a'); glow(c, W / 2, 620, 600, '255,250,215', 0.5); const d = easeOut((p - 0.62) / 0.1);
+  figure(c, W / 2, 850, 1.95, t, { ...DAD, droop: d || 0, mood: 1 }); badge(c, 1, t);
   if (d > 0.05) { c.save(); c.globalAlpha = clamp(d); const s = 1 + 0.06 * Math.sin(t * 7); c.beginPath(); c.arc(W / 2 - 55, 812, 78 * s, 0, TAU); c.strokeStyle = '#ff4b4b'; c.lineWidth = 14; c.stroke(); c.restore(); }
 };
 const checkArms = (c, t, p) => {
-  sky(c, '#2b3a78', '#5667b5', '#f0a884'); glow(c, W / 2, 620, 600, '255,250,215', 0.45); const f = easeOut((p - 0.5) / 0.3), up = easeOut(t / 0.7), y = 800, wob = Math.sin(t * 9) * 5;
-  torso(c, W / 2, y, 1.4, DAD.shirt); person(c, W / 2, y, 1.4, t, { ...DAD, droop: 0.8 });
-  for (const q of [-1, 1]) { const bad = q < 0, h = lerp(1190, 760, up), hy = bad ? lerp(h, 1130, f) + wob : h, hx = W / 2 + q * (bad ? lerp(410, 330, f) : 410); line(c, [[W / 2 + q * 165, 950], [W / 2 + q * 290, (950 + hy) / 2 + 25], [hx, hy]], '#4c8768', 88); circle(c, hx, hy - 12, 50, '#f3bf98'); for (let i = -1; i < 2; i++) line(c, [[hx + i * 24, hy - 38], [hx + i * 28, hy - 92]], '#f3bf98', 21); }
+  sky(c, '#2b3a78', '#5667b5', '#f0a884'); glow(c, W / 2, 620, 600, '255,250,215', 0.45); const f = easeOut((p - 0.58) / 0.28), up = easeOut(t / 0.7), y = 800, wob = Math.sin(t * 9) * 5;
+  figure(c, W / 2, y, 1.4, t, { ...DAD, droop: 0.8 });
+  for (const q of [-1, 1]) { const bad = q < 0, h = lerp(1190, 760, up), hy = bad ? lerp(h, 1130, f) + wob : h, hx = W / 2 + q * (bad ? lerp(410, 330, f) : 410); line(c, [[W / 2 + q * 165, 950], [W / 2 + q * 290, (950 + hy) / 2 + 25], [hx, hy]], '#c98f27', 88); circle(c, hx, hy - 12, 50, DAD.skin); for (let i = -1; i < 2; i++) line(c, [[hx + i * 24, hy - 38], [hx + i * 28, hy - 92]], DAD.skin, 21); }
   badge(c, 2, t); if (f > 0.05) { const b = Math.sin(t * 6) * 14; c.globalAlpha = clamp(f); line(c, [[92, 720 + b], [92, 930 + b]], '#ff4b4b', 24); line(c, [[42, 875 + b], [92, 935 + b], [142, 875 + b]], '#ff4b4b', 24); c.globalAlpha = 1; }
 };
 const checkSpeech = (c, t, p) => {
-  sky(c, '#4a2a68', '#8a4a86', '#f0a07a'); glow(c, 400, 700, 600, '255,235,215', 0.4); person(c, 400, 900, 1.65, t, { ...DAD, droop: p > 0.5 ? 0.8 + 0.2 * Math.sin(t * 8) : 0.6 }); torso(c, 400, 900, 1.65, DAD.shirt); badge(c, 3, t);
-  const k = easeBack((p - 0.5) / 0.06); if (k > 0) { c.save(); c.translate(790, 610); c.scale(k, k); rrect(c, -215, -125, 430, 250, 70, '#fff'); c.beginPath(); c.moveTo(-150, 95); c.lineTo(-215, 195); c.lineTo(-60, 120); c.fillStyle = '#fff'; c.fill(); const pts = []; for (let i = 0; i <= 60; i++) pts.push([-150 + i * 5, Math.sin(i * 0.75 + t * 7) * (20 + 28 * rnd(i >> 2))]); line(c, pts, '#d6293e', 15); c.restore(); }
+  sky(c, '#4a2a68', '#8a4a86', '#f0a07a'); glow(c, 400, 700, 600, '255,235,215', 0.4); figure(c, 400, 900, 1.65, t, { ...DAD, droop: p > 0.68 ? 0.8 + 0.2 * Math.sin(t * 8) : 0.6 }); badge(c, 3, t);
+  const k = easeBack((p - 0.68) / 0.05); if (k > 0) { c.save(); c.translate(790, 610); c.scale(k, k); rrect(c, -215, -125, 430, 250, 70, '#fff'); c.beginPath(); c.moveTo(-150, 95); c.lineTo(-215, 195); c.lineTo(-60, 120); c.fillStyle = '#fff'; c.fill(); const pts = []; for (let i = 0; i <= 60; i++) pts.push([-150 + i * 5, Math.sin(i * 0.75 + t * 7) * (20 + 28 * rnd(i >> 2))]); line(c, pts, '#d6293e', 15); c.restore(); }
 };
 
 const allGone = (c, t) => {
-  sky(c, '#ffd79a', '#f2a27c', '#a55a78'); glow(c, W / 2, 620, 640, '255,250,210', 0.65); person(c, W / 2, 810, 1.7, t, { ...DAD, talk: mod(t, 2.4) < 1.6 && t > 3 }); torso(c, W / 2, 810, 1.7, DAD.shirt);
-  const w = Math.sin(t * 5) * 45; line(c, [[765, 1130], [880, 960], [885 + w, 770]], '#4c8768', 92); circle(c, 885 + w, 735, 55, '#f3bf98'); for (let i = -1; i < 3; i++) line(c, [[870 + w + i * 24, 705], [866 + w + i * 32, 640]], '#f3bf98', 22);
+  sky(c, '#ffd79a', '#f2a27c', '#a55a78'); glow(c, W / 2, 620, 640, '255,250,210', 0.65); figure(c, W / 2, 810, 1.7, t, { ...DAD, talk: mod(t, 2.4) < 1.6 && t > 3 });
+  const w = Math.sin(t * 5) * 45; line(c, [[765, 1130], [880, 960], [885 + w, 770]], '#c98f27', 92); circle(c, 885 + w, 735, 55, DAD.skin); for (let i = -1; i < 3; i++) line(c, [[870 + w + i * 24, 705], [866 + w + i * 32, 640]], DAD.skin, 22);
 };
 
 const ambulance = (c, t) => {
@@ -670,7 +707,17 @@ const ambulance = (c, t) => {
 
 const doctor = (c, t) => {
   sky(c, '#bfe8ea', '#8cc9d2', '#5b8fae'); rrect(c, 90, 330, 330, 260, 16, '#f7fdff'); line(c, [[120, 470], [190, 470], [215, 400], [250, 540], [280, 470], [390, 470]], '#e8463f', 11); glow(c, W / 2, 620, 600, '255,255,255', 0.55);
-  const x = 600; person(c, x, 830, 1.62, t, { shirt: '#fff', hair: '#3a2433', bun: true, glasses: true, talk: true }); torso(c, x, 830, 1.62, '#fff'); line(c, [[x, 930], [x, 1900]], '#cddbe4', 7); line(c, [[x - 78, 895], [x - 70, 1050], [x, 1105], [x + 70, 1050], [x + 78, 895]], '#38506e', 15); circle(c, x, 1112, 34, '#b9c8d8'); circle(c, x, 1112, 20, '#7d90a8'); rrect(c, x + 95, 1055, 95, 60, 8, '#e8463f');
+  const x = 600; figure(c, x, 830, 1.62, t, { skin: '#f0bd96', hair: 'bob', hairColor: '#5a2f2a', clothes: 'coat', shirt: '#fff', trim: '#3fa7a0', glasses: true, talk: true }); line(c, [[x - 78, 895], [x - 70, 1050], [x, 1105], [x + 70, 1050], [x + 78, 895]], '#38506e', 15); circle(c, x, 1112, 34, '#b9c8d8'); circle(c, x, 1112, 20, '#7d90a8'); rrect(c, x + 95, 1055, 95, 60, 8, '#e8463f');
+};
+
+// Everyone tries the three checks together.
+const together = (c, t) => {
+  sky(c, '#5b3f9a', '#c0609a', '#ffb27a'); glow(c, W / 2, 640, 700, '255,240,200', 0.6); for (let i = 0; i < 16; i++) { const y = mod(rnd(i) * 1100 + t * 60, 1100) + 180; circle(c, 60 + rnd(i + 20) * 960, y, 7 + rnd(i + 5) * 8, ['#ffe27a', '#8ff0d8', '#fff'][i % 3]); }
+  const up = 0.5 + 0.5 * Math.sin(t * 2.2 - 1.2);
+  for (const [x, k, who] of [[215, 0.92, MUM], [865, 0.92, SON], [540, 1.05, DAD]]) {
+    for (const q of [-1, 1]) { const hx = x + q * 195 * k, hy = lerp(1150, 690, up) + (k > 1 ? -20 : 0); line(c, [[x + q * 130 * k, 975], [hx, hy + 60]], who.shirt, 62 * k); circle(c, hx, hy, 37 * k, who.skin); for (let i = -1; i < 2; i++) line(c, [[hx + i * 17, hy - 22], [hx + i * 20, hy - 58]], who.skin, 14); }
+    figure(c, x, 860, k, t, who);
+  }
 };
 
 const meal = (c, t) => {
@@ -768,6 +815,7 @@ export const SCENES = {
   checkSpeech: { name: 'Stroke check 3: speak', draw: checkSpeech, words: ['พูดไม่ชัด', 'พูดตาม'] },
   allGone: { name: 'Father waves it off', draw: allGone, words: ['หายดี'] },
   ambulance: { name: 'Ambulance', draw: ambulance, words: ['รถพยาบาล', 'โรงพยาบาล', 'ฉุกเฉิน'] },
+  together: { name: 'Family does the checks together', draw: together, words: ['ด้วยกัน'] },
   doctor: { name: 'Doctor', draw: doctor, words: ['หมอ', 'แพทย์'] },
   scamCall: { name: 'Unknown caller', draw: scamCall, words: ['สายแปลก', 'เบอร์แปลก', 'คอลเซ็นเตอร์'] },
   scammer: { name: 'Scammer', draw: scammer, words: ['มิจฉาชีพ', 'โกง', 'หลอก'] },
