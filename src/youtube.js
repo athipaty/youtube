@@ -120,7 +120,7 @@ export async function read(path, params, access) {
   if (!res.ok) throw problem(res.status, await res.text(), 'answer');
   return res.json();
 }
-// The newest 50 videos on the owner's channel: [{ id, title, thumb, state: 'scheduled' | 'private' | 'unlisted' | 'public', at }]
+// The newest 50 videos on the owner's channel: [{ id, title, thumb, state: 'scheduled' | 'private' | 'unlisted' | 'public', at: when it will publish, posted: when it became public }]
 export async function channelVideos() {
   const access = await signIn(READ);
   const channel = (await read('channels', { part: 'snippet,contentDetails', mine: 'true' }, access)).items?.[0];
@@ -135,7 +135,7 @@ export async function channelVideos() {
     name: channel.snippet.title, checked: Date.now(),
     videos: videos.map((v) => {
       const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
-      return { id: v.id, title: v.snippet.title, thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default)?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at };
+      return { id: v.id, title: v.snippet.title, thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default)?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at, posted: v.status.privacyStatus === 'public' ? Date.parse(v.snippet.publishedAt) || undefined : undefined };
     }),
   };
 }
