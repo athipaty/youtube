@@ -65,7 +65,7 @@ export function biggestDrop(keep, length) {
 // Plain text to paste into a chat.
 export function asText({ checked, videos }) {
   return [`YouTube results, ${new Date(checked).toISOString().slice(0, 16).replace('T', ' ')} UTC. Views now is live, the rest is 2 to 3 days behind.`, ...videos.map((v) => {
-    const t = v.total, out = [`\n${v.title}`, `Published ${day(new Date(v.published))}, length ${clock(v.length)}, views now ${v.now}`];
+    const t = v.total, out = [`\n${v.title}`, `Published ${new Date(v.published).toISOString().slice(0, 16).replace('T', ' ')} UTC (${Math.max(0, Math.round((checked - v.published) / 36e5))} hours before), length ${clock(v.length)}, views now ${v.now}`];
     if (t) out.push(`Views ${t.views}${t.engagedViews != null ? `, really watched ${t.engagedViews}` : ''}, average watched ${clock(t.averageViewDuration)} (${Math.round(t.averageViewPercentage)}%), subscribers +${t.subscribersGained}, likes ${t.likes}, comments ${t.comments}, shares ${t.shares}`);
     else out.push('No detailed numbers yet');
     if (v.keep?.length) out.push(`Still watching: ${v.keep.filter((_, i) => i % 5 === 0 || i === v.keep.length - 1).map((k) => `${clock(k[0] * v.length)} ${percent(k[1])}`).join(', ')}`);

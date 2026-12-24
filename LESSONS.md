@@ -1,0 +1,28 @@
+# What the results say
+
+Read this before writing a new story, and update it when new results arrive.
+
+## 24 December 2026, 11:05 UTC (early: views only, no retention yet)
+
+| Short | Published | Views | Kind of story |
+|---|---|---|---|
+| 20 baht a day | 22 Dec | 1,487 | People, kindness |
+| Lunch on the door for 47 days | 22 Dec | 1,155 | People, mystery |
+| Child choking | 24 Dec | 774 | Child in danger, what to do |
+| Loan 10,000 | 23 Dec | 357 | Money warning |
+| Scam call | 23 Dec | 217 | Money warning |
+| Resignation | 24 Dec | 0 | Just published |
+
+Working guesses, not proven (six videos, different ages):
+- Stories about people do better than money warnings. The choking story passed both money stories despite being newer.
+- Titles that name a person or an unanswered question do better than titles about sums of money.
+
+Not known yet: where people leave, and whether the length matters (all are 2:14 to 2:33).
+
+## To try in the next stories
+- Lead with a person the viewer cares about (child, parent, friend) and what they could lose. Put the knowledge inside the story.
+- Title: person or danger first, then the open question or the action. Avoid leading with a sum of money.
+- Change one big thing at a time, so the results can be compared.
+- Do not make two money warnings in a row.
+
+The older CSS and JavaScript lessons on the channel have a different audience and format. Do not use their retention to judge Shorts.
