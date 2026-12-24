@@ -1,0 +1,110 @@
+// Uploads a finished video from the browser straight to the owner's YouTube channel.
+// The client ID only names this app to Google. It is not a secret, and there is no client secret or
+// stored password: Google's own window asks for permission, and the access lasts about an hour.
+export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+const SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
+const API = import.meta.env.VITE_YOUTUBE_API || 'https://www.googleapis.com/upload/youtube/v3'; // replaced only in tests
+const CHUNK = 8 * 1024 * 1024; // YouTube needs a multiple of 256 KB
+
+// Finished videos live on the "videos" branch, so adding one does not need a new version of the app.
+const STORE = import.meta.env.VITE_VIDEO_STORE || 'https://raw.githubusercontent.com/athipaty/youtube/videos/';
+export const fileUrl = (name) => STORE + name;
+export async function readyVideos() {
+  const res = await fetch(fileUrl('list.json'), { cache: 'no-cache' });
+  if (!res.ok) throw new Error('Could not load the finished videos. Refresh the page to try again.');
+  return res.json();
+}
+export async function readyFile(name, type) {
+  const res = await fetch(fileUrl(name)).catch(() => null);
+  if (!res?.ok) throw new Error('Could not load this video. Check your connection and try again.');
+  return new Blob([await res.arrayBuffer()], { type });
+}
+
+let library, token = null;
+// Load this before the button is pressed: browsers block a sign-in window that opens late.
+export function loadGoogle() {
+  library ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = resolve; s.onerror = () => { library = null; s.remove(); reject(new Error('Could not load Google sign-in. An ad blocker may be stopping it.')); };
+    document.head.append(s);
+  });
+  return library;
+}
+
+export async function signIn() {
+  if (token && token.until > Date.now()) return token.value;
+  await loadGoogle();
+  return new Promise((resolve, reject) => {
+    window.google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID, scope: SCOPE,
+      callback: (r) => {
+        if (r.error || !(r.scope || '').split(' ').includes(SCOPE)) return reject(new Error('Google did not give permission to upload. Try again and allow access to YouTube.'));
+        token = { value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
+        resolve(token.value);
+      },
+      error_callback: (e) => reject(new Error(e.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Sign-in was closed before it finished.')),
+    }).requestAccessToken();
+  });
+}
+
+const REASONS = {
+  quotaExceeded: 'YouTube\'s daily upload limit for this app is used up. Try again tomorrow.',
+  uploadLimitExceeded: 'Your channel has reached YouTube\'s upload limit for today. Try again tomorrow.',
+  youtubeSignupRequired: 'This Google account has no YouTube channel yet. Create one on YouTube, then try again.',
+  accessNotConfigured: 'The YouTube API is not turned on in your Google Cloud project.',
+  invalidTitle: 'YouTube did not accept this title.',
+  invalidDescription: 'YouTube did not accept this description.',
+};
+function problem(status, text) {
+  let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
+  if (status === 401) token = null;
+  const reason = e.errors?.[0]?.reason;
+  return new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `YouTube did not accept the upload (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim()));
+}
+
+const send = (url, blob, from, onSent) => new Promise((resolve) => {
+  const x = new XMLHttpRequest(), part = blob?.slice(from, from + CHUNK), end = part && from + part.size - 1;
+  x.open('PUT', url);
+  if (part) { x.setRequestHeader('Content-Range', `bytes ${from}-${end}/${blob.size}`); x.upload.onprogress = (e) => onSent(from + e.loaded); }
+  else x.setRequestHeader('Content-Range', `bytes */${from}`);
+  x.onload = () => resolve({ status: x.status, text: x.responseText, range: x.getResponseHeader('Range') });
+  x.onerror = x.onabort = () => resolve({ status: 0 });
+  x.send(part || null);
+});
+const after = (range) => (range ? Number(range.split('-')[1]) + 1 : 0);
+
+// Always private: the owner listens to it on YouTube, then makes it public there.
+export async function uploadVideo({ blob, title, description, tags = [], access, onProgress, wait = 1500 }) {
+  const start = await fetch(`${API}/videos?uploadType=resumable&part=snippet,status`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(blob.size), 'X-Upload-Content-Type': blob.type },
+    body: JSON.stringify({
+      snippet: { title, description, tags, categoryId: '27', defaultLanguage: 'th', defaultAudioLanguage: 'th' },
+      status: { privacyStatus: 'private', selfDeclaredMadeForKids: false, embeddable: true },
+    }),
+  }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
+  if (!start.ok) throw problem(start.status, await start.text());
+  const url = start.headers.get('Location');
+  let at = 0, failures = 0, res = null, refused = null;
+  for (;;) {
+    res = at < blob.size ? await send(url, blob, at, (n) => onProgress(n / blob.size)) : await send(url, null, blob.size);
+    if (res.status === 200 || res.status === 201) { onProgress(1); return JSON.parse(res.text).id; }
+    if (res.status === 308) { const next = after(res.range); if (next > at) failures = 0; else if (++failures > 5) break; at = next; continue; }
+    // 400 can mean the browser quietly sent a piece twice after a dropped connection, so ask before giving up.
+    refused = res.status && res.status < 500 ? problem(res.status, res.text) : null;
+    if (refused && res.status !== 400) throw refused;
+    // The connection dropped. Ask YouTube how much arrived, then carry on from there.
+    if (++failures > 5) break;
+    await new Promise((r) => setTimeout(r, wait * 2 ** (failures - 1)));
+    const ask = await send(url, null, blob.size);
+    if (ask.status === 200 || ask.status === 201) { onProgress(1); return JSON.parse(ask.text).id; }
+    if (ask.status === 308) at = after(ask.range);
+  }
+  throw refused || new Error('The connection kept dropping, so the upload stopped. Check YouTube Studio for an unfinished copy before trying again.');
+}
+
+export async function setThumbnail(id, blob, access) {
+  const res = await fetch(`${API}/thumbnails/set?videoId=${encodeURIComponent(id)}&uploadType=media`, { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': blob.type }, body: blob });
+  if (!res.ok) throw problem(res.status, await res.text());
+}
+export const studioUrl = (id) => `https://studio.youtube.com/video/${encodeURIComponent(id)}/edit`;

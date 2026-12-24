@@ -5,6 +5,7 @@ import { buildTimeline, drawFrame } from './timeline.js';
 import { audioContext, audioKey, cached, mixdown, narrate } from './audio.js';
 import { exportVideo } from './exportVideo.js';
 import { loadImage, loadedImage, readUpload, searchPhotos } from './photos.js';
+import { ReadyVideos, UploadForm } from './Upload.jsx';
 import { VOICES, loadProject, newScene, saveProject } from './project.js';
 
 const clockText = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -161,7 +162,7 @@ export default function App() {
     try {
       const { blob, ext } = await exportVideo(timeline, { sound: project, signal: abort.current.signal, onProgress: (done) => setBusy({ kind: 'export', done }) });
       const name = `${project.title.trim().replace(/[\\/:*?"<>|]/g, '') || 'short'}.${ext}`;
-      setResult({ url: URL.createObjectURL(blob), name, size: blob.size });
+      setResult({ blob, url: URL.createObjectURL(blob), name, size: blob.size });
     } catch (e) { if (e.name !== 'AbortError') setError(e.message); }
     setBusy(null);
   }
@@ -178,6 +179,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <ReadyVideos />
       <main>
         <header>
           <h1>Thai Shorts Maker</h1>
@@ -254,7 +256,10 @@ export default function App() {
         ) : missing || !timeline.items.length ? (
           <button className="primary big" disabled={!timeline.items.length} onClick={makeNarration}>Record narration{missing ? ` (${missing} ${missing === 1 ? 'scene' : 'scenes'})` : ''}</button>
         ) : result ? (
-          <a className="primary big" href={result.url} download={result.name}>Download video ({(result.size / 1e6).toFixed(1)} MB)</a>
+          <>
+            <UploadForm key={result.url} title={project.title} getVideo={async () => result.blob} />
+            <a className="big save" href={result.url} download={result.name}>Download video ({(result.size / 1e6).toFixed(1)} MB)</a>
+          </>
         ) : <button className="primary big" disabled={!photosReady} onClick={makeVideo}>Make video</button>}
       </aside>
     </div>

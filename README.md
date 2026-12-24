@@ -25,3 +25,12 @@ Set two environment variables in the Vercel project, then deploy:
 ## Add an animation
 
 Add a `draw(ctx, t, p)` function in `src/scenes.js` and list it in `SCENES` with the Thai words that should select it.
+
+## Upload to YouTube
+
+Finished videos are stored on the `videos` branch (`list.json`, one `.mp4` and one `.jpg` each) and shown at the top of the app.
+Pushing to that branch adds a video without a new version of the app.
+
+The button needs a Google OAuth client ID (type: Web application) with the app's address as an authorised JavaScript origin,
+and the YouTube Data API v3 turned on. Set it as `VITE_GOOGLE_CLIENT_ID`. There is no client secret.
+Videos always arrive as private and "not made for kids".
