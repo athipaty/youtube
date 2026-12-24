@@ -36,3 +36,5 @@ and the YouTube Data API v3 turned on. It is set in `src/youtube.js` (`VITE_GOOG
 Videos arrive as private and "not made for kids". With a publish time, YouTube makes them public by itself.
 
 "Scheduled on YouTube" reads the newest 50 videos of the signed-in channel (scope `youtube.readonly`), so the list and the suggested publish time follow changes made in YouTube Studio.
+
+Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.

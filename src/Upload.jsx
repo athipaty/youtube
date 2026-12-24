@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CLIENT_ID, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
+import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -22,10 +22,11 @@ function nextTime() {
   const d = new Date(last > Date.now() ? last : Date.now()); d.setDate(d.getDate() + 1); if (last <= Date.now()) d.setHours(18, 0, 0, 0);
   return forInput(d);
 }
+const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState('');
@@ -33,6 +34,9 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
   const publishAt = planned && when ? new Date(when) : null;
+  const [playlist, setPlaylist] = useState(() => localStorage.getItem(PLAYLIST) || ''), [added, setAdded] = useState('');
+  const lists = channel?.playlists, target = lists?.find((l) => l.id === playlist);
+  const choose = (id) => { setPlaylist(id); setAdded(''); try { localStorage.setItem(PLAYLIST, id); } catch { /* only the memory of the choice is lost */ } };
   const working = useRef(false);
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   useEffect(() => {
@@ -48,9 +52,9 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
 
   async function upload() {
     if (working.current) return;
-    working.current = true; setError(''); setWarning(''); setState({ text: 'Waiting for Google sign-in' });
+    working.current = true; setError(''); setWarning(''); setAdded(''); setState({ text: 'Waiting for Google sign-in' });
     try {
-      const access = await signIn();
+      const access = await signIn(undefined, !!target);
       setState({ text: 'Getting the video ready' });
       const blob = await getVideo();
       const id = await uploadVideo({ blob, title: title.trim(), description, tags, publishAt, access, onProgress: (done) => setState({ text: 'Uploading to YouTube. Keep this page open.', done }) });
@@ -60,8 +64,27 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         try { await setThumbnail(id, await getThumb(), access); }
         catch { setWarning('The video is uploaded, but YouTube did not take the cover picture. You can choose it in YouTube Studio.'); }
       }
+      if (target) {
+        setState({ text: 'Adding it to the playlist' });
+        try { await addToPlaylist(id, target.id, access); setAdded(`Added to ${target.title}.`); }
+        catch { setWarning('The video is uploaded, but it was not added to the playlist. Use the button below to try again.'); }
+      }
     } catch (e) { setError(e.message); }
     setState(null); working.current = false; onUploaded?.();
+  }
+
+  async function addNow() {
+    if (working.current) return;
+    working.current = true; setError(''); setWarning(''); setAdded(''); setState({ text: 'Adding it to the playlist' });
+    try {
+      const isNew = await addToPlaylist(now.id, target.id, await signIn(undefined, true));
+      setAdded(isNew ? `Added to ${target.title}.` : `It is already in ${target.title}.`);
+    } catch (e) { setError(e.message); }
+    setState(null); working.current = false;
+  }
+  async function loadLists() {
+    setError(''); setState({ text: 'Loading your playlists' });
+    const failed = await onRefresh(); if (failed) setError(failed); setState(null);
   }
 
   return (
@@ -74,6 +97,13 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         </select>
       </label>
       {planned && <label>Date and time<input type="datetime-local" value={when} min={forInput(new Date(Date.now() + SOON))} disabled={!!state} onChange={(e) => setWhen(e.target.value)} /></label>}
+      {onRefresh && (!lists ? <button disabled={!!state || !CLIENT_ID} onClick={loadLists}>Choose a playlist</button>
+        : !lists.length ? <p className="note">Your channel has no playlists yet. Create one on YouTube, then tap Refresh in the calendar.</p>
+          : <label>Playlist
+            <select lang="th" value={target ? playlist : ''} disabled={!!state} onChange={(e) => choose(e.target.value)}>
+              <option value="">No playlist</option>{lists.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
+            </select>
+          </label>)}
       {publishAt && sameDay.length > 0 && <p className="note">Already planned that day: {sameDay.map((v) => clock(v.at)).join(', ')}</p>}
       {publishAt && !wrong && show(publishAt) !== show(publishAt, 'Asia/Bangkok') && <p className="note">In Thailand: {show(publishAt, 'Asia/Bangkok')}</p>}
       {wrong && <p className="note" role="status">{wrong}</p>}
@@ -84,6 +114,8 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         <>
           <p className="done" role="status">{now.state === 'public' ? 'This video is public on YouTube.' : now.state === 'unlisted' ? 'This video is unlisted on YouTube.' : !now.at ? 'Uploaded as private. Listen to it once, then set it to Public.' : now.at > Date.now() ? `Uploaded. YouTube will publish it on ${show(new Date(now.at))}.` : `Uploaded. It was set to publish on ${show(new Date(now.at))}.`}</p>
           {warning && <p className="note">{warning}</p>}
+          {added && <p className="done" role="status">{added}</p>}
+          {target && !added && <button onClick={addNow}>Add to {target.title}</button>}
           <a className="primary big" href={studioUrl(now.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
           <button className="quiet" disabled={!!wrong} onClick={() => window.confirm('Upload a second copy to your channel?') && upload()}>Upload again</button>
         </>
@@ -155,7 +187,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf }) {
   );
 }
 
-function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
+function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'Not uploaded' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
@@ -178,7 +210,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
+          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
         </div>
       )}
     </li>
@@ -192,10 +224,11 @@ export function ReadyVideos() {
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
   const refresh = async () => {
+    let failed = '';
     setChecking(true); setChannelError('');
     try { const c = await channelVideos(); setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } }
-    catch (e) { setChannelError(e.message); }
-    setChecking(false);
+    catch (e) { failed = e.message; setChannelError(failed); }
+    setChecking(false); return failed; // the upload form shows it too
   };
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   return (<>
@@ -205,7 +238,7 @@ export function ReadyVideos() {
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
       <ul className="covers">{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
-        channel={channel} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
+        channel={channel} onRefresh={refresh} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
     {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} />}
   </>);

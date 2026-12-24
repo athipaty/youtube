@@ -3,6 +3,8 @@
 // stored password: Google's own window asks for permission, and the access lasts about an hour.
 export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1095130925047-r80pgh9biustnpsefp71ja7qa8mhp8jt.apps.googleusercontent.com';
 const UPLOAD = 'https://www.googleapis.com/auth/youtube.upload', READ = 'https://www.googleapis.com/auth/youtube.readonly';
+// Google has no smaller permission for playlists. It also allows editing and deleting, so it is asked for only when a playlist is used.
+const MANAGE = 'https://www.googleapis.com/auth/youtube';
 const API = import.meta.env.VITE_YOUTUBE_API || 'https://www.googleapis.com/upload/youtube/v3'; // replaced only in tests
 const READ_API = API.replace('/upload/', '/');
 const CHUNK = 8 * 1024 * 1024; // YouTube needs a multiple of 256 KB
@@ -33,15 +35,16 @@ export function loadGoogle() {
 }
 
 // Both permissions are asked for at once, so there is one Google window. need is the one this action cannot do without.
-export async function signIn(need = UPLOAD) {
-  if (token && token.until > Date.now() && token.scopes.includes(need)) return token.value;
+export async function signIn(need = UPLOAD, playlists = false) {
+  const wanted = playlists ? [need, MANAGE] : [need];
+  if (token && token.until > Date.now() && wanted.every((w) => token.scopes.includes(w))) return token.value;
   await loadGoogle();
   return new Promise((resolve, reject) => {
     window.google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: `${UPLOAD} ${READ}`,
+      client_id: CLIENT_ID, scope: [UPLOAD, READ, ...(playlists ? [MANAGE] : [])].join(' '),
       callback: (r) => {
         const scopes = (r.scope || '').split(' ');
-        if (r.error || !scopes.includes(need)) return reject(new Error(`Google did not give permission to ${need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
+        if (r.error || !wanted.every((w) => scopes.includes(w))) return reject(new Error(`Google did not give permission to ${playlists ? 'use your playlists' : need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
         token = { scopes, value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
         resolve(token.value);
       },
@@ -63,7 +66,7 @@ function problem(status, text, what = 'upload') {
   let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
   if (status === 401) token = null;
   const reason = e.errors?.[0]?.reason;
-  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
+  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : what === 'playlist' ? 'YouTube did not add the video to the playlist' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
 }
 
 const send = (url, blob, from, onSent) => new Promise((resolve) => {
@@ -125,13 +128,26 @@ export async function channelVideos() {
     .catch((e) => { if (e.status === 404) return {}; throw e; }); // a new channel has no uploads list yet
   const ids = (list.items || []).map((v) => v.contentDetails.videoId);
   const videos = ids.length ? (await read('videos', { part: 'snippet,status', id: ids.join(','), maxResults: '50' }, access)).items : [];
+  const playlists = (await read('playlists', { part: 'snippet', mine: 'true', maxResults: '50' }, access)).items || [];
   return {
+    playlists: playlists.map((l) => ({ id: l.id, title: l.snippet.title })),
     name: channel.snippet.title, checked: Date.now(),
     videos: videos.map((v) => {
       const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
       return { id: v.id, title: v.snippet.title, thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default)?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at };
     }),
   };
+}
+// Returns false when the video was already in the playlist, so it is never added twice.
+export async function addToPlaylist(videoId, playlistId, access) {
+  const there = await read('playlistItems', { part: 'id', playlistId, videoId }, access);
+  if (there.items?.length) return false;
+  const res = await fetch(`${READ_API}/playlistItems?part=snippet`, {
+    method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId } } }),
+  }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
+  if (!res.ok) throw problem(res.status, await res.text(), 'playlist');
+  return true;
 }
 // True when the list can be read again without opening a Google window.
 export const canRead = () => !!token && token.until > Date.now() && token.scopes.includes(READ);
