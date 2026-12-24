@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CLIENT_ID, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
+import { CLIENT_ID, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -9,20 +9,28 @@ const saved = (key) => { const u = key && uploads()[key]; return typeof u === 's
 const DAY = 864e5, SOON = 15 * 60e3;
 const forInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
 const show = (d, zone) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: zone });
+const CHANNEL = 'youtube-channel'; // the last list read from YouTube
+const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL)); } catch { return null; } };
+// What YouTube says about a video wins over what this browser remembers. Without a memory of it, the title decides.
+const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
+
 // One video a day: the day after the last one planned, at the same time. The first is tomorrow at 18:00.
 function nextTime() {
-  const last = Math.max(0, ...Object.keys(uploads()).map((k) => saved(k)?.at || 0));
+  const real = lastChannel()?.videos || [];
+  const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
+  const last = Math.max(0, ...[...real, ...mine].map((v) => v.at || 0));
   const d = new Date(last > Date.now() ? last : Date.now()); d.setDate(d.getDate() + 1); if (last <= Date.now()) d.setHours(18, 0, 0, 0);
   return forInput(d);
 }
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState('');
   const [sent, setSent] = useState(() => saved(key)); // { id, at }
+  const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
   const publishAt = planned && when ? new Date(when) : null;
   const working = useRef(false);
@@ -52,7 +60,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         catch { setWarning('The video is uploaded, but YouTube did not take the cover picture. You can choose it in YouTube Studio.'); }
       }
     } catch (e) { setError(e.message); }
-    setState(null); working.current = false;
+    setState(null); working.current = false; onUploaded?.();
   }
 
   return (
@@ -70,11 +78,11 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       {error && <p className="error" role="alert">{error}</p>}
       {state ? (
         <div className="progress" role="status"><span>{state.text}{state.done != null && ` ${Math.round(state.done * 100)}%`}</span><progress max="100" value={state.done == null ? undefined : state.done * 100} /></div>
-      ) : sent ? (
+      ) : now ? (
         <>
-          <p className="done" role="status">{!sent.at ? 'Uploaded as private. Listen to it once, then set it to Public.' : sent.at > Date.now() ? `Uploaded. YouTube will publish it on ${show(new Date(sent.at))}.` : `Uploaded. It was set to publish on ${show(new Date(sent.at))}.`}</p>
+          <p className="done" role="status">{now.state === 'public' ? 'This video is public on YouTube.' : now.state === 'unlisted' ? 'This video is unlisted on YouTube.' : !now.at ? 'Uploaded as private. Listen to it once, then set it to Public.' : now.at > Date.now() ? `Uploaded. YouTube will publish it on ${show(new Date(now.at))}.` : `Uploaded. It was set to publish on ${show(new Date(now.at))}.`}</p>
           {warning && <p className="note">{warning}</p>}
-          <a className="primary big" href={studioUrl(sent.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
+          <a className="primary big" href={studioUrl(now.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
           <button className="quiet" disabled={!!wrong} onClick={() => window.confirm('Upload a second copy to your channel?') && upload()}>Upload again</button>
         </>
       ) : (
@@ -87,7 +95,31 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   );
 }
 
-function ReadyVideo({ video, open, onToggle }) {
+function YouTubeList({ channel, busy, error, onRefresh }) {
+  const group = (state) => (channel?.videos || []).filter((v) => v.state === state);
+  const scheduled = group('scheduled').sort((a, b) => a.at - b.at), waiting = group('private');
+  const rows = (list) => <ul className="yt-list">{list.map((v) => (
+    <li key={v.id}><a href={studioUrl(v.id)} target="_blank" rel="noreferrer">
+      {v.thumb && <img src={v.thumb} alt="" width="80" height="60" loading="lazy" />}
+      <span><strong lang="th">{v.title}</strong><small>{v.at ? show(new Date(v.at)) : 'Private, no publish time'}</small></span>
+    </a></li>
+  ))}</ul>;
+  return (
+    <section className="ready-section" aria-labelledby="yt-title">
+      <div className="yt-head"><h2 id="yt-title">Scheduled on YouTube</h2>
+        <button disabled={busy} onClick={onRefresh}>{busy ? 'Checking YouTube' : channel ? 'Refresh' : 'Show my schedule'}</button></div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!channel ? !error && <p className="note">See what is waiting on your channel. Google asks you to sign in first.</p> : <>
+        <p className="note">{channel.name}, checked {show(new Date(channel.checked))}. Tap a video to change its time in YouTube Studio.</p>
+        {scheduled.length ? rows(scheduled) : <p>Nothing is scheduled.</p>}
+        {waiting.length > 0 && <><h3>Private, not scheduled</h3>{rows(waiting)}</>}
+      </>}
+    </section>
+  );
+}
+
+function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
+  const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const [src, setSrc] = useState(''), [state, setState] = useState('');
   const file = useRef(null);
   const getVideo = async () => (file.current ||= await readyFile(video.file, 'video/mp4'));
@@ -100,13 +132,13 @@ function ReadyVideo({ video, open, onToggle }) {
     <li className="ready">
       <button className="ready-head" aria-expanded={open} onClick={onToggle}>
         <img src={fileUrl(video.thumb)} alt="" width="72" height="128" loading="lazy" />
-        <span><strong lang="th">{video.name}</strong><small>{video.length}{saved(video.id) ? (saved(video.id).at > Date.now() ? `, scheduled for ${show(new Date(saved(video.id).at))}` : ', uploaded') : ''}</small></span>
+        <span><strong lang="th">{video.name}</strong><small>{video.length}{!now ? '' : now.state === 'public' ? ', public' : now.at > Date.now() ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded'}</small></span>
       </button>
       {open && (
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
+          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
         </div>
       )}
     </li>
@@ -116,13 +148,23 @@ function ReadyVideo({ video, open, onToggle }) {
 export function ReadyVideos() {
   const [list, setList] = useState(null), [error, setError] = useState(''), [open, setOpen] = useState('');
   useEffect(() => { readyVideos().then(setList).catch((e) => setError(e instanceof TypeError ? 'Could not load the finished videos. Check your connection and refresh the page.' : e.message)); }, []);
-  return (
+  const [channel, setChannel] = useState(lastChannel), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
+  const refresh = async () => {
+    setChecking(true); setChannelError('');
+    try { const c = await channelVideos(); setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } }
+    catch (e) { setChannelError(e.message); }
+    setChecking(false);
+  };
+  useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
+  return (<>
     <section className="ready-section" aria-labelledby="ready-title">
       <h2 id="ready-title">Finished videos</h2>
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul>{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)} />)}</ul>
+      <ul>{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+        channel={channel} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
-  );
+    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} />}
+  </>);
 }

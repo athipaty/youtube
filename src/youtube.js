@@ -2,8 +2,9 @@
 // The client ID only names this app to Google. It is not a secret, and there is no client secret or
 // stored password: Google's own window asks for permission, and the access lasts about an hour.
 export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1095130925047-r80pgh9biustnpsefp71ja7qa8mhp8jt.apps.googleusercontent.com';
-const SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
+const UPLOAD = 'https://www.googleapis.com/auth/youtube.upload', READ = 'https://www.googleapis.com/auth/youtube.readonly';
 const API = import.meta.env.VITE_YOUTUBE_API || 'https://www.googleapis.com/upload/youtube/v3'; // replaced only in tests
+const READ_API = API.replace('/upload/', '/');
 const CHUNK = 8 * 1024 * 1024; // YouTube needs a multiple of 256 KB
 
 // Finished videos live on the "videos" branch, so adding one does not need a new version of the app.
@@ -31,15 +32,17 @@ export function loadGoogle() {
   return library;
 }
 
-export async function signIn() {
-  if (token && token.until > Date.now()) return token.value;
+// Both permissions are asked for at once, so there is one Google window. need is the one this action cannot do without.
+export async function signIn(need = UPLOAD) {
+  if (token && token.until > Date.now() && token.scopes.includes(need)) return token.value;
   await loadGoogle();
   return new Promise((resolve, reject) => {
     window.google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: SCOPE,
+      client_id: CLIENT_ID, scope: `${UPLOAD} ${READ}`,
       callback: (r) => {
-        if (r.error || !(r.scope || '').split(' ').includes(SCOPE)) return reject(new Error('Google did not give permission to upload. Try again and allow access to YouTube.'));
-        token = { value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
+        const scopes = (r.scope || '').split(' ');
+        if (r.error || !scopes.includes(need)) return reject(new Error(`Google did not give permission to ${need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
+        token = { scopes, value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
         resolve(token.value);
       },
       error_callback: (e) => reject(new Error(e.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups for this page and try again.' : 'Sign-in was closed before it finished.')),
@@ -56,11 +59,11 @@ const REASONS = {
   invalidTitle: 'YouTube did not accept this title.',
   invalidDescription: 'YouTube did not accept this description.',
 };
-function problem(status, text) {
+function problem(status, text, what = 'upload') {
   let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
   if (status === 401) token = null;
   const reason = e.errors?.[0]?.reason;
-  return new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `YouTube did not accept the upload (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim()));
+  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
 }
 
 const send = (url, blob, from, onSent) => new Promise((resolve) => {
@@ -108,4 +111,28 @@ export async function setThumbnail(id, blob, access) {
   const res = await fetch(`${API}/thumbnails/set?videoId=${encodeURIComponent(id)}&uploadType=media`, { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': blob.type }, body: blob });
   if (!res.ok) throw problem(res.status, await res.text());
 }
+async function read(path, params, access) {
+  const res = await fetch(`${READ_API}/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${access}` } }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
+  if (!res.ok) throw problem(res.status, await res.text(), 'answer');
+  return res.json();
+}
+// The newest 50 videos on the owner's channel: [{ id, title, thumb, state: 'scheduled' | 'private' | 'unlisted' | 'public', at }]
+export async function channelVideos() {
+  const access = await signIn(READ);
+  const channel = (await read('channels', { part: 'snippet,contentDetails', mine: 'true' }, access)).items?.[0];
+  if (!channel) throw new Error(REASONS.youtubeSignupRequired);
+  const list = await read('playlistItems', { part: 'contentDetails', playlistId: channel.contentDetails.relatedPlaylists.uploads, maxResults: '50' }, access)
+    .catch((e) => { if (e.status === 404) return {}; throw e; }); // a new channel has no uploads list yet
+  const ids = (list.items || []).map((v) => v.contentDetails.videoId);
+  const videos = ids.length ? (await read('videos', { part: 'snippet,status', id: ids.join(','), maxResults: '50' }, access)).items : [];
+  return {
+    name: channel.snippet.title, checked: Date.now(),
+    videos: videos.map((v) => {
+      const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
+      return { id: v.id, title: v.snippet.title, thumb: v.snippet.thumbnails?.default?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at };
+    }),
+  };
+}
+// True when the list can be read again without opening a Google window.
+export const canRead = () => !!token && token.until > Date.now() && token.scopes.includes(READ);
 export const studioUrl = (id) => `https://studio.youtube.com/video/${encodeURIComponent(id)}/edit`;
