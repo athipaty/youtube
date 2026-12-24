@@ -17,7 +17,9 @@ export async function synthesize({ text, voice, rate }, key) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(key ? { 'x-goog-api-key': key } : {}) },
     body: JSON.stringify({
-      input: { text: clean },
+      // A space in a Thai script is a pause. Saying so keeps the voice from choosing its own places to stop.
+      // Hotline numbers follow straight on.
+      input: { markup: clean.replace(/[[\]]/g, '').replace(/(?<!สายด่วน|เบอร์|หมายเลข)\s+/g, ' [pause short] ') },
       voice: { languageCode: 'th-TH', name: voice },
       audioConfig: { audioEncoding: 'MP3', speakingRate: Math.min(1.5, Math.max(0.7, Number(rate) || 1)) },
     }),
