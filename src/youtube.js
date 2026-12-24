@@ -1,7 +1,7 @@
 // Uploads a finished video from the browser straight to the owner's YouTube channel.
 // The client ID only names this app to Google. It is not a secret, and there is no client secret or
 // stored password: Google's own window asks for permission, and the access lasts about an hour.
-export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1095130925047-r80pgh9biustnpsefp71ja7qa8mhp8jt.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
 const API = import.meta.env.VITE_YOUTUBE_API || 'https://www.googleapis.com/upload/youtube/v3'; // replaced only in tests
 const CHUNK = 8 * 1024 * 1024; // YouTube needs a multiple of 256 KB
