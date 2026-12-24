@@ -42,9 +42,11 @@ export const Percent = ({ value, children }) => <span className={`percent${value
 function Editor({ name, own, now, suggested, onSave, onClose }) {
   const [planned, setPlanned] = useState(now ? now.planned ? forInput(now.planned) : '' : forInput(suggested)), [posted, setPosted] = useState(now?.posted ? forInput(now.posted) : '');
   const [error, setError] = useState('');
-  const time = (x) => (x ? new Date(x).getTime() : undefined), plan = time(planned), done = time(posted);
-  const wrong = done > Date.now() ? 'The upload date has not come yet. Use the schedule date for that.' : !done && !plan && !now ? 'Choose a date.'
-    : !done && plan <= Date.now() && planned !== (now?.planned && forInput(now.planned)) ? 'The schedule date has passed. Choose a later one, or fill in the upload date.' : '';
+  const time = (x) => (x ? new Date(x).getTime() : undefined), typed = time(posted);
+  // An upload date still to come can only be a plan, so it is saved as the schedule date.
+  const later = typed > Date.now(), plan = later ? typed : time(planned), done = later ? undefined : typed;
+  const wrong = !done && !plan && !now ? 'Choose a date.'
+    : !later && !done && plan <= Date.now() && planned !== (now?.planned && forInput(now.planned)) ? 'The schedule date has passed. Choose a later one, or fill in the upload date.' : '';
   const save = () => {
     try { onSave(done || plan ? { planned: done && plan > done ? undefined : plan, posted: done } : null); onClose(); }
     catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
@@ -56,7 +58,7 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
       <label>Schedule date<span><input type="datetime-local" value={planned} onChange={(e) => setPlanned(e.target.value)} /><button disabled={!planned} onClick={() => setPlanned('')}>Clear</button></span></label>
       <label>Upload date, once it is posted<span><input type="datetime-local" value={posted} onChange={(e) => setPosted(e.target.value)} />
         {posted ? <button onClick={() => setPosted('')}>Clear</button> : <button onClick={() => setPosted(forInput(Date.now()))}>Now</button>}</span></label>
-      {(wrong || error) && <p className="note" role="status">{error || wrong}</p>}
+      {(wrong || error || later) && <p className="note" role="status">{error || wrong || 'This time has not come yet, so it is saved as the schedule date.'}</p>}
       <button className="primary big" disabled={!!wrong} onClick={save}>Save</button>
     </div>
   );
