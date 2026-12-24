@@ -109,21 +109,23 @@ const Card = ({ video, day, ...rest }) => (
   <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
-// Three days back and thirty ahead, one day to a row. A video is on every day it is posted somewhere.
+// Three days back and thirty ahead, one day to a row. Each video is there once, on its YouTube day, oldest first.
+// Without a YouTube date it goes on the first day it is planned or posted elsewhere.
 // videos: [{ key, title, cover, youtube: { id, state, at, posted } }]
 export function Schedule({ videos, posts, onPost }) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = Array.from({ length: BACK + AHEAD }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i - BACK); return d; });
-  const timed = videos.map((v) => ({ v, on: standings(v, posts).filter((s) => s.at) }));
-  const end = new Date(days.at(-1)).setHours(24, 0, 0, 0);
-  const late = timed.filter(({ on }) => on.some((s) => s.tone === 'late' && s.at < days[0])), later = timed.filter(({ on }) => on.some((s) => s.at >= end));
+  const timed = videos.map((v) => { const on = standings(v, posts); return { v, on, at: on[0].at || Math.min(...on.filter((s) => s.at).map((s) => s.at)) }; })
+    .filter(({ at }) => Number.isFinite(at)).sort((a, b) => a.at - b.at);
+  const end = new Date(days.at(-1)).setHours(24, 0, 0, 0), later = timed.filter(({ at }) => at >= end);
+  // Older than the list, but Facebook or TikTok is still waiting.
+  const older = timed.filter(({ on, at }) => at < days[0] && on.some((s) => s.tone === 'late' || s.tone === 'scheduled'));
   const cards = (list, day) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} day={day} posts={posts} onPost={onPost} />)}</ul>;
   return (<>
-    {late.length > 0 && <><h3>Late from before</h3>{cards(late)}</>}
+    {older.length > 0 && <><h3>Older, still to post</h3>{cards(older)}</>}
     <ol className="calendar">
       {days.map((d, i) => {
-        const first = ({ on }) => Math.min(...on.filter((s) => dayKey(s.at) === dayKey(d)).map((s) => s.at));
-        const list = timed.filter(({ on }) => on.some((s) => dayKey(s.at) === dayKey(d))).sort((a, b) => first(a) - first(b));
+        const list = timed.filter(({ at }) => dayKey(at) === dayKey(d));
         const part = (o) => d.toLocaleDateString('en-GB', o);
         return (
           <li key={dayKey(d)} className={`day${i < BACK ? ' past' : i === BACK ? ' today' : ''}${list.length ? ' has' : ''}`}>
