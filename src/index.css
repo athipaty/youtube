@@ -120,3 +120,5 @@ img.thumb { object-fit: cover; }
 .tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
 .retention summary { cursor: pointer; font-size: 14px; color: var(--soft); min-height: 32px; } .retention table { font-size: 14px; border-spacing: 16px 2px; font-variant-numeric: tabular-nums; } .retention th { font-weight: 400; color: var(--soft); text-align: left; }
 .result-body p { margin: 0; font-size: 15px; }
+.numbers summary { cursor: pointer; min-height: 32px; color: var(--soft); }
+.numbers .results { margin-top: 8px; }

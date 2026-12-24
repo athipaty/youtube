@@ -76,12 +76,12 @@ export function Results({ coverOf, onChannel }) {
   const copy = () => navigator.clipboard.writeText(asText(data)).then(() => setCopied(true), () => setError('Your browser did not allow copying.'));
   return (
     <section className="ready-section" aria-labelledby="results-title">
-      <div className="yt-head"><h2 id="results-title">Results</h2><button disabled={busy} onClick={load}>{busy ? 'Checking YouTube' : data ? 'Refresh' : 'Show my results'}</button></div>
+      <div className="yt-head"><h2 id="results-title">Results</h2><button disabled={busy} onClick={load}>{busy ? 'Checking YouTube' : data ? 'Refresh' : 'Get my results'}</button></div>
       {error && <p className="error" role="alert">{error}</p>}
       {data && !data.videos.length && <p className="note">No public videos yet.</p>}
       {data?.videos.length > 0 && <>
-        <ul className="results">{data.videos.map((v) => <Result key={v.id} v={v} cover={coverOf(v)} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)} />)}</ul>
-        <button onClick={copy}>{copied ? 'Results copied' : 'Copy results'}</button>
+        <button className="primary big" onClick={copy}>{copied ? 'Copied, now paste it to Claude' : 'Copy results for Claude'}</button>
+        <details className="numbers"><summary>Show the numbers</summary><ul className="results">{data.videos.map((v) => <Result key={v.id} v={v} cover={coverOf(v)} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)} />)}</ul></details>
         <p className="note">Checked {new Date(data.checked).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Details are 2 to 3 days behind.</p>
       </>}
     </section>
