@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -75,6 +75,14 @@ const EFFECTS = {
   pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
   granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
+  noteHook: (c, o, at) => { for (let i = 0; i < 5; i++) noise(c, o, { at: at + 0.4 + i * 0.11, length: 0.08, level: 0.08, from: 2800 + (i % 3) * 600, q: 1.5 }); },
+  dadAsk: (c, o, at) => note(c, o, { at: at + 0.4, midi: 79, length: 0.15, level: 0.09 }),
+  omTired: (c, o, at) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + 0.3 + i * 0.55, midi: 70 + i * 2, length: 0.13, level: 0.09, type: 'triangle' }); },
+  lostDad: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  busStop: (c, o, at, len) => { for (let t = len * 0.26; t < len * 0.48; t += 0.24) noise(c, o, { at: at + t, length: 0.1, level: 0.5, type: 'lowpass', from: 260, to: 90 }); },
+  dadNote: (c, o, at, len) => [0.24, 0.4, 0.62, 0.8].forEach((f) => { for (let i = 0; i < 6; i++) noise(c, o, { at: at + f * len + i * len * 0.017, length: 0.06, level: 0.06, from: 2600 + (i % 3) * 700, q: 1.5 }); }),
+  forgetTwo: (c, o, at, len) => { [79, 84].forEach((m, i) => note(c, o, { at: at + len * 0.26 + i * 0.1, midi: m, length: 0.3, level: 0.08 })); note(c, o, { at: at + len * 0.45, midi: 50, length: 0.35, level: 0.14 }); },
+  omSmile: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   pondHook: (c, o, at, len) => { splashAt(c, o, at + 0.15); EFFECTS.heart(c, o, at, len); },
   ballFall: (c, o, at, len) => splashAt(c, o, at + len * 0.79),
   silent: (c, o, at, len) => EFFECTS.heart(c, o, at, len),

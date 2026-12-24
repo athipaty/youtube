@@ -27,6 +27,9 @@ export const CHARACTERS = {
   ป้า: 'th-TH-Chirp3-HD-Gacrux',
   มะลิ: 'th-TH-Chirp3-HD-Achernar',
   ครูฝน: 'th-TH-Chirp3-HD-Pulcherrima',
+  พ่อบุญ: 'th-TH-Chirp3-HD-Sadachbia',
+  โอม: 'th-TH-Chirp3-HD-Fenrir',
+  หมอก้าน: 'th-TH-Chirp3-HD-Enceladus',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 
