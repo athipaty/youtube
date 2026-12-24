@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { PostYourself } from './PostYourself.jsx';
 import { studioUrl } from './youtube.js';
 
 // YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
-// and this browser remembers them: { [video]: { facebook: { kind, at }, tiktok: { kind, at } } }.
+// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted } } }.
 const KEY = 'other-posts';
 export const loadPosts = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+// The first version kept one time and what it meant.
+const dates = (x) => (x?.kind ? { [x.kind === 'posted' ? 'posted' : 'planned']: x.at } : x);
 export const savePosts = (posts) => localStorage.setItem(KEY, JSON.stringify(posts));
 
 const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']];
-const KINDS = [['plan', 'I will post it myself'], ['scheduled', 'It is scheduled there'], ['posted', 'It is posted']];
 const BACK = 3, AHEAD = 30, HOUR = 36e5;
 export const dayKey = (d) => new Date(d).toDateString();
 export const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -17,41 +19,46 @@ const forInput = (at) => { const d = new Date(at); return new Date(at - d.getTim
 
 // What to show for one place: { word, tone, at }
 function standing(place, x) {
-  if (!x) return { word: place === 'youtube' ? 'Not uploaded' : 'Not planned', tone: 'none' };
-  const ahead = x.at > Date.now();
+  if (!x) return { word: place === 'youtube' ? 'Not uploaded' : 'Plan', tone: place === 'youtube' ? 'none' : 'add' };
   if (place === 'youtube') {
     if (x.state === 'public') return { word: 'Posted', tone: 'posted', at: x.posted };
-    if (x.at) return ahead ? { word: 'Scheduled', tone: 'scheduled', at: x.at } : { word: 'Posted', tone: 'posted', at: x.at };
+    if (x.at) return x.at > Date.now() ? { word: 'Scheduled', tone: 'scheduled', at: x.at } : { word: 'Posted', tone: 'posted', at: x.at };
     return { word: x.state === 'unlisted' ? 'Unlisted' : x.state ? 'Private' : 'Uploaded', tone: 'none' };
   }
-  if (x.kind === 'plan') return ahead ? { word: 'To post', tone: 'plan', at: x.at } : { word: 'Late', tone: 'late', at: x.at };
-  return x.kind === 'scheduled' && ahead ? { word: 'Scheduled', tone: 'scheduled', at: x.at } : { word: 'Posted', tone: 'posted', at: x.at };
+  if (x.posted) return { word: 'Posted', tone: 'posted', at: x.posted };
+  return x.planned > Date.now() ? { word: 'Scheduled', tone: 'scheduled', at: x.planned } : { word: 'Late', tone: 'late', at: x.planned };
 }
-const standings = (v, posts) => PLACES.map(([place]) => standing(place, place === 'youtube' ? v.youtube : posts[v.key]?.[place]));
+const standings = (v, posts) => PLACES.map(([place]) => standing(place, place === 'youtube' ? v.youtube : dates(posts[v.key]?.[place])));
 
-function Editor({ name, now, suggested, onSave, onClose }) {
-  const [kind, setKind] = useState(now?.kind || 'plan'), [when, setWhen] = useState(forInput(now?.at || suggested)), [error, setError] = useState('');
-  const at = when ? new Date(when).getTime() : 0;
-  const pick = (k) => { setKind(k); if (k === 'posted' && at > Date.now()) setWhen(forInput(Date.now())); };
-  const wrong = !at ? 'Choose a day and time.' : kind === 'posted' && at > Date.now() ? 'This time has not come yet.' : kind !== 'posted' && at <= Date.now() ? 'Choose a later time.' : '';
-  const save = (x) => { try { onSave(x); onClose(); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
+// Everything for posting one video in one place, top to bottom: copy and save, the two dates, Save.
+function Editor({ name, own, now, suggested, onSave, onClose }) {
+  const [planned, setPlanned] = useState(now ? now.planned ? forInput(now.planned) : '' : forInput(suggested)), [posted, setPosted] = useState(now?.posted ? forInput(now.posted) : '');
+  const [error, setError] = useState('');
+  const time = (x) => (x ? new Date(x).getTime() : undefined), plan = time(planned), done = time(posted);
+  const wrong = done > Date.now() ? 'The upload date has not come yet. Use the schedule date for that.' : !done && !plan && !now ? 'Choose a date.'
+    : !done && plan <= Date.now() && planned !== (now?.planned && forInput(now.planned)) ? 'The schedule date has passed. Choose a later one, or fill in the upload date.' : '';
+  const save = () => {
+    try { onSave(done || plan ? { planned: done && plan > done ? undefined : plan, posted: done } : null); onClose(); }
+    catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
+  };
   return (
     <div className="place-edit">
-      {now?.kind !== 'posted' && <button className="now" onClick={() => save({ kind: 'posted', at: Date.now() })}>Posted now</button>}
-      <label>{name}<select value={kind} onChange={(e) => pick(e.target.value)}>{KINDS.map(([k, text]) => <option key={k} value={k}>{text}</option>)}</select></label>
-      <label>Day and time<input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} /></label>
+      <h4>{name}</h4>
+      {own && <PostYourself video={own} />}
+      <label>Schedule date<span><input type="datetime-local" value={planned} onChange={(e) => setPlanned(e.target.value)} /><button disabled={!planned} onClick={() => setPlanned('')}>Clear</button></span></label>
+      <label>Upload date, once it is posted<span><input type="datetime-local" value={posted} onChange={(e) => setPosted(e.target.value)} />
+        {posted ? <button onClick={() => setPosted('')}>Clear</button> : <button onClick={() => setPosted(forInput(Date.now()))}>Now</button>}</span></label>
       {(wrong || error) && <p className="note" role="status">{error || wrong}</p>}
-      <div><button className="primary" disabled={!!wrong} onClick={() => save({ kind, at })}>Save</button>
-        {now && <button onClick={() => save(null)}>Remove</button>}<button className="quiet" onClick={onClose}>Close</button></div>
+      <button className="primary big" disabled={!!wrong} onClick={save}>Save</button>
     </div>
   );
 }
 
 // One line for each place. day is the day the list is showing: times on other days get their date.
 export function Places({ video, posts, onPost, day, only }) {
-  const [open, setOpen] = useState('');
+  const [open, setOpen] = useState(''), name = PLACES.find(([p]) => p === open)?.[1];
   const all = standings(video, posts), next = Math.ceil((Date.now() + HOUR) / HOUR) * HOUR;
-  return (
+  return (<>
     <ul className="places">{PLACES.map(([place, name], i) => {
       if (only && !only.includes(place)) return null;
       const { word, tone, at } = all[i], time = at && (day && dayKey(at) === dayKey(day) ? clock(at) : `${shortDay(at)}, ${clock(at)}`);
@@ -60,12 +67,12 @@ export function Places({ video, posts, onPost, day, only }) {
         <li key={place}>
           {place !== 'youtube' ? <button aria-expanded={open === place} onClick={() => setOpen(open === place ? '' : place)}>{inside}</button>
             : video.youtube ? <a href={studioUrl(video.youtube.id)} target="_blank" rel="noreferrer">{inside}</a> : <span className="flat">{inside}</span>}
-          {open === place && <Editor name={name} now={posts[video.key]?.[place]} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
-            onSave={(x) => onPost(video.key, place, x)} onClose={() => setOpen('')} />}
         </li>
       );
     })}</ul>
-  );
+    {open && <Editor key={open} name={name} own={video.own} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
+      onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
+  </>);
 }
 
 const Card = ({ video, day, ...rest }) => (
@@ -90,7 +97,8 @@ export function Schedule({ videos, posts, onPost }) {
         const part = (o) => d.toLocaleDateString('en-GB', o);
         return (
           <li key={dayKey(d)} className={`day${i < BACK ? ' past' : i === BACK ? ' today' : ''}${list.length ? ' has' : ''}`}>
-            <span className="date"><b>{i === BACK ? 'Today' : i === BACK - 1 ? 'Yesterday' : part({ weekday: 'short' })}</b> {part({ day: 'numeric', month: 'short' })}</span>
+            <div className="date"><b>{i === BACK ? 'Today' : i === BACK - 1 ? 'Yesterday' : part({ weekday: 'long' })}</b><span>{part({ day: 'numeric', month: 'short' })}</span>
+              <small>{list.length ? `${list.length} video${list.length > 1 ? 's' : ''}` : 'No videos'}</small></div>
             {list.length > 0 && cards(list, d)}
           </li>
         );

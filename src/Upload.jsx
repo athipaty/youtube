@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
+import { PostYourself } from './PostYourself.jsx';
 import { Places, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
@@ -147,38 +148,11 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, posts, 
         <button disabled={busy} onClick={onRefresh}>{busy ? 'Checking YouTube' : channel ? 'Refresh YouTube' : 'Show my YouTube'}</button></div>
       {error && <p className="error" role="alert">{error}</p>}
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
-      <p className="note">Tap Facebook or TikTok to note when you post there.</p>
+      <p className="note">Tap Facebook or TikTok to post a video there and save its dates.</p>
       <Schedule videos={videos} posts={posts} onPost={onPost} />
       {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}
       {waiting.length > 0 && <><h3>Private, not scheduled</h3><VideoRows list={waiting} coverOf={coverOf} /></>}
     </section>
-  );
-}
-
-// Everything needed to post the video by hand, for example on a Facebook Page.
-function PostYourself({ video, getVideo }) {
-  const [busy, setBusy] = useState(''), [done, setDone] = useState(''), [error, setError] = useState('');
-  const run = async (what, job) => {
-    setBusy(what); setDone(''); setError('');
-    try { await job(); setDone(what); } catch (e) { setError(e.message); }
-    setBusy('');
-  };
-  const copy = (what, text) => run(what, () => navigator.clipboard.writeText(text).catch(() => { throw new Error('Your browser did not allow copying. Copy it from the boxes above.'); }));
-  const save = (what, get, ending) => run(what, async () => {
-    const url = URL.createObjectURL(await get()), a = document.createElement('a');
-    a.href = url; a.download = `${video.id}.${ending}`; document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60e3);
-  });
-  const text = (what, idle, working, finished) => (busy === what ? working : done === what ? finished : idle);
-  return (
-    <div className="post-yourself">
-      <h3>Post it yourself</h3>
-      <button disabled={!!busy} onClick={() => copy('title', video.title.replace(/\s*#shorts\b/i, '').trim())}>{text('title', 'Copy title', 'Copying', 'Title copied')}</button>
-      <button disabled={!!busy} onClick={() => copy('description', video.description)}>{text('description', 'Copy description', 'Copying', 'Description copied')}</button>
-      <button disabled={!!busy} onClick={() => save('video', getVideo, 'mp4')}>{text('video', 'Save video', 'Saving', 'Video saved')}</button>
-      <button disabled={!!busy} onClick={() => save('thumbnail', () => readyFile(video.thumb, 'image/jpeg'), 'jpg')}>{text('thumbnail', 'Save thumbnail', 'Saving', 'Thumbnail saved')}</button>
-      {error && <p className="error" role="alert">{error}</p>}
-    </div>
   );
 }
 
@@ -224,7 +198,7 @@ export function ReadyVideos() {
   const [posts, setPosts] = useState(loadPosts);
   const post = (key, place, x) => { const all = loadPosts(), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
   // Every video once: ours with its YouTube copy, then whatever else is on the channel.
-  const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
+  const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, own: v, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
   const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: v.id, title: v.title, cover: coverOf(v), youtube: v }))];
   const refresh = async () => {
     let failed = '';

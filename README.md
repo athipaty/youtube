@@ -35,7 +35,7 @@ The button needs a Google OAuth client ID (type: Web application) with the app's
 and the YouTube Data API v3 turned on. It is set in `src/youtube.js` (`VITE_GOOGLE_CLIENT_ID` overrides it). There is no client secret.
 Videos arrive as private and "not made for kids". With a publish time, YouTube makes them public by itself.
 
-**Schedule** shows 3 days back and 30 ahead, one day to a row, with YouTube, Facebook and TikTok for each video. The YouTube part reads the newest 50 videos of the signed-in channel (scope `youtube.readonly`), so it and the suggested publish time follow changes made in YouTube Studio. Facebook and TikTok are noted by hand (`src/Schedule.jsx`) and kept in this browser only.
+**Schedule** shows 3 days back and 30 ahead, one day to a row, with YouTube, Facebook and TikTok for each video. The YouTube part reads the newest 50 videos of the signed-in channel (scope `youtube.readonly`), so it and the suggested publish time follow changes made in YouTube Studio. Facebook and TikTok are noted by hand, each with a schedule date and an upload date (`src/Schedule.jsx`), and kept in this browser only.
 
 Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.
 
