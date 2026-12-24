@@ -208,10 +208,13 @@ export function ReadyVideos() {
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
   const keepChannel = (c) => { setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } };
-  const [posts, setPosts] = useState(loadPosts);
-  const post = (key, place, x) => { const all = loadPosts(), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
+  const [stored, setPosts] = useState(loadPosts);
   // Every video once: ours with its YouTube copy, then whatever else is on the channel.
   const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, own: v, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
+  // A video that joins our list later was marked under its YouTube id. Those marks move to our own name for it.
+  const moved = (all) => ours.reduce((m, { key, youtube }) => { if (!youtube || !m[youtube.id]) return m; const { [youtube.id]: old, ...rest } = m; return { ...rest, [key]: { ...old, ...rest[key] } }; }, all);
+  const posts = moved(stored);
+  const post = (key, place, x) => { const all = moved(loadPosts()), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
   const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: Object.keys(uploads()).find((k) => !list && saved(k).id === v.id) || v.id, title: v.title, cover: coverOf(v), youtube: v }))];
   const refresh = async () => {
     let failed = '';

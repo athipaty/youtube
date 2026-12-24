@@ -93,13 +93,16 @@ export function Places({ video, posts, onPost, day }) {
       );
     })}
     </ul>
-    {open && <Editor key={open} name={name} own={video.own} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
+    {open && <Editor key={open} name={name} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.youtube.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
   </>);
 }
 
+// YouTube always has a picture of its own videos, for when ours or the listed one does not load.
+const otherCover = (video) => (e) => { const url = video.youtube && `https://i.ytimg.com/vi/${video.youtube.id}/hqdefault.jpg`; if (url && e.currentTarget.src !== url) e.currentTarget.src = url; };
+
 const Card = ({ video, day, ...rest }) => (
-  <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
+  <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
 // Two days back, which can be closed, today and the next fourteen, one day to a row. Each video is there once, on its YouTube day, oldest first.
