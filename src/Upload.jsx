@@ -41,6 +41,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
     return () => window.removeEventListener('beforeunload', warn);
   }, [state]);
 
+  const sameDay = publishAt ? (channel?.videos || []).filter((v) => v.state === 'scheduled' && dayKey(v.at) === dayKey(publishAt)).sort((a, b) => a.at - b.at) : [];
   const wrong = !title.trim() ? 'Write a title first.' : [...title].length > 100 ? 'The title is over 100 characters. Make it shorter.'
     : bytes(description) > 5000 ? 'The description is too long. Make it shorter.' : /[<>]/.test(title + description) ? 'YouTube does not allow < or > in the text.'
     : planned && !publishAt ? 'Choose a date and time.' : publishAt && publishAt < Date.now() + SOON ? 'Choose a time at least 15 minutes from now.' : publishAt && publishAt > Date.now() + 365 * DAY ? 'Choose a date within one year.' : '';
@@ -73,6 +74,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         </select>
       </label>
       {planned && <label>Date and time<input type="datetime-local" value={when} min={forInput(new Date(Date.now() + SOON))} disabled={!!state} onChange={(e) => setWhen(e.target.value)} /></label>}
+      {publishAt && sameDay.length > 0 && <p className="note">Already planned that day: {sameDay.map((v) => clock(v.at)).join(', ')}</p>}
       {publishAt && !wrong && show(publishAt) !== show(publishAt, 'Asia/Bangkok') && <p className="note">In Thailand: {show(publishAt, 'Asia/Bangkok')}</p>}
       {wrong && <p className="note" role="status">{wrong}</p>}
       {error && <p className="error" role="alert">{error}</p>}
@@ -99,13 +101,13 @@ const DAYS = 30;
 const dayKey = (d) => new Date(d).toDateString();
 const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-// The next 30 days from today, laid out in normal Sunday to Saturday weeks.
+// The next 30 days from today, laid out in normal Sunday to Saturday weeks. A day with several videos stacks their covers, earliest on top.
 function Calendar({ videos, coverOf }) {
   const [picked, setPicked] = useState('');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = Array.from({ length: DAYS }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d; });
   const on = (d) => videos.filter((v) => dayKey(v.at) === dayKey(d));
-  const chosen = days.find((d) => dayKey(d) === picked), later = videos.filter((v) => v.at >= new Date(days[DAYS - 1]).setHours(24, 0, 0, 0));
+  const chosen = videos.filter((v) => v.id === picked), later = videos.filter((v) => v.at >= new Date(days[DAYS - 1]).setHours(24, 0, 0, 0));
   return (<>
     <div className="calendar">
       {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n) => <span key={n} className="weekday" aria-hidden="true">{n}</span>)}
@@ -113,14 +115,19 @@ function Calendar({ videos, coverOf }) {
         const list = on(d), name = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
         const number = <span className="date">{d.getDate()}{(i === 0 || d.getDate() === 1) && ` ${d.toLocaleDateString('en-GB', { month: 'short' })}`}</span>;
         const place = { className: `day${i === 0 ? ' today' : ''}${list.length ? ' has' : ''}`, style: i === 0 ? { gridColumnStart: d.getDay() + 1 } : undefined };
-        return list.length
-          ? <button key={dayKey(d)} {...place} aria-expanded={picked === dayKey(d)} aria-label={`${name}: ${list.map((v) => `${v.title} at ${clock(v.at)}`).join(', ')}`} onClick={() => setPicked(picked === dayKey(d) ? '' : dayKey(d))}>
-              <img src={coverOf(list[0])} alt="" />{number}<span className="time">{list.length > 1 ? `${list.length} videos` : clock(list[0].at)}</span>
-            </button>
-          : <div key={dayKey(d)} {...place}>{number}</div>;
+        return (
+          <div key={dayKey(d)} {...place}>
+            {list.map((v) => (
+              <button key={v.id} className="slot" aria-expanded={picked === v.id} aria-label={`${name}, ${clock(v.at)}: ${v.title}`} onClick={() => setPicked(picked === v.id ? '' : v.id)}>
+                <img src={coverOf(v)} alt="" /><span className="time">{clock(v.at)}</span>
+              </button>
+            ))}
+            {number}
+          </div>
+        );
       })}
     </div>
-    {chosen && <VideoRows list={on(chosen)} coverOf={coverOf} />}
+    {chosen.length > 0 && <VideoRows list={chosen} coverOf={coverOf} />}
     {later.length > 0 && <><h3>After these 30 days</h3><VideoRows list={later} coverOf={coverOf} /></>}
   </>);
 }
