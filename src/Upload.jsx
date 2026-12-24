@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Results } from './Results.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
@@ -251,10 +252,11 @@ export function ReadyVideos() {
   const [channel, setChannel] = useState(lastChannel), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
+  const keepChannel = (c) => { setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } };
   const refresh = async () => {
     let failed = '';
     setChecking(true); setChannelError('');
-    try { const c = await channelVideos(); setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } }
+    try { keepChannel(await channelVideos()); }
     catch (e) { failed = e.message; setChannelError(failed); }
     setChecking(false); return failed; // the upload form shows it too
   };
@@ -269,5 +271,6 @@ export function ReadyVideos() {
         channel={channel} onRefresh={refresh} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
     {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} />}
+    {CLIENT_ID && <Results coverOf={coverOf} onChannel={keepChannel} />}
   </>);
 }

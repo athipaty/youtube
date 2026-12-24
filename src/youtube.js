@@ -4,6 +4,7 @@
 export const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '1095130925047-r80pgh9biustnpsefp71ja7qa8mhp8jt.apps.googleusercontent.com';
 const UPLOAD = 'https://www.googleapis.com/auth/youtube.upload', READ = 'https://www.googleapis.com/auth/youtube.readonly';
 // Google has no smaller permission for playlists. It also allows editing and deleting, so it is asked for only when a playlist is used.
+const STATS = 'https://www.googleapis.com/auth/yt-analytics.readonly'; // view-only, asked for only by the results page
 const MANAGE = 'https://www.googleapis.com/auth/youtube';
 const API = import.meta.env.VITE_YOUTUBE_API || 'https://www.googleapis.com/upload/youtube/v3'; // replaced only in tests
 const READ_API = API.replace('/upload/', '/');
@@ -35,16 +36,16 @@ export function loadGoogle() {
 }
 
 // Both permissions are asked for at once, so there is one Google window. need is the one this action cannot do without.
-export async function signIn(need = UPLOAD, playlists = false) {
-  const wanted = playlists ? [need, MANAGE] : [need];
+export async function signIn(need = UPLOAD, playlists = false, stats = false) {
+  const wanted = [need, ...(playlists ? [MANAGE] : []), ...(stats ? [READ, STATS] : [])];
   if (token && token.until > Date.now() && wanted.every((w) => token.scopes.includes(w))) return token.value;
   await loadGoogle();
   return new Promise((resolve, reject) => {
     window.google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID, scope: [UPLOAD, READ, ...(playlists ? [MANAGE] : [])].join(' '),
+      client_id: CLIENT_ID, scope: [UPLOAD, READ, ...(playlists ? [MANAGE] : []), ...(stats ? [STATS] : [])].join(' '),
       callback: (r) => {
         const scopes = (r.scope || '').split(' ');
-        if (r.error || !wanted.every((w) => scopes.includes(w))) return reject(new Error(`Google did not give permission to ${playlists ? 'use your playlists' : need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
+        if (r.error || !wanted.every((w) => scopes.includes(w))) return reject(new Error(`Google did not give permission to ${stats ? 'see your results' : playlists ? 'use your playlists' : need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
         token = { scopes, value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
         resolve(token.value);
       },
@@ -62,7 +63,7 @@ const REASONS = {
   invalidTitle: 'YouTube did not accept this title.',
   invalidDescription: 'YouTube did not accept this description.',
 };
-function problem(status, text, what = 'upload') {
+export function problem(status, text, what = 'upload') {
   let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
   if (status === 401) token = null;
   const reason = e.errors?.[0]?.reason;
@@ -114,7 +115,7 @@ export async function setThumbnail(id, blob, access) {
   const res = await fetch(`${API}/thumbnails/set?videoId=${encodeURIComponent(id)}&uploadType=media`, { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': blob.type }, body: blob });
   if (!res.ok) throw problem(res.status, await res.text());
 }
-async function read(path, params, access) {
+export async function read(path, params, access) {
   const res = await fetch(`${READ_API}/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${access}` } }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
   if (!res.ok) throw problem(res.status, await res.text(), 'answer');
   return res.json();

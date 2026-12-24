@@ -40,3 +40,5 @@ Videos arrive as private and "not made for kids". With a publish time, YouTube m
 Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.
 
 **Post it yourself** under each finished video copies the title and description and downloads the video and thumbnail, for Facebook or anywhere else.
+
+**Results** shows how the public videos are doing. It needs the YouTube Analytics API turned on in the Google Cloud project and asks for the view-only `yt-analytics.readonly` scope. YouTube's detailed numbers are 2 to 3 days behind.
