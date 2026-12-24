@@ -148,3 +148,38 @@ img.thumb { object-fit: cover; }
 .result-body p { margin: 0; font-size: 15px; }
 .numbers summary { cursor: pointer; min-height: 32px; color: var(--soft); }
 .numbers .results { margin-top: 8px; }
+
+/* Compact sizes for the page with finished videos, schedule and results: one person uses it, mostly on a phone. */
+main.app { max-width: 560px; padding: 12px 12px 32px; gap: 20px; }
+.ready-section { gap: 8px; font-size: 14px; }
+.ready-section h2 { font-size: 17px; } .ready-section h3 { font-size: 14px; margin-top: 4px; }
+.ready-section ul { gap: 8px; } .ready-section .covers { gap: 6px; }
+.ready-section .note { font-size: 12px; } .ready-section .done { padding: 6px 10px; font-size: 13px; }
+.ready-section button, .ready-section select, .ready-section .save { min-height: 34px; padding: 4px 10px; font-size: 14px; }
+.ready-section input:not([type=checkbox]), .ready-section textarea { padding: 5px 8px; font-size: 16px; } /* under 16px, iPhones zoom in on a tapped box */
+.ready-section label { font-size: 12px; gap: 2px; }
+.ready-section .ready-head { padding: 0; border-radius: 8px; }
+.ready-head .state { padding: 0; font-size: 12px; line-height: 20px; } .ready-head .percent { font-size: 11px; line-height: 16px; }
+.ready-body { padding: 10px; gap: 10px; border-radius: 10px; } .upload { gap: 8px; }
+.post-yourself { gap: 6px; margin-top: 8px; padding-top: 10px; } .ready-section .post-yourself h3 { font-size: 13px; }
+.yt-list a { padding: 6px; gap: 10px; border-radius: 10px; } .yt-list img { width: 32px; height: 57px; border-radius: 5px; } .yt-list small { font-size: 12px; }
+.ready-section .calendar { gap: 4px; }
+.day { border-radius: 8px; } .day.has { margin-block: 3px; }
+.date { padding: 1px 10px; font-size: 12px; } .date small { font-size: 11px; }
+.has .date { padding-block: 3px; font-size: 14px; line-height: 22px; }
+.ready-section .cards { gap: 8px; } .day .cards { padding: 8px; } .card + .card { padding-top: 8px; }
+.card { grid-template-columns: 50px minmax(0, 1fr); gap: 6px 10px; } .card img { border-radius: 6px; }
+.card .percent { border-radius: 4px; font-size: 11px; line-height: 17px; } .card .percent > span { padding: 0 6px; } .card .percent b { font-size: 12px; }
+.ready-section .places { gap: 0; }
+.ready-section .places li > button, .places a, .places .flat { min-height: 30px; padding: 2px 0; font-size: 13px; grid-template-columns: minmax(0, 1fr) auto 72px; }
+.tone { font-size: 12px; line-height: 20px; border-radius: 5px; } .tone.add { line-height: 18px; }
+.affiliate { grid-template-columns: 50px repeat(3, minmax(0, 1fr)); gap: 6px 5px; align-items: center; }
+.affiliate p { grid-column: auto; font-size: 12px; } .affiliate small { display: none; } .affiliate .ask p { grid-column: 1 / -1; font-size: 13px; }
+.ready-section .affiliate > button { min-height: 30px; padding: 2px 0; font-size: 12px; border-radius: 6px; }
+.ask { padding: 8px; gap: 6px; }
+.place-edit { padding: 10px; gap: 8px; border-radius: 8px; } .place-edit h4 { font-size: 14px; } .place-edit .post-yourself { padding-bottom: 8px; } .place-edit label { font-size: 12px; }
+.ready-section .place-edit label button { padding-inline: 2px; } .place-edit label span { grid-template-columns: minmax(0, 1fr) 60px; }
+.result { border-radius: 8px; } .ready-section .result-head { padding: 6px; grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; }
+.result-head img, .result-head .no-cover { width: 32px; height: 57px; border-radius: 5px; }
+.result-title, .result-line, .result-body p, .sources li { font-size: 13px; } .result-title { -webkit-line-clamp: 1; }
+.result-body { padding: 4px 10px 10px; gap: 10px; } .result-body dl { gap: 6px; } .result-body dt { font-size: 11px; } .result-body dd { font-size: 14px; }

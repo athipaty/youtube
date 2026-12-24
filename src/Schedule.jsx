@@ -71,7 +71,7 @@ function Affiliate({ marks = {}, onChange }) {
   };
   return (
     <div className="affiliate" role="group" aria-label="Affiliate link">
-      <p>Affiliate link <small>{PLACES.filter(([p]) => marks[p]).length} of 3 added</small></p>
+      <p>Affiliate <small>{PLACES.filter(([p]) => marks[p]).length} of 3 added</small></p>
       {PLACES.map(([place, text]) => <button key={place} className={marks[place] ? 'added' : ''} aria-expanded={asking === place} aria-label={`${text} affiliate: ${marks[place] ? 'added' : 'not added'}`} onClick={() => ask(place)}>{marks[place] ? '✓ ' : ''}{text}</button>)}
       {asking && <div className="ask">
         <p>{marks[asking] ? `Change ${name} back to not added?` : `Is the affiliate link added on ${name}?`}</p>
