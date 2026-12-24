@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { FacebookForm, HAS_FACEBOOK } from './Facebook.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
@@ -211,6 +212,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh }) {
           {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
           <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
+          {HAS_FACEBOOK && <FacebookForm key={now?.at || 0} video={video} youtubeAt={now?.at} />}
         </div>
       )}
     </li>
