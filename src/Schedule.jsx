@@ -61,47 +61,39 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
   );
 }
 
-// Whether the affiliate link is on this video in each place. Changing one takes a second tap, on a button in another spot.
-function Affiliate({ marks = {}, onChange }) {
-  const [asking, setAsking] = useState(''), [error, setError] = useState('');
-  const name = PLACES.find(([p]) => p === asking)?.[1], ask = (place) => { setAsking(asking === place ? '' : place); setError(''); };
-  const confirm = () => {
-    try { onChange({ ...marks, [asking]: marks[asking] ? undefined : Date.now() }); setAsking(''); }
-    catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
-  };
+// Asks before an affiliate mark changes. It opens under the line, away from the button that was tapped.
+function Confirm({ name, added, onYes, onClose }) {
+  const [error, setError] = useState('');
+  const yes = () => { try { onYes(); onClose(); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
   return (
-    <div className="affiliate" role="group" aria-label="Affiliate link">
-      <p>Affiliate <small>{PLACES.filter(([p]) => marks[p]).length} of 3 added</small></p>
-      {PLACES.map(([place, text]) => <button key={place} className={marks[place] ? 'added' : ''} aria-expanded={asking === place} aria-label={`${text} affiliate: ${marks[place] ? 'added' : 'not added'}`} onClick={() => ask(place)}>{marks[place] ? '✓ ' : ''}{text}</button>)}
-      {asking && <div className="ask">
-        <p>{marks[asking] ? `Change ${name} back to not added?` : `Is the affiliate link added on ${name}?`}</p>
-        <button onClick={() => setAsking('')}>Cancel</button><button className="primary" onClick={confirm}>{marks[asking] ? 'Yes, change it' : 'Yes, added'}</button>
-        {error && <p className="error" role="alert">{error}</p>}
-      </div>}
+    <div className="ask" role="group" aria-label={`${name} affiliate`}>
+      <p>{added ? `Change ${name} back to not added?` : `Is the affiliate link added on ${name}?`}</p>
+      <button onClick={onClose}>Cancel</button><button className="primary" onClick={yes}>{added ? 'Yes, change it' : 'Yes, added'}</button>
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }
 
-// One line for each place. day is the day the list is showing: times on other days get their date.
-export function Places({ video, posts, onPost, day, only }) {
-  const [open, setOpen] = useState(''), name = PLACES.find(([p]) => p === open)?.[1];
+// One line for each place, with its affiliate button. day is the day the list is showing: times on other days get their date.
+export function Places({ video, posts, onPost, day }) {
+  const [open, setOpen] = useState(''), [asking, setAsking] = useState(''), marks = posts[video.key]?.affiliate || {}, name = PLACES.find(([p]) => p === open)?.[1];
   const all = standings(video, posts), next = Math.ceil((Date.now() + HOUR) / HOUR) * HOUR;
   return (<>
     <ul className="places">{PLACES.map(([place, name], i) => {
-      if (only && !only.includes(place)) return null;
-      const { word, tone, at } = all[i], time = at && (day && dayKey(at) === dayKey(day) ? clock(at) : `${shortDay(at)}, ${clock(at)}`);
+      const { word, tone, at } = all[i], time = at && <>{!(day && dayKey(at) === dayKey(day)) && <span>{shortDay(at)} </span>}<span>{clock(at)}</span></>;
       const inside = <><span className={`place ${place}`}>{name}</span><span className="place-time">{time}</span><span className={`tone ${tone}`}>{word}</span></>;
       return (
         <li key={place}>
           {place !== 'youtube' ? <button aria-expanded={open === place} onClick={() => setOpen(open === place ? '' : place)}>{inside}</button>
             : video.youtube ? <a href={studioUrl(video.youtube.id)} target="_blank" rel="noreferrer">{inside}</a> : <span className="flat">{inside}</span>}
+          <button className={`aff${marks[place] ? ' added' : ''}`} aria-expanded={asking === place} aria-label={`${name} affiliate: ${marks[place] ? 'added' : 'not added'}`} onClick={() => setAsking(asking === place ? '' : place)}>{marks[place] ? '✓ ' : ''}Affiliate</button>
+          {asking === place && <Confirm name={name} added={!!marks[place]} onYes={() => onPost(video.key, 'affiliate', { ...marks, [place]: marks[place] ? undefined : Date.now() })} onClose={() => setAsking('')} />}
         </li>
       );
     })}
     </ul>
     {open && <Editor key={open} name={name} own={video.own} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
-    <Affiliate marks={posts[video.key]?.affiliate} onChange={(x) => onPost(video.key, 'affiliate', x)} />
   </>);
 }
 

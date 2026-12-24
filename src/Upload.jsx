@@ -193,7 +193,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
           {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
           <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
-          <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} only={['facebook', 'tiktok']} />
+          <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} />
           <PostYourself video={video} getVideo={getVideo} />
         </div>
       )}
