@@ -39,6 +39,4 @@ Videos arrive as private and "not made for kids". With a publish time, YouTube m
 
 Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.
 
-### Facebook Page
-
-`src/facebook.js` posts a finished video to a Facebook Page. It stays hidden until `VITE_FACEBOOK_APP_ID` or the default in that file holds a Meta app ID (public, not the app secret). The app needs `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`, the site address under the JavaScript SDK's allowed domains, and Live mode: posts made in Development mode are visible only to people with a role on the app. `privacy.html` is the policy page Meta asks for.
+**Post it yourself** under each finished video copies the title and description and downloads the video and thumbnail, for Facebook or anywhere else.

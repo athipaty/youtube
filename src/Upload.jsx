@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { FacebookForm, HAS_FACEBOOK } from './Facebook.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
@@ -188,6 +187,33 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf }) {
   );
 }
 
+// Everything needed to post the video by hand, for example on a Facebook Page.
+function PostYourself({ video, getVideo }) {
+  const [busy, setBusy] = useState(''), [done, setDone] = useState(''), [error, setError] = useState('');
+  const run = async (what, job) => {
+    setBusy(what); setDone(''); setError('');
+    try { await job(); setDone(what); } catch (e) { setError(e.message); }
+    setBusy('');
+  };
+  const copy = (what, text) => run(what, () => navigator.clipboard.writeText(text).catch(() => { throw new Error('Your browser did not allow copying. Copy it from the boxes above.'); }));
+  const save = (what, get, ending) => run(what, async () => {
+    const url = URL.createObjectURL(await get()), a = document.createElement('a');
+    a.href = url; a.download = `${video.id}.${ending}`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60e3);
+  });
+  const text = (what, idle, working, finished) => (busy === what ? working : done === what ? finished : idle);
+  return (
+    <div className="post-yourself">
+      <h3>Post it yourself</h3>
+      <button disabled={!!busy} onClick={() => copy('title', video.title.replace(/\s*#shorts\b/i, '').trim())}>{text('title', 'Copy title', 'Copying', 'Title copied')}</button>
+      <button disabled={!!busy} onClick={() => copy('description', video.description)}>{text('description', 'Copy description', 'Copying', 'Description copied')}</button>
+      <button disabled={!!busy} onClick={() => save('video', getVideo, 'mp4')}>{text('video', 'Save video', 'Saving', 'Video saved')}</button>
+      <button disabled={!!busy} onClick={() => save('thumbnail', () => readyFile(video.thumb, 'image/jpeg'), 'jpg')}>{text('thumbnail', 'Save thumbnail', 'Saving', 'Thumbnail saved')}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
@@ -212,7 +238,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh }) {
           {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
           <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
-          {HAS_FACEBOOK && <FacebookForm key={now?.at || 0} video={video} youtubeAt={now?.at} />}
+          <PostYourself video={video} getVideo={getVideo} />
         </div>
       )}
     </li>

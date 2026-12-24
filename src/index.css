@@ -73,8 +73,10 @@ img.thumb { object-fit: cover; }
 .ready-body { grid-column: 1 / -1; background: var(--panel); border-radius: 14px; padding: 14px; display: grid; gap: 14px; min-width: 0; }
 .ready-body video { width: 100%; max-height: 70dvh; border-radius: 10px; background: #000; }
 .upload { display: grid; gap: 12px; }
-.facebook { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-.facebook h3 { margin: 0; font-size: 18px; }
+.post-yourself { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.post-yourself h3 { margin: 0; font-size: 18px; }
+.post-yourself h3, .post-yourself p { grid-column: 1 / -1; }
+.post-yourself button { padding-inline: 6px; }
 .done { margin: 0; padding: 10px 12px; border-radius: 8px; background: #1c4a3c; }
 .quiet { background: none; border-color: transparent; color: var(--soft); }
 .save { color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
