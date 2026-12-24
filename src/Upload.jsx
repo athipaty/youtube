@@ -158,6 +158,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf }) {
 function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
+  const label = !now ? 'Not uploaded' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState('');
   const file = useRef(null);
@@ -171,7 +172,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
     <li className="ready">
       <button className="ready-head" aria-expanded={open} aria-label={`${video.name}, ${video.length}${status}`} title={video.name} onClick={onToggle}>
         <img src={fileUrl(video.thumb)} alt="" width="1080" height="1920" />
-        {now && <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">{waiting ? <path d="M12 6.5V12l3.5 2.5" /> : <path d="M7 12.5l3.5 3.5L17 8.5" />}</svg>}
+        <span className={`state ${label.toLowerCase().replace(' ', '-')}`}>{label}</span>
       </button>
       {open && (
         <div className="ready-body">

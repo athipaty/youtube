@@ -63,10 +63,13 @@ img.thumb { object-fit: cover; }
 .ready-section .covers { grid-template-columns: repeat(auto-fill, minmax(min(30%, 130px), 1fr)); grid-auto-flow: dense; gap: 10px; }
 /* The cover and its opened panel are both grid items: the panel takes a full row and later covers fill the gap. */
 .ready { display: contents; }
-.ready-head { position: relative; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--panel); aspect-ratio: 9 / 16; }
-.ready-head img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ready-head { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--panel); display: grid; align-content: start; }
+.ready-head img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
 .ready-head[aria-expanded=true] { outline: 3px solid var(--gold); outline-offset: 2px; }
-.mark { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; background: #14162be0; fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.state { padding: 4px 2px; font-size: 14px; font-weight: 500; line-height: 22px; text-align: center; white-space: nowrap; color: var(--soft); }
+.state.scheduled { background: var(--gold); color: #251b3a; }
+.state.public { background: #1f7a55; color: #fff; }
+.state.private, .state.unlisted, .state.uploaded { background: var(--line); color: var(--text); }
 .ready-body { grid-column: 1 / -1; background: var(--panel); border-radius: 14px; padding: 14px; display: grid; gap: 14px; min-width: 0; }
 .ready-body video { width: 100%; max-height: 70dvh; border-radius: 10px; background: #000; }
 .upload { display: grid; gap: 12px; }
