@@ -11,7 +11,8 @@ const dates = (x) => (x?.kind ? { [x.kind === 'posted' ? 'posted' : 'planned']: 
 export const savePosts = (posts) => localStorage.setItem(KEY, JSON.stringify(posts));
 
 const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']];
-const BACK = 3, AHEAD = 30, HOUR = 36e5;
+const PAST = 'schedule-past'; // whether the previous days are open
+const BACK = 2, AHEAD = 14, HOUR = 36e5;
 export const dayKey = (d) => new Date(d).toDateString();
 export const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const shortDay = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -101,22 +102,27 @@ const Card = ({ video, day, ...rest }) => (
   <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
-// Three days back and thirty ahead, one day to a row. Each video is there once, on its YouTube day, oldest first.
+// Two days back, which can be closed, today and the next fourteen, one day to a row. Each video is there once, on its YouTube day, oldest first.
 // Without a YouTube date it goes on the first day it is planned or posted elsewhere.
 // videos: [{ key, title, cover, youtube: { id, state, at, posted } }]
 export function Schedule({ videos, posts, onPost }) {
+  const [past, setPast] = useState(() => { try { return localStorage.getItem(PAST) === 'open'; } catch { return false; } });
+  const toggle = () => { setPast(!past); try { localStorage.setItem(PAST, past ? 'closed' : 'open'); } catch { /* only the memory of the choice is lost */ } };
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Array.from({ length: BACK + AHEAD }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i - BACK); return d; });
+  const days = Array.from({ length: BACK + 1 + AHEAD }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i - BACK); return d; });
   const timed = videos.map((v) => { const on = standings(v, posts); return { v, on, at: on[0].at || Math.min(...on.filter((s) => s.at).map((s) => s.at)) }; })
     .filter(({ at }) => Number.isFinite(at)).sort((a, b) => a.at - b.at);
   const end = new Date(days.at(-1)).setHours(24, 0, 0, 0), later = timed.filter(({ at }) => at >= end);
   // Older than the list, but Facebook or TikTok is still waiting.
   const older = timed.filter(({ on, at }) => at < days[0] && on.some((s) => s.tone === 'late' || s.tone === 'scheduled'));
+  const before = timed.filter(({ at }) => at >= days[0] && at < days[BACK]).length;
   const cards = (list, day) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} day={day} posts={posts} onPost={onPost} />)}</ul>;
   return (<>
     {older.length > 0 && <><h3>Older, still to post</h3>{cards(older)}</>}
+    <button className="past-toggle" aria-expanded={past} onClick={toggle}><span>{past ? '▾ Hide' : '▸ Show'} previous {BACK} days</span><small>{before ? `${before} video${before > 1 ? 's' : ''}` : 'No videos'}</small></button>
     <ol className="calendar">
       {days.map((d, i) => {
+        if (i < BACK && !past) return null;
         const list = timed.filter(({ at }) => dayKey(at) === dayKey(d));
         const part = (o) => d.toLocaleDateString('en-GB', o);
         return (
@@ -128,6 +134,6 @@ export function Schedule({ videos, posts, onPost }) {
         );
       })}
     </ol>
-    {later.length > 0 && <><h3>After these 30 days</h3>{cards(later)}</>}
+    {later.length > 0 && <><h3>After these {AHEAD} days</h3>{cards(later)}</>}
   </>);
 }
