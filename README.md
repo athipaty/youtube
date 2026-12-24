@@ -2,6 +2,7 @@
 
 Write a Thai script, and the app narrates it, animates it, adds captions and exports a vertical 1080 x 1920 video.
 All animations are drawn by code in `src/scenes.js`. Videos are encoded in the browser (use Chrome or Edge on a computer).
+The video maker shows only when the app runs on a computer (`npm run dev`). The live app shows finished videos, the schedule and results.
 
 ## Run it on your computer
 
