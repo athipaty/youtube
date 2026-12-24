@@ -111,7 +111,11 @@ img.thumb { object-fit: cover; }
 .place-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tone { padding: 0 2px; border-radius: 6px; font-size: 13px; line-height: 24px; text-align: center; white-space: nowrap; color: var(--soft); }
 .tone.add { border: 1px solid var(--soft); color: var(--text); line-height: 22px; }
-.ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 10px; } .ask p { grid-column: 1 / -1; font-size: 14px; } .ask button { padding-inline: 4px; font-size: 14px; }
+.affiliate { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; user-select: none; }
+.affiliate p { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; } .affiliate small { font-size: 13px; color: var(--soft); }
+.affiliate button { min-height: 40px; padding: 4px 2px; font-size: 14px; white-space: nowrap; } .affiliate > button.added { background: #1f7a55; border-color: #1f7a55; color: #fff; }
+.affiliate > button[aria-expanded=true] { outline: 2px solid var(--gold); outline-offset: 1px; }
+.ask { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--gold); background: var(--bg); }
 .places button[aria-expanded=true] .place { color: var(--gold); }
 .tone.scheduled { background: var(--gold); color: #251b3a; } .tone.posted { background: #1f7a55; color: #fff; }
 .tone.late { background: #c43c3c; color: #fff; }

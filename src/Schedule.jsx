@@ -3,7 +3,7 @@ import { PostYourself } from './PostYourself.jsx';
 import { studioUrl } from './youtube.js';
 
 // YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
-// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted }, affiliate: { added } } }.
+// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted }, affiliate: { youtube, facebook, tiktok } } }.
 const KEY = 'other-posts';
 export const loadPosts = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 // The first version kept one time and what it meant.
@@ -54,19 +54,24 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
   );
 }
 
-// Whether the affiliate link is on this video. Changing it takes a second tap, on a button in another spot.
-function Affiliate({ added, onChange }) {
-  const [asking, setAsking] = useState(false), [error, setError] = useState('');
-  const confirm = () => { try { onChange(added ? null : { added: Date.now() }); setAsking(false); setError(''); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
+// Whether the affiliate link is on this video in each place. Changing one takes a second tap, on a button in another spot.
+function Affiliate({ marks = {}, onChange }) {
+  const [asking, setAsking] = useState(''), [error, setError] = useState('');
+  const name = PLACES.find(([p]) => p === asking)?.[1], ask = (place) => { setAsking(asking === place ? '' : place); setError(''); };
+  const confirm = () => {
+    try { onChange({ ...marks, [asking]: marks[asking] ? undefined : Date.now() }); setAsking(''); }
+    catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
+  };
   return (
-    <li>
-      <button aria-expanded={asking} onClick={() => setAsking(!asking)}><span className="place">Affiliate</span><span className="place-time" /><span className={`tone ${added ? 'posted' : 'add'}`}>{added ? 'Added' : 'Not added'}</span></button>
-      {asking && <div className="ask" role="group" aria-label="Confirm">
-        <p>{added ? 'Change it back to not added?' : 'Is the affiliate link added to this video?'}</p>
-        <button onClick={() => setAsking(false)}>Cancel</button><button className="primary" onClick={confirm}>{added ? 'Yes, change it' : 'Yes, added'}</button>
+    <div className="affiliate" role="group" aria-label="Affiliate link">
+      <p>Affiliate link <small>{PLACES.filter(([p]) => marks[p]).length} of 3 added</small></p>
+      {PLACES.map(([place, text]) => <button key={place} className={marks[place] ? 'added' : ''} aria-expanded={asking === place} aria-label={`${text} affiliate: ${marks[place] ? 'added' : 'not added'}`} onClick={() => ask(place)}>{marks[place] ? '✓ ' : ''}{text}</button>)}
+      {asking && <div className="ask">
+        <p>{marks[asking] ? `Change ${name} back to not added?` : `Is the affiliate link added on ${name}?`}</p>
+        <button onClick={() => setAsking('')}>Cancel</button><button className="primary" onClick={confirm}>{marks[asking] ? 'Yes, change it' : 'Yes, added'}</button>
         {error && <p className="error" role="alert">{error}</p>}
       </div>}
-    </li>
+    </div>
   );
 }
 
@@ -86,10 +91,10 @@ export function Places({ video, posts, onPost, day, only }) {
         </li>
       );
     })}
-      <Affiliate added={posts[video.key]?.affiliate?.added} onChange={(x) => onPost(video.key, 'affiliate', x)} />
     </ul>
     {open && <Editor key={open} name={name} own={video.own} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
+    <Affiliate marks={posts[video.key]?.affiliate} onChange={(x) => onPost(video.key, 'affiliate', x)} />
   </>);
 }
 
