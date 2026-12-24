@@ -33,4 +33,4 @@ Pushing to that branch adds a video without a new version of the app.
 
 The button needs a Google OAuth client ID (type: Web application) with the app's address as an authorised JavaScript origin,
 and the YouTube Data API v3 turned on. It is set in `src/youtube.js` (`VITE_GOOGLE_CLIENT_ID` overrides it). There is no client secret.
-Videos always arrive as private and "not made for kids".
+Videos arrive as private and "not made for kids". With a publish time, YouTube makes them public by itself.

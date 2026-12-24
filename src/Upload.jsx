@@ -3,7 +3,18 @@ import { CLIENT_ID, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, s
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const remember = (key, id) => { try { localStorage.setItem(KEY, JSON.stringify({ ...uploads(), [key]: id })); } catch { /* storage is full; the link still shows until the page closes */ } };
+const remember = (key, id, at) => { try { localStorage.setItem(KEY, JSON.stringify({ ...uploads(), [key]: { id, at: at?.getTime() } })); } catch { /* storage is full; the link still shows until the page closes */ } };
+const saved = (key) => { const u = key && uploads()[key]; return typeof u === 'string' ? { id: u } : u || null; }; // older entries are only an id
+
+const DAY = 864e5, SOON = 15 * 60e3;
+const forInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
+const show = (d, zone) => d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: zone });
+// One video a day: the day after the last one planned, at the same time. The first is tomorrow at 18:00.
+function nextTime() {
+  const last = Math.max(0, ...Object.keys(uploads()).map((k) => saved(k)?.at || 0));
+  const d = new Date(last > Date.now() ? last : Date.now()); d.setDate(d.getDate() + 1); if (last <= Date.now()) d.setHours(18, 0, 0, 0);
+  return forInput(d);
+}
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
@@ -11,7 +22,9 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState('');
-  const [videoId, setVideoId] = useState(() => (key && uploads()[key]) || '');
+  const [sent, setSent] = useState(() => saved(key)); // { id, at }
+  const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
+  const publishAt = planned && when ? new Date(when) : null;
   const working = useRef(false);
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   useEffect(() => {
@@ -21,7 +34,8 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   }, [state]);
 
   const wrong = !title.trim() ? 'Write a title first.' : [...title].length > 100 ? 'The title is over 100 characters. Make it shorter.'
-    : bytes(description) > 5000 ? 'The description is too long. Make it shorter.' : /[<>]/.test(title + description) ? 'YouTube does not allow < or > in the text.' : '';
+    : bytes(description) > 5000 ? 'The description is too long. Make it shorter.' : /[<>]/.test(title + description) ? 'YouTube does not allow < or > in the text.'
+    : planned && !publishAt ? 'Choose a date and time.' : publishAt && publishAt < Date.now() + SOON ? 'Choose a time at least 15 minutes from now.' : publishAt && publishAt > Date.now() + 365 * DAY ? 'Choose a date within one year.' : '';
 
   async function upload() {
     if (working.current) return;
@@ -30,8 +44,8 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       const access = await signIn();
       setState({ text: 'Getting the video ready' });
       const blob = await getVideo();
-      const id = await uploadVideo({ blob, title: title.trim(), description, tags, access, onProgress: (done) => setState({ text: 'Uploading to YouTube. Keep this page open.', done }) });
-      setVideoId(id); if (key) remember(key, id);
+      const id = await uploadVideo({ blob, title: title.trim(), description, tags, publishAt, access, onProgress: (done) => setState({ text: 'Uploading to YouTube. Keep this page open.', done }) });
+      setSent({ id, at: publishAt?.getTime() }); if (key) remember(key, id, publishAt);
       if (getThumb) {
         setState({ text: 'Adding the cover picture' });
         try { await setThumbnail(id, await getThumb(), access); }
@@ -45,21 +59,28 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
     <div className="upload">
       <label>Title<input lang="th" value={title} disabled={!!state} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>Description<textarea lang="th" rows={5} value={description} disabled={!!state} onChange={(e) => setDescription(e.target.value)} /></label>
+      <label>When to publish
+        <select value={planned ? 'time' : 'private'} disabled={!!state} onChange={(e) => { const on = e.target.value === 'time'; setPlanned(on); if (on) setWhen(nextTime()); }}>
+          <option value="private">Keep private, I will publish it myself</option><option value="time">Publish automatically at a set time</option>
+        </select>
+      </label>
+      {planned && <label>Date and time<input type="datetime-local" value={when} min={forInput(new Date(Date.now() + SOON))} disabled={!!state} onChange={(e) => setWhen(e.target.value)} /></label>}
+      {publishAt && !wrong && show(publishAt) !== show(publishAt, 'Asia/Bangkok') && <p className="note">In Thailand: {show(publishAt, 'Asia/Bangkok')}</p>}
       {wrong && <p className="note" role="status">{wrong}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {state ? (
         <div className="progress" role="status"><span>{state.text}{state.done != null && ` ${Math.round(state.done * 100)}%`}</span><progress max="100" value={state.done == null ? undefined : state.done * 100} /></div>
-      ) : videoId ? (
+      ) : sent ? (
         <>
-          <p className="done" role="status">Uploaded as private. Listen to it once, then set it to Public.</p>
+          <p className="done" role="status">{!sent.at ? 'Uploaded as private. Listen to it once, then set it to Public.' : sent.at > Date.now() ? `Uploaded. YouTube will publish it on ${show(new Date(sent.at))}.` : `Uploaded. It was set to publish on ${show(new Date(sent.at))}.`}</p>
           {warning && <p className="note">{warning}</p>}
-          <a className="primary big" href={studioUrl(videoId)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
+          <a className="primary big" href={studioUrl(sent.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
           <button className="quiet" disabled={!!wrong} onClick={() => window.confirm('Upload a second copy to your channel?') && upload()}>Upload again</button>
         </>
       ) : (
         <>
-          <button className="primary big" disabled={!!wrong || !CLIENT_ID} onClick={upload}>Upload to YouTube</button>
-          <p className="note">{CLIENT_ID ? 'It arrives as private and marked "not made for kids".' : 'Uploading turns on once the Google client ID is added.'}</p>
+          <button className="primary big" disabled={!!wrong || !CLIENT_ID} onClick={upload}>{planned ? 'Upload and schedule' : 'Upload to YouTube'}</button>
+          <p className="note">{CLIENT_ID ? planned ? 'It stays private until then. Watch it before you schedule it, because nobody checks it after this.' : 'It arrives as private and marked "not made for kids".' : 'Uploading turns on once the Google client ID is added.'}</p>
         </>
       )}
     </div>
@@ -79,7 +100,7 @@ function ReadyVideo({ video, open, onToggle }) {
     <li className="ready">
       <button className="ready-head" aria-expanded={open} onClick={onToggle}>
         <img src={fileUrl(video.thumb)} alt="" width="72" height="128" loading="lazy" />
-        <span><strong lang="th">{video.name}</strong><small>{video.length}{uploads()[video.id] ? ', uploaded' : ''}</small></span>
+        <span><strong lang="th">{video.name}</strong><small>{video.length}{saved(video.id) ? (saved(video.id).at > Date.now() ? `, scheduled for ${show(new Date(saved(video.id).at))}` : ', uploaded') : ''}</small></span>
       </button>
       {open && (
         <div className="ready-body">

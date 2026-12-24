@@ -52,6 +52,7 @@ const REASONS = {
   uploadLimitExceeded: 'Your channel has reached YouTube\'s upload limit for today. Try again tomorrow.',
   youtubeSignupRequired: 'This Google account has no YouTube channel yet. Create one on YouTube, then try again.',
   accessNotConfigured: 'The YouTube API is not turned on in your Google Cloud project.',
+  invalidPublishAt: 'YouTube did not accept this publish time. Choose a later time.',
   invalidTitle: 'YouTube did not accept this title.',
   invalidDescription: 'YouTube did not accept this description.',
 };
@@ -73,14 +74,14 @@ const send = (url, blob, from, onSent) => new Promise((resolve) => {
 });
 const after = (range) => (range ? Number(range.split('-')[1]) + 1 : 0);
 
-// Always private: the owner listens to it on YouTube, then makes it public there.
-export async function uploadVideo({ blob, title, description, tags = [], access, onProgress, wait = 1500 }) {
+// Always private. With publishAt (a Date), YouTube makes it public by itself at that time.
+export async function uploadVideo({ blob, title, description, tags = [], publishAt, access, onProgress, wait = 1500 }) {
   const start = await fetch(`${API}/videos?uploadType=resumable&part=snippet,status`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(blob.size), 'X-Upload-Content-Type': blob.type },
     body: JSON.stringify({
       snippet: { title, description, tags, categoryId: '27', defaultLanguage: 'th', defaultAudioLanguage: 'th' },
-      status: { privacyStatus: 'private', selfDeclaredMadeForKids: false, embeddable: true },
+      status: { privacyStatus: 'private', selfDeclaredMadeForKids: false, embeddable: true, ...(publishAt && { publishAt: publishAt.toISOString() }) },
     }),
   }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
   if (!start.ok) throw problem(start.status, await start.text());
