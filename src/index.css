@@ -60,13 +60,13 @@ img.thumb { object-fit: cover; }
 .ready-section { grid-column: 1 / -1; display: grid; gap: 14px; }
 .ready-section h2 { margin: 0; font-size: 22px; line-height: 1.3; }
 .ready-section ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.ready-section .covers { grid-template-columns: repeat(auto-fill, minmax(min(30%, 130px), 1fr)); grid-auto-flow: dense; gap: 10px; }
+.ready-section .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; max-width: 620px; }
 /* The cover and its opened panel are both grid items: the panel takes a full row and later covers fill the gap. */
 .ready { display: contents; }
-.ready-head { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--panel); display: grid; align-content: start; }
+.ready-head { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .ready-head img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
 .ready-head[aria-expanded=true] { outline: 3px solid var(--gold); outline-offset: 2px; }
-.state { padding: 4px 2px; font-size: 14px; font-weight: 500; line-height: 22px; text-align: center; white-space: nowrap; color: var(--soft); }
+.state { padding: 4px 0; font-size: clamp(12px, 3.8vw, 14px); font-weight: 500; line-height: 22px; text-align: center; white-space: nowrap; color: var(--soft); }
 .state.scheduled { background: var(--gold); color: #251b3a; }
 .state.public { background: #1f7a55; color: #fff; }
 .state.private, .state.unlisted, .state.uploaded { background: var(--line); color: var(--text); }
@@ -97,7 +97,7 @@ img.thumb { object-fit: cover; }
 .slot { position: relative; display: block; width: 100%; min-height: 0; aspect-ratio: 9 / 15; padding: 0; border: 0; border-radius: 7px; overflow: hidden; }
 .day.today { border: 2px solid var(--gold); }
 .slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.date { position: absolute; top: 2px; left: 2px; padding: 0 3px; font-size: 12px; line-height: 19px; white-space: nowrap; color: var(--soft); pointer-events: none; }
+.date { position: absolute; top: 1px; left: 1px; padding: 0 2px; font-size: clamp(10px, 3.2vw, 12px); line-height: 19px; white-space: nowrap; color: var(--soft); pointer-events: none; }
 .has .date, .time { background: #14162be0; color: var(--text); border-radius: 6px; }
 .time { position: absolute; bottom: 3px; left: 3px; right: 3px; font-size: 13px; line-height: 19px; text-align: center; white-space: nowrap; }
 .slot[aria-expanded=true] { outline: 3px solid var(--gold); outline-offset: 1px; }

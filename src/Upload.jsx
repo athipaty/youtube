@@ -13,6 +13,7 @@ const show = (d, zone) => d.toLocaleString('en-GB', { weekday: 'short', day: 'nu
 const CHANNEL = 'youtube-channel'; // the last list read from YouTube
 const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL)); } catch { return null; } };
 // What YouTube says about a video wins over what this browser remembers. Without a memory of it, the title decides.
+const SHOWN = 8; // the newest finished videos: two rows of four
 const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
 
 // One video a day: the day after the last one planned, at the same time. The first is tomorrow at 18:00.
@@ -218,7 +219,7 @@ function PostYourself({ video, getVideo }) {
 function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
-  const label = !now ? 'Not uploaded' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
+  const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState('');
   const file = useRef(null);
@@ -267,7 +268,7 @@ export function ReadyVideos() {
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul className="covers">{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
     {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} />}
