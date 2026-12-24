@@ -15,7 +15,7 @@ const show = (d, zone) => d.toLocaleString('en-GB', { weekday: 'short', day: 'nu
 const CHANNEL = 'youtube-channel'; // the last list read from YouTube
 const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL)); } catch { return null; } };
 // What YouTube says about a video wins over what this browser remembers. Without a memory of it, the title decides.
-const SHOWN = 8; // the newest finished videos: two rows of four
+const SHOWN = 6; // the newest finished videos: one row
 const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
 
 // A list saved by an older version has no post dates. The saved results and the planned upload times still know them.

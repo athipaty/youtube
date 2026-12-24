@@ -153,13 +153,13 @@ img.thumb { object-fit: cover; }
 main.app { max-width: 560px; padding: 12px 12px 32px; gap: 20px; }
 .ready-section { gap: 8px; font-size: 14px; }
 .ready-section h2 { font-size: 17px; } .ready-section h3 { font-size: 14px; margin-top: 4px; }
-.ready-section ul { gap: 8px; } .ready-section .covers { gap: 6px; }
+.ready-section ul { gap: 8px; } .ready-section .covers { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
 .ready-section .note { font-size: 12px; } .ready-section .done { padding: 6px 10px; font-size: 13px; }
 .ready-section button, .ready-section select, .ready-section .save { min-height: 34px; padding: 4px 10px; font-size: 14px; }
 .ready-section input:not([type=checkbox]), .ready-section textarea { padding: 5px 8px; font-size: 16px; } /* under 16px, iPhones zoom in on a tapped box */
 .ready-section label { font-size: 12px; gap: 2px; }
-.ready-section .ready-head { padding: 0; border-radius: 8px; }
-.ready-head .state { padding: 0; font-size: 12px; line-height: 20px; } .ready-head .percent { font-size: 11px; line-height: 16px; }
+.ready-section .ready-head { padding: 0; border-radius: 6px; }
+.ready-head .state { padding: 0; font-size: clamp(8.5px, 2.75vw, 12px); line-height: 17px; } .ready-head .percent { font-size: 10px; line-height: 14px; }
 .ready-body { padding: 10px; gap: 10px; border-radius: 10px; } .upload { gap: 8px; }
 .post-yourself { gap: 6px; margin-top: 8px; padding-top: 10px; } .ready-section .post-yourself h3 { font-size: 13px; }
 .yt-list a { padding: 6px; gap: 10px; border-radius: 10px; } .yt-list img { width: 32px; height: 57px; border-radius: 5px; } .yt-list small { font-size: 12px; }
