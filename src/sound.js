@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -56,6 +56,7 @@ export function addMusic(ctx, destination, timeline) {
   }
 }
 
+const splashAt = (c, o, at) => { noise(c, o, { at, length: 0.7, level: 0.3, type: 'lowpass', from: 2400, to: 300, q: 0.6 }); noise(c, o, { at: at + 0.15, length: 0.5, level: 0.09, type: 'highpass', from: 2600 }); };
 const EFFECTS = {
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
@@ -74,6 +75,17 @@ const EFFECTS = {
   pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
   granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
+  pondHook: (c, o, at, len) => { splashAt(c, o, at + 0.15); EFFECTS.heart(c, o, at, len); },
+  ballFall: (c, o, at, len) => splashAt(c, o, at + len * 0.79),
+  silent: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  throwCan: (c, o, at, len) => splashAt(c, o, at + len * 0.58),
+  reach: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  pullUp: (c, o, at, len) => splashAt(c, o, at + len * 0.5),
+  phuStill: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  // The presses in the animation go 110 times a minute.
+  cprPhu: (c, o, at, len) => { for (let t = Math.ceil(len * 0.45 / (60 / 110)) * (60 / 110) + 0.14; t < len; t += 60 / 110) note(c, o, { at: at + t, midi: 38, length: 0.14, level: 0.16 }); },
+  phuBack: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
+  vestEnd: (c, o, at) => [76, 81].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.13, midi: m, length: 0.3, level: 0.08 })),
   choke: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
   backBlow: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) { note(c, o, { at: at + s, midi: 38, length: 0.16, level: 0.2 }); noise(c, o, { at: at + s, length: 0.06, level: 0.12, from: 700, q: 1 }); } },
   thrust: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) note(c, o, { at: at + s, midi: 41, length: 0.22, level: 0.16 }); },

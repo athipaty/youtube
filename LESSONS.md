@@ -29,3 +29,4 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 
 ## Tests in progress
 - **gran** (medicine, 2:19): first story written from these lessons. It opens on a loved person and an open question, and the title has no number. Compare it with the choking story after the same number of hours.
+- **pond** (little brother in the pond, 2:19): a child in danger again, like the choking story, but it opens on a choice that looks wrong (the sister does not jump in) and the title asks why. Compare it with the choking and medicine stories after the same number of hours.

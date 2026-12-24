@@ -25,6 +25,8 @@ export const CHARACTERS = {
   หมอเดช: 'th-TH-Chirp3-HD-Rasalgethi',
   แม่: 'th-TH-Chirp3-HD-Sulafat',
   ป้า: 'th-TH-Chirp3-HD-Gacrux',
+  มะลิ: 'th-TH-Chirp3-HD-Achernar',
+  ครูฝน: 'th-TH-Chirp3-HD-Pulcherrima',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 
