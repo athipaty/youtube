@@ -18,6 +18,15 @@ const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL
 const SHOWN = 8; // the newest finished videos: two rows of four
 const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
 
+// A list saved by an older version has no post dates. The saved results and the planned upload times still know them.
+function withDates(channel) {
+  if (!channel?.videos.some((v) => v.state === 'public' && !v.posted)) return channel;
+  let results = []; try { results = JSON.parse(localStorage.getItem('youtube-results'))?.videos || []; } catch { /* none saved */ }
+  const planned = Object.keys(uploads()).map(saved);
+  return { ...channel, videos: channel.videos.map((v) => (v.state !== 'public' || v.posted ? v
+    : { ...v, posted: results.find((x) => x.id === v.id)?.published || planned.find((x) => x.id === v.id)?.at })) };
+}
+
 // One video a day: the day after the last one planned, at the same time. The first is tomorrow at 18:00.
 function nextTime() {
   const real = lastChannel()?.videos || [];
@@ -148,6 +157,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, posts, 
         <button disabled={busy} onClick={onRefresh}>{busy ? 'Checking YouTube' : channel ? 'Refresh YouTube' : 'Show my YouTube'}</button></div>
       {error && <p className="error" role="alert">{error}</p>}
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
+      {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
       <p className="note">Tap Facebook or TikTok to post a video there and save its dates.</p>
       <Schedule videos={videos} posts={posts} onPost={onPost} />
       {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}
@@ -191,7 +201,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
 export function ReadyVideos() {
   const [list, setList] = useState(null), [error, setError] = useState(''), [open, setOpen] = useState('');
   useEffect(() => { readyVideos().then(setList).catch((e) => setError(e instanceof TypeError ? 'Could not load the finished videos. Check your connection and refresh the page.' : e.message)); }, []);
-  const [channel, setChannel] = useState(lastChannel), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
+  const [channel, setChannel] = useState(() => withDates(lastChannel())), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
   const keepChannel = (c) => { setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } };
