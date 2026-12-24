@@ -3,7 +3,7 @@ import { PostYourself } from './PostYourself.jsx';
 import { studioUrl } from './youtube.js';
 
 // YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
-// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted } } }.
+// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted }, affiliate: { added } } }.
 const KEY = 'other-posts';
 export const loadPosts = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 // The first version kept one time and what it meant.
@@ -54,6 +54,22 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
   );
 }
 
+// Whether the affiliate link is on this video. Changing it takes a second tap, on a button in another spot.
+function Affiliate({ added, onChange }) {
+  const [asking, setAsking] = useState(false), [error, setError] = useState('');
+  const confirm = () => { try { onChange(added ? null : { added: Date.now() }); setAsking(false); setError(''); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
+  return (
+    <li>
+      <button aria-expanded={asking} onClick={() => setAsking(!asking)}><span className="place">Affiliate</span><span className="place-time" /><span className={`tone ${added ? 'posted' : 'add'}`}>{added ? 'Added' : 'Not added'}</span></button>
+      {asking && <div className="ask" role="group" aria-label="Confirm">
+        <p>{added ? 'Change it back to not added?' : 'Is the affiliate link added to this video?'}</p>
+        <button onClick={() => setAsking(false)}>Cancel</button><button className="primary" onClick={confirm}>{added ? 'Yes, change it' : 'Yes, added'}</button>
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>}
+    </li>
+  );
+}
+
 // One line for each place. day is the day the list is showing: times on other days get their date.
 export function Places({ video, posts, onPost, day, only }) {
   const [open, setOpen] = useState(''), name = PLACES.find(([p]) => p === open)?.[1];
@@ -69,7 +85,9 @@ export function Places({ video, posts, onPost, day, only }) {
             : video.youtube ? <a href={studioUrl(video.youtube.id)} target="_blank" rel="noreferrer">{inside}</a> : <span className="flat">{inside}</span>}
         </li>
       );
-    })}</ul>
+    })}
+      <Affiliate added={posts[video.key]?.affiliate?.added} onChange={(x) => onPost(video.key, 'affiliate', x)} />
+    </ul>
     {open && <Editor key={open} name={name} own={video.own} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
   </>);

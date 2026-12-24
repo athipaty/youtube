@@ -149,7 +149,7 @@ const VideoRows = ({ list, coverOf }) => <ul className="yt-list">{list.map((v) =
   </a></li>
 ))}</ul>;
 
-function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, posts, onPost }) {
+function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, posts, onPost }) {
   const waiting = (channel?.videos || []).filter((v) => v.state === 'private'), planned = channel?.videos.some((v) => v.state === 'scheduled' && v.at > Date.now());
   return (
     <section className="ready-section" aria-labelledby="yt-title">
@@ -159,7 +159,8 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, posts, 
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
       <p className="note">Tap Facebook or TikTok to post a video there and save its dates.</p>
-      <Schedule videos={videos} posts={posts} onPost={onPost} />
+      {/* Marks are saved under our own video names, so wait for the list that has them. */}
+      {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} /> : <p className="note" role="status">Loading</p>}
       {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}
       {waiting.length > 0 && <><h3>Private, not scheduled</h3><VideoRows list={waiting} coverOf={coverOf} /></>}
     </section>
@@ -209,7 +210,7 @@ export function ReadyVideos() {
   const post = (key, place, x) => { const all = loadPosts(), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
   // Every video once: ours with its YouTube copy, then whatever else is on the channel.
   const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, own: v, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
-  const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: v.id, title: v.title, cover: coverOf(v), youtube: v }))];
+  const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: Object.keys(uploads()).find((k) => !list && saved(k).id === v.id) || v.id, title: v.title, cover: coverOf(v), youtube: v }))];
   const refresh = async () => {
     let failed = '';
     setChecking(true); setChannelError('');
@@ -227,7 +228,7 @@ export function ReadyVideos() {
       <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} posts={posts} onPost={post} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
-    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} posts={posts} onPost={post} />}
+    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} ready={!!list || !!error} posts={posts} onPost={post} />}
     {CLIENT_ID && <Results coverOf={coverOf} onChannel={keepChannel} />}
   </>);
 }
