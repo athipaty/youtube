@@ -18,20 +18,43 @@ export async function readyVideos() {
   if (!res.ok) throw new Error('Could not load the finished videos. Refresh the page to try again.');
   return res.json();
 }
+// Loads a file in one go, and carries on from where it stopped when the connection drops or goes quiet.
+// What arrived is kept until the file is complete, so pressing the button again also carries on.
 // onProgress gets the part loaded, from 0 to 1, when the server says how big the file is.
-export async function readyFile(name, type, onProgress) {
-  const res = await fetch(fileUrl(name)).catch(() => null);
-  if (!res?.ok) throw new Error('Could not load this video. Check your connection and try again.');
-  const total = Number(res.headers.get('Content-Length'));
-  if (!onProgress || !total || !res.body) return new Blob([await res.arrayBuffer()], { type });
-  const reader = res.body.getReader(), pieces = [];
-  let got = 0;
-  for (;;) {
-    const { done, value } = await reader.read().catch(() => { throw new Error('The connection dropped before the file was complete. Try again.'); });
-    if (done) break;
-    pieces.push(value); got += value.length; onProgress(Math.min(1, got / total));
+const QUIET = 15e3, TRIES = 8, partial = new Map();
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function readyFile(name, type, onProgress = () => {}, wait = 1000) {
+  const file = partial.get(name) || { pieces: [], got: 0, total: 0 };
+  partial.set(name, file);
+  for (let failures = 0; ;) {
+    const before = file.got, stop = new AbortController();
+    let timer; const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), QUIET); };
+    let refused = false;
+    try {
+      alive();
+      // Only this simple form of Range is sent: anything more makes the browser ask first, which the server refuses.
+      const res = await fetch(fileUrl(name), { signal: stop.signal, ...(file.got && { headers: { Range: `bytes=${file.got}-` } }) });
+      if (!res.ok) { refused = res.status < 500 && res.status !== 429 && res.status !== 408; throw new Error(`The server answered ${res.status}.`); }
+      if (res.status !== 206) { file.pieces = []; file.got = 0; } // the whole file came
+      const size = Number(res.headers.get('Content-Length'));
+      if (size) file.total = file.got + size;
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        alive(); file.pieces.push(value); file.got += value.length;
+        if (file.total) onProgress(Math.min(1, file.got / file.total));
+      }
+      if (file.got < file.total) throw new Error('The file is not complete.');
+      partial.delete(name);
+      return new Blob(file.pieces, { type });
+    } catch {
+      failures = file.got > before ? 1 : failures + 1;
+      if (refused) partial.delete(name);
+      if (refused || failures >= TRIES) throw new Error(refused ? 'Could not load this video. Refresh the page and try again.' : 'The connection is too weak right now. Try again, and it carries on from where it stopped.');
+    } finally { clearTimeout(timer); }
+    await pause(Math.min(5000, wait * 2 ** (failures - 1)));
   }
-  return new Blob(pieces, { type });
 }
 
 let library, token = null;
