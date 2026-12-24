@@ -102,6 +102,10 @@ img.thumb { object-fit: cover; }
 .ready-section .cards { gap: 14px; max-width: 620px; } .day .cards { padding: 12px; } .card + .card { border-top: 1px solid #4a4d8a; padding-top: 14px; }
 .card { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 12px; align-items: start; }
 .card img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: var(--bg); }
+.percent { display: block; position: relative; overflow: hidden; background: #33365f; color: #fff; font-size: 13px; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.percent::before { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--done); background: #2f5fb3; } .percent.all::before { background: #1f7a55; }
+.percent > span { position: relative; }
+.card .percent { grid-column: 1 / -1; border-radius: 6px; line-height: 26px; } .card .percent > span { display: flex; justify-content: space-between; padding: 0 10px; } .card .percent b { font-size: 15px; font-weight: 500; }
 .past .card img { opacity: .6; }
 .ready-section .places { gap: 0; }
 .places > li + li { border-top: 1px solid var(--line); }

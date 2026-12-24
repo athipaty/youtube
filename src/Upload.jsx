@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
-import { Places, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
+import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
 
 const KEY = 'youtube-uploads';
@@ -171,6 +171,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
+  const done = percentDone({ key: video.id, youtube: now }, posts);
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState('');
   const file = useRef(null);
@@ -182,9 +183,10 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
   };
   return (
     <li className="ready">
-      <button className="ready-head" aria-expanded={open} aria-label={`${video.name}, ${video.length}${status}`} title={video.name} onClick={onToggle}>
+      <button className="ready-head" aria-expanded={open} aria-label={`${video.name}, ${video.length}${status}, ${done}% done`} title={video.name} onClick={onToggle}>
         <img src={fileUrl(video.thumb)} alt="" width="1080" height="1920" />
         <span className={`state ${label.toLowerCase().replace(' ', '-')}`}>{label}</span>
+        <Percent value={done} />
       </button>
       {open && (
         <div className="ready-body">

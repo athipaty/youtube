@@ -30,6 +30,13 @@ function standing(place, x) {
 }
 const standings = (v, posts) => PLACES.map(([place]) => standing(place, place === 'youtube' ? v.youtube : dates(posts[v.key]?.[place])));
 
+// How much of a video's work is done: posted in three places and its affiliate link added in three places.
+// A scheduled YouTube video counts, because it goes public by itself.
+const STEPS = PLACES.length * 2;
+const doneSteps = (v, posts) => standings(v, posts).filter((s, i) => s.tone === 'posted' || (PLACES[i][0] === 'youtube' && s.tone === 'scheduled')).length + PLACES.filter(([p]) => posts[v.key]?.affiliate?.[p]).length;
+export const percentDone = (v, posts) => Math.round(doneSteps(v, posts) / STEPS * 100);
+export const Percent = ({ value, children }) => <span className={`percent${value === 100 ? ' all' : ''}`} style={{ '--done': `${value}%` }}><span>{children || `${value}%`}</span></span>;
+
 // Everything for posting one video in one place, top to bottom: copy and save, the two dates, Save.
 function Editor({ name, own, now, suggested, onSave, onClose }) {
   const [planned, setPlanned] = useState(now ? now.planned ? forInput(now.planned) : '' : forInput(suggested)), [posted, setPosted] = useState(now?.posted ? forInput(now.posted) : '');
@@ -99,7 +106,7 @@ export function Places({ video, posts, onPost, day, only }) {
 }
 
 const Card = ({ video, day, ...rest }) => (
-  <li className="card"><img src={video.cover} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
+  <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
 // Three days back and thirty ahead, one day to a row. A video is on every day it is posted somewhere.
