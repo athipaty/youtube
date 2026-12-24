@@ -135,33 +135,30 @@ const DAYS = 30;
 const dayKey = (d) => new Date(d).toDateString();
 const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-// The next 30 days from today, laid out in normal Sunday to Saturday weeks. A day with several videos stacks their covers, earliest on top.
+// The next 30 days from today, one day to a row. A day's covers sit side by side, earliest first; free days stay thin.
 function Calendar({ videos, coverOf }) {
   const [picked, setPicked] = useState('');
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const days = Array.from({ length: DAYS }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d; });
-  const on = (d) => videos.filter((v) => dayKey(v.at) === dayKey(d));
-  const chosen = videos.filter((v) => v.id === picked), later = videos.filter((v) => v.at >= new Date(days[DAYS - 1]).setHours(24, 0, 0, 0));
+  const later = videos.filter((v) => v.at >= new Date(days[DAYS - 1]).setHours(24, 0, 0, 0));
   return (<>
-    <div className="calendar">
-      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n) => <span key={n} className="weekday" aria-hidden="true">{n}</span>)}
+    <ol className="calendar">
       {days.map((d, i) => {
-        const list = on(d), name = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-        const number = <span className="date">{d.getDate()}{(i === 0 || d.getDate() === 1) && ` ${d.toLocaleDateString('en-GB', { month: 'short' })}`}</span>;
-        const place = { className: `day${i === 0 ? ' today' : ''}${list.length ? ' has' : ''}`, style: i === 0 ? { gridColumnStart: d.getDay() + 1 } : undefined };
+        const list = videos.filter((v) => dayKey(v.at) === dayKey(d)), chosen = list.filter((v) => v.id === picked);
+        const part = (o) => d.toLocaleDateString('en-GB', o), name = part({ weekday: 'long', day: 'numeric', month: 'long' });
         return (
-          <div key={dayKey(d)} {...place}>
-            {list.map((v) => (
+          <li key={dayKey(d)} className={`day${i === 0 ? ' today' : ''}${list.length ? ' has' : ''}`}>
+            <span className="date"><b>{i === 0 ? 'Today' : part({ weekday: 'short' })}</b> {part({ day: 'numeric', month: 'short' })}</span>
+            {list.length > 0 && <div className="slots">{list.map((v) => (
               <button key={v.id} className="slot" aria-expanded={picked === v.id} aria-label={`${name}, ${clock(v.at)}: ${v.title}`} onClick={() => setPicked(picked === v.id ? '' : v.id)}>
                 <img src={coverOf(v)} alt="" /><span className="time">{clock(v.at)}</span>
               </button>
-            ))}
-            {number}
-          </div>
+            ))}</div>}
+            {chosen.length > 0 && <VideoRows list={chosen} coverOf={coverOf} />}
+          </li>
         );
       })}
-    </div>
-    {chosen.length > 0 && <VideoRows list={chosen} coverOf={coverOf} />}
+    </ol>
     {later.length > 0 && <><h3>After these 30 days</h3><VideoRows list={later} coverOf={coverOf} /></>}
   </>);
 }
