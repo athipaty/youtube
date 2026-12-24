@@ -173,13 +173,13 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
   const done = percentDone({ key: video.id, youtube: now }, posts);
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
-  const [src, setSrc] = useState(''), [state, setState] = useState('');
+  const [src, setSrc] = useState(''), [state, setState] = useState(''), [part, setPart] = useState(0);
   const file = useRef(null);
-  const getVideo = async () => (file.current ||= await readyFile(video.file, 'video/mp4'));
+  const getVideo = async (onProgress) => (file.current ||= await readyFile(video.file, 'video/mp4', onProgress));
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
   const watch = async () => {
-    setState('Loading the video');
-    try { setSrc(URL.createObjectURL(await getVideo())); setState(''); } catch (e) { setState(e.message); }
+    setState('Loading the video'); setPart(0);
+    try { setSrc(URL.createObjectURL(await getVideo((p) => setPart(Math.floor(p * 100))))); setState(''); } catch (e) { setState(e.message); }
   };
   return (
     <li className="ready">
@@ -190,7 +190,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
       </button>
       {open && (
         <div className="ready-body">
-          {src ? <video src={src} controls autoPlay playsInline /> : <button onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? state : 'Watch it first'}</button>}
+          {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
           <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
           <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} />

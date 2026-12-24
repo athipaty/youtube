@@ -18,10 +18,20 @@ export async function readyVideos() {
   if (!res.ok) throw new Error('Could not load the finished videos. Refresh the page to try again.');
   return res.json();
 }
-export async function readyFile(name, type) {
+// onProgress gets the part loaded, from 0 to 1, when the server says how big the file is.
+export async function readyFile(name, type, onProgress) {
   const res = await fetch(fileUrl(name)).catch(() => null);
   if (!res?.ok) throw new Error('Could not load this video. Check your connection and try again.');
-  return new Blob([await res.arrayBuffer()], { type });
+  const total = Number(res.headers.get('Content-Length'));
+  if (!onProgress || !total || !res.body) return new Blob([await res.arrayBuffer()], { type });
+  const reader = res.body.getReader(), pieces = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read().catch(() => { throw new Error('The connection dropped before the file was complete. Try again.'); });
+    if (done) break;
+    pieces.push(value); got += value.length; onProgress(Math.min(1, got / total));
+  }
+  return new Blob(pieces, { type });
 }
 
 let library, token = null;
