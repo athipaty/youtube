@@ -95,31 +95,63 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   );
 }
 
-function YouTubeList({ channel, busy, error, onRefresh }) {
+const DAYS = 30;
+const dayKey = (d) => new Date(d).toDateString();
+const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+// The next 30 days from today, laid out in normal Sunday to Saturday weeks.
+function Calendar({ videos, coverOf }) {
+  const [picked, setPicked] = useState('');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: DAYS }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d; });
+  const on = (d) => videos.filter((v) => dayKey(v.at) === dayKey(d));
+  const chosen = days.find((d) => dayKey(d) === picked), later = videos.filter((v) => v.at >= new Date(days[DAYS - 1]).setHours(24, 0, 0, 0));
+  return (<>
+    <div className="calendar">
+      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n) => <span key={n} className="weekday" aria-hidden="true">{n}</span>)}
+      {days.map((d, i) => {
+        const list = on(d), name = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        const number = <span className="date">{d.getDate()}{(i === 0 || d.getDate() === 1) && ` ${d.toLocaleDateString('en-GB', { month: 'short' })}`}</span>;
+        const place = { className: `day${i === 0 ? ' today' : ''}${list.length ? ' has' : ''}`, style: i === 0 ? { gridColumnStart: d.getDay() + 1 } : undefined };
+        return list.length
+          ? <button key={dayKey(d)} {...place} aria-expanded={picked === dayKey(d)} aria-label={`${name}: ${list.map((v) => `${v.title} at ${clock(v.at)}`).join(', ')}`} onClick={() => setPicked(picked === dayKey(d) ? '' : dayKey(d))}>
+              <img src={coverOf(list[0])} alt="" />{number}<span className="time">{list.length > 1 ? `${list.length} videos` : clock(list[0].at)}</span>
+            </button>
+          : <div key={dayKey(d)} {...place}>{number}</div>;
+      })}
+    </div>
+    {chosen && <VideoRows list={on(chosen)} coverOf={coverOf} />}
+    {later.length > 0 && <><h3>After these 30 days</h3><VideoRows list={later} coverOf={coverOf} /></>}
+  </>);
+}
+
+const VideoRows = ({ list, coverOf }) => <ul className="yt-list">{list.map((v) => (
+  <li key={v.id}><a href={studioUrl(v.id)} target="_blank" rel="noreferrer">
+    <img src={coverOf(v)} alt="" />
+    <span><strong lang="th">{v.title}</strong><small>{v.at ? show(new Date(v.at)) : 'Private, no publish time'}. Tap to change it in YouTube Studio.</small></span>
+  </a></li>
+))}</ul>;
+
+function YouTubeList({ channel, busy, error, onRefresh, coverOf }) {
   const group = (state) => (channel?.videos || []).filter((v) => v.state === state);
-  const scheduled = group('scheduled').sort((a, b) => a.at - b.at), waiting = group('private');
-  const rows = (list) => <ul className="yt-list">{list.map((v) => (
-    <li key={v.id}><a href={studioUrl(v.id)} target="_blank" rel="noreferrer">
-      {v.thumb && <img src={v.thumb} alt="" width="80" height="60" loading="lazy" />}
-      <span><strong lang="th">{v.title}</strong><small>{v.at ? show(new Date(v.at)) : 'Private, no publish time'}</small></span>
-    </a></li>
-  ))}</ul>;
+  const scheduled = group('scheduled').filter((v) => v.at > Date.now()).sort((a, b) => a.at - b.at), waiting = group('private');
   return (
     <section className="ready-section" aria-labelledby="yt-title">
-      <div className="yt-head"><h2 id="yt-title">Scheduled on YouTube</h2>
+      <div className="yt-head"><h2 id="yt-title">Next 30 days</h2>
         <button disabled={busy} onClick={onRefresh}>{busy ? 'Checking YouTube' : channel ? 'Refresh' : 'Show my schedule'}</button></div>
       {error && <p className="error" role="alert">{error}</p>}
-      {!channel ? !error && <p className="note">See what is waiting on your channel. Google asks you to sign in first.</p> : <>
-        <p className="note">{channel.name}, checked {show(new Date(channel.checked))}. Tap a video to change its time in YouTube Studio.</p>
-        {scheduled.length ? rows(scheduled) : <p>Nothing is scheduled.</p>}
-        {waiting.length > 0 && <><h3>Private, not scheduled</h3>{rows(waiting)}</>}
-      </>}
+      {!channel && !error && <p className="note">Sign in with Google to see what is scheduled on your channel.</p>}
+      <Calendar videos={scheduled} coverOf={coverOf} />
+      {channel && <p className="note">{scheduled.length ? '' : 'Nothing is scheduled. '}Checked {show(new Date(channel.checked))}.</p>}
+      {waiting.length > 0 && <><h3>Private, not scheduled</h3><VideoRows list={waiting} coverOf={coverOf} /></>}
     </section>
   );
 }
 
 function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
+  const waiting = now?.state !== 'public' && now?.at > Date.now();
+  const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState('');
   const file = useRef(null);
   const getVideo = async () => (file.current ||= await readyFile(video.file, 'video/mp4'));
@@ -130,9 +162,9 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded }) {
   };
   return (
     <li className="ready">
-      <button className="ready-head" aria-expanded={open} onClick={onToggle}>
-        <img src={fileUrl(video.thumb)} alt="" width="72" height="128" loading="lazy" />
-        <span><strong lang="th">{video.name}</strong><small>{video.length}{!now ? '' : now.state === 'public' ? ', public' : now.at > Date.now() ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded'}</small></span>
+      <button className="ready-head" aria-expanded={open} aria-label={`${video.name}, ${video.length}${status}`} title={video.name} onClick={onToggle}>
+        <img src={fileUrl(video.thumb)} alt="" width="1080" height="1920" />
+        {now && <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">{waiting ? <path d="M12 6.5V12l3.5 2.5" /> : <path d="M7 12.5l3.5 3.5L17 8.5" />}</svg>}
       </button>
       {open && (
         <div className="ready-body">
@@ -149,6 +181,8 @@ export function ReadyVideos() {
   const [list, setList] = useState(null), [error, setError] = useState(''), [open, setOpen] = useState('');
   useEffect(() => { readyVideos().then(setList).catch((e) => setError(e instanceof TypeError ? 'Could not load the finished videos. Check your connection and refresh the page.' : e.message)); }, []);
   const [channel, setChannel] = useState(lastChannel), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
+  // Our own upright cover when the video came from this app, otherwise YouTube's picture.
+  const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
   const refresh = async () => {
     setChecking(true); setChannelError('');
     try { const c = await channelVideos(); setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } }
@@ -162,9 +196,9 @@ export function ReadyVideos() {
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul>{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      <ul className="covers">{list?.map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
-    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} />}
+    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} />}
   </>);
 }

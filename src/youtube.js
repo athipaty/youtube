@@ -129,7 +129,7 @@ export async function channelVideos() {
     name: channel.snippet.title, checked: Date.now(),
     videos: videos.map((v) => {
       const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
-      return { id: v.id, title: v.snippet.title, thumb: v.snippet.thumbnails?.default?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at };
+      return { id: v.id, title: v.snippet.title, thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default)?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at };
     }),
   };
 }
