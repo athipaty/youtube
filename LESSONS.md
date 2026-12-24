@@ -26,3 +26,6 @@ Not known yet: where people leave, and whether the length matters (all are 2:14 
 - Do not make two money warnings in a row.
 
 The older CSS and JavaScript lessons on the channel have a different audience and format. Do not use their retention to judge Shorts.
+
+## Tests in progress
+- **gran** (medicine, 2:09): first story written from these lessons. It opens on a loved person and an open question, and the title has no number. Compare it with the choking story after the same number of hours.

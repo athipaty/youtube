@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -68,6 +68,12 @@ const EFFECTS = {
   vaccine: (c, o, at) => [72, 76, 79].forEach((m, i) => note(c, o, { at: at + 2 + i * 0.6, midi: m, length: 0.3, level: 0.08 })),
   puppyMeet: (c, o, at) => [76, 81].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.13, midi: m, length: 0.3, level: 0.08 })),
   dogLove: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
+  granFall: (c, o, at) => { note(c, o, { at: at + 0.3, midi: 38, length: 0.5, level: 0.2 }); noise(c, o, { at: at + 0.3, length: 0.18, level: 0.14, from: 500, q: 0.8 }); },
+  twoPills: (c, o, at) => [67, 74, 79].forEach((m, i) => note(c, o, { at: at + 3.9 + i * 0.08, midi: m, length: 0.4, level: 0.08 })),
+  pressure: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
+  granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
+  homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
   choke: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
   backBlow: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) { note(c, o, { at: at + s, midi: 38, length: 0.16, level: 0.2 }); noise(c, o, { at: at + s, length: 0.06, level: 0.12, from: 700, q: 1 }); } },
   thrust: (c, o, at, len) => { for (let s = 0.6; s < len - 0.2; s += 0.75) note(c, o, { at: at + s, midi: 41, length: 0.22, level: 0.16 }); },
