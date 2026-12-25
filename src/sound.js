@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar', 'knockDoor', 'potBoil', 'darkRoom', 'switchSpark', 'shutValve']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -75,6 +75,17 @@ const EFFECTS = {
   pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
   granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
+  knockDoor: (c, o, at) => { for (let i = 0; i < 6; i++) { const d = i * 0.28 + (i > 2 ? 0.35 : 0); note(c, o, { at: at + d, midi: 38, length: 0.14, level: 0.26 }); noise(c, o, { at: at + d, length: 0.09, level: 0.14, type: 'lowpass', from: 600, to: 200 }); } },
+  uncleSniff: (c, o, at) => [0.5, 0.95].forEach((d) => noise(c, o, { at: at + d, length: 0.25, level: 0.06, from: 1400, to: 2400, attack: 0.1 })),
+  potBoil: (c, o, at, len) => { for (let i = 0; i < 14; i++) note(c, o, { at: at + len * 0.4 + i * 0.12, midi: 52 + (i * 5) % 9, length: 0.07, level: 0.07 }); noise(c, o, { at: at + len * 0.62, length: len * 0.36, level: 0.06, from: 4200, to: 3800, attack: 0.1 }); },
+  darkRoom: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  switchSpark: (c, o, at, len) => { noise(c, o, { at: at + len * 0.16, length: 0.25, level: 0.13, from: 5200, to: 3000 }); noise(c, o, { at: at + len * 0.63, length: 1.3, level: 0.24, type: 'lowpass', from: 700, to: 60 }); note(c, o, { at: at + len * 0.63, midi: 30, length: 0.9, level: 0.22 }); },
+  fireTruck: (c, o, at) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + 0.1 + i * 0.36, midi: i % 2 ? 69 : 74, length: 0.34, level: 0.05, type: 'triangle' }); },
+  salute: (c, o, at) => [67, 72, 76].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.16, midi: m, length: 0.6, level: 0.07 })),
+  nightPatrol: (c, o, at, len) => [0, 1, 2].forEach((i) => note(c, o, { at: at + len * (0.22 + i * 0.2), midi: 76 + i * 3, length: 0.18, level: 0.07, type: 'triangle' })),
+  fanNo: (c, o, at, len) => note(c, o, { at: at + len * 0.4, midi: 50, length: 0.35, level: 0.14 }),
+  bringFood: (c, o, at) => [0.15, 0.4].forEach((d) => note(c, o, { at: at + d, midi: 55, length: 0.1, level: 0.12 })),
+  uncleLaugh: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   noSale: (c, o, at) => [0, 0.22].forEach((d) => note(c, o, { at: at + 0.75 + d, midi: 48, length: 0.2, level: 0.14 })),
   winDrink: (c, o, at, len) => [0, 1, 2].forEach((i) => note(c, o, { at: at + len * (0.44 + i * 0.11), midi: 74 + i * 3, length: 0.16, level: 0.09, type: 'triangle' })),
   waterInstead: (c, o, at, len) => { noise(c, o, { at: at + 0.1, length: 0.35, level: 0.1, from: 700, to: 1800 }); note(c, o, { at: at + len * 0.74, midi: 60, length: 0.14, level: 0.1, type: 'triangle' }); },
