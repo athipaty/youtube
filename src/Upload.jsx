@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
-import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo } from './youtube.js';
+import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const remember = (key, id, at) => { try { localStorage.setItem(KEY, JSON.stringify({ ...uploads(), [key]: { id, at: at?.getTime() } })); } catch { /* storage is full; the link still shows until the page closes */ } };
+// cover is false until YouTube has taken the cover. Uploads from older versions do not have it.
+const rememberCover = (key, id, cover) => { try { const all = uploads(), old = saved(key); localStorage.setItem(KEY, JSON.stringify({ ...all, [key]: { ...(old?.id === id ? old : { id }), cover } })); } catch { /* as above */ } };
 const saved = (key) => { const u = key && uploads()[key]; return typeof u === 'string' ? { id: u } : u || null; }; // older entries are only an id
 
 const DAY = 864e5, SOON = 15 * 60e3;
@@ -42,7 +44,7 @@ const bytes = (s) => new TextEncoder().encode(s).length;
 export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
-  const [error, setError] = useState(''), [warning, setWarning] = useState('');
+  const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
   const [sent, setSent] = useState(() => saved(key)); // { id, at }
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
@@ -53,7 +55,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const working = useRef(false);
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   useEffect(() => {
-    if (!state) return;
+    if (!state || state.safe) return;
     const warn = (e) => e.preventDefault(); window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [state]);
@@ -63,25 +65,40 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
     : bytes(description) > 5000 ? 'The description is too long. Make it shorter.' : /[<>]/.test(title + description) ? 'YouTube does not allow < or > in the text.'
     : planned && !publishAt ? 'Choose a date and time.' : publishAt && publishAt < Date.now() + SOON ? 'Choose a time at least 15 minutes from now.' : publishAt && publishAt > Date.now() + 365 * DAY ? 'Choose a date within one year.' : '';
 
+  const keepCover = (id, cover) => { setSent((s) => ({ ...(s?.id === id ? s : { id }), cover })); if (key) rememberCover(key, id, cover); };
+  async function sendCover(id, access) {
+    setCoverError('');
+    try {
+      setState({ text: 'Waiting for YouTube to finish the video, then the cover is added. This can take a few minutes. If you close this page, come back and tap Add the cover.', safe: true });
+      await whenProcessed(id, access);
+      setState({ text: 'Adding the cover' });
+      await setThumbnail(id, await getThumb(), access);
+      keepCover(id, true);
+    } catch (e) { keepCover(id, false); setCoverError(e.message); }
+  }
+  async function coverNow() {
+    if (working.current) return;
+    working.current = true; setError(''); setCoverError(''); setState({ text: 'Waiting for Google sign-in' });
+    try { await sendCover(now.id, await signIn()); } catch (e) { setError(e.message); }
+    setState(null); working.current = false; onUploaded?.();
+  }
+
   async function upload() {
     if (working.current) return;
-    working.current = true; setError(''); setWarning(''); setAdded(''); setState({ text: 'Waiting for Google sign-in' });
+    working.current = true; setError(''); setWarning(''); setCoverError(''); setAdded(''); setState({ text: 'Waiting for Google sign-in' });
     try {
       const access = await signIn(undefined, !!target);
       setState({ text: 'Getting the video ready' });
       const blob = await getVideo();
       const id = await uploadVideo({ blob, title: title.trim(), description, tags, publishAt, access, onProgress: (done) => setState({ text: 'Uploading to YouTube. Keep this page open.', done }) });
       setSent({ id, at: publishAt?.getTime() }); if (key) remember(key, id, publishAt);
-      if (getThumb) {
-        setState({ text: 'Adding the cover picture' });
-        try { await setThumbnail(id, await getThumb(), access); }
-        catch { setWarning('The video is uploaded, but YouTube did not take the cover picture. You can choose it in YouTube Studio.'); }
-      }
+      if (getThumb) keepCover(id, false);
       if (target) {
         setState({ text: 'Adding it to the playlist' });
         try { await addToPlaylist(id, target.id, access); setAdded(`Added to ${target.title}.`); }
         catch { setWarning('The video is uploaded, but it was not added to the playlist. Use the button below to try again.'); }
       }
+      if (getThumb) await sendCover(id, access);
     } catch (e) { setError(e.message); }
     setState(null); working.current = false; onUploaded?.();
   }
@@ -127,6 +144,9 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         <>
           <p className="done" role="status">{now.state === 'public' ? 'This video is public on YouTube.' : now.state === 'unlisted' ? 'This video is unlisted on YouTube.' : !now.at ? 'Uploaded as private. Listen to it once, then set it to Public.' : now.at > Date.now() ? `Uploaded. YouTube will publish it on ${show(new Date(now.at))}.` : `Uploaded. It was set to publish on ${show(new Date(now.at))}.`}</p>
           {warning && <p className="note">{warning}</p>}
+          {getThumb && sent?.cover && <p className="done" role="status">Cover sent to YouTube. It can take a few minutes to show.</p>}
+          {getThumb && sent?.cover === false && <p className="note" role="status">The cover is not on YouTube yet. {coverError}</p>}
+          {getThumb && <button className={sent?.cover ? 'quiet' : ''} onClick={coverNow}>{sent?.cover ? 'Send the cover again' : 'Add the cover'}</button>}
           {added && <p className="done" role="status">{added}</p>}
           {target && !added && <button onClick={addNow}>Add to {target.title}</button>}
           <a className="primary big" href={studioUrl(now.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>

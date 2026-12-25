@@ -93,6 +93,7 @@ const REASONS = {
   youtubeSignupRequired: 'This Google account has no YouTube channel yet. Create one on YouTube, then try again.',
   accessNotConfigured: 'The YouTube API is not turned on in your Google Cloud project.',
   invalidPublishAt: 'YouTube did not accept this publish time. Choose a later time.',
+  uploadRateLimitExceeded: 'YouTube has taken too many covers from your channel today. Try again tomorrow.',
   invalidTitle: 'YouTube did not accept this title.',
   invalidDescription: 'YouTube did not accept this description.',
 };
@@ -100,7 +101,7 @@ export function problem(status, text, what = 'upload') {
   let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
   if (status === 401) token = null;
   const reason = e.errors?.[0]?.reason;
-  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : what === 'playlist' ? 'YouTube did not add the video to the playlist' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
+  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : what === 'playlist' ? 'YouTube did not add the video to the playlist' : what === 'cover' ? 'YouTube did not take the cover' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
 }
 
 const send = (url, blob, from, onSent) => new Promise((resolve) => {
@@ -145,8 +146,26 @@ export async function uploadVideo({ blob, title, description, tags = [], publish
 }
 
 export async function setThumbnail(id, blob, access) {
-  const res = await fetch(`${API}/thumbnails/set?videoId=${encodeURIComponent(id)}&uploadType=media`, { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': blob.type }, body: blob });
-  if (!res.ok) throw problem(res.status, await res.text());
+  const res = await fetch(`${API}/thumbnails/set?videoId=${encodeURIComponent(id)}&uploadType=media`, { method: 'POST', headers: { Authorization: `Bearer ${access}`, 'Content-Type': blob.type }, body: blob })
+    .catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
+  if (res.ok) return;
+  const e = problem(res.status, await res.text(), 'cover');
+  throw res.status === 403 && !/quota/i.test(e.message) ? new Error('YouTube does not let your channel add its own covers yet. Confirm your phone number at youtube.com/verify, then try again.') : e;
+}
+// YouTube drops the cover of a Short that arrives before it has finished processing the video, without saying so.
+export async function whenProcessed(id, access, wait = 5000, limit = 30 * 60e3) {
+  const end = Date.now() + limit;
+  for (let failures = 0; Date.now() < end;) {
+    try {
+      const v = (await read('videos', { part: 'processingDetails,status', id }, access)).items?.[0];
+      const now = v?.processingDetails?.processingStatus;
+      if (now === 'failed' || now === 'terminated' || ['failed', 'rejected', 'deleted'].includes(v?.status?.uploadStatus)) throw Object.assign(new Error('YouTube could not process this video. Look at it in YouTube Studio.'), { status: 422 });
+      if (now === 'succeeded' || (!now && v?.status?.uploadStatus === 'processed')) return;
+      failures = 0;
+    } catch (e) { if ((e.status && e.status < 500) || ++failures > 5) throw e; }
+    await pause(wait);
+  }
+  throw new Error('YouTube is still processing the video. Try again later.');
 }
 export async function read(path, params, access) {
   const res = await fetch(`${READ_API}/${path}?${new URLSearchParams(params)}`, { headers: { Authorization: `Bearer ${access}` } }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
