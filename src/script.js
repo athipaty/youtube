@@ -30,6 +30,9 @@ export const CHARACTERS = {
   พ่อบุญ: 'th-TH-Chirp3-HD-Sadachbia',
   โอม: 'th-TH-Chirp3-HD-Fenrir',
   หมอก้าน: 'th-TH-Chirp3-HD-Enceladus',
+  แม่สาย: 'th-TH-Chirp3-HD-Gacrux',
+  เอก: 'th-TH-Chirp3-HD-Achird',
+  น้องอุ่น: 'th-TH-Chirp3-HD-Leda',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 

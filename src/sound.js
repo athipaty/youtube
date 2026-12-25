@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -75,6 +75,18 @@ const EFFECTS = {
   pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
   granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
+  lampWait: (c, o, at, len) => EFFECTS.clock(c, o, at, Math.min(len, 6)),
+  packCar: (c, o, at) => [74, 79].forEach((m, i) => note(c, o, { at: at + 0.5 + i * 0.16, midi: m, length: 0.14, level: 0.08, type: 'triangle' })),
+  nightDrive: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.12, type: 'lowpass', from: 190, to: 170, attack: 0.4 }),
+  windowDrive: (c, o, at, len) => { noise(c, o, { at: at + 0.3, length: len - 0.4, level: 0.05, from: 900, to: 1300, q: 0.5, attack: 0.5 }); for (let i = 0; i < 12; i++) note(c, o, { at: at + 0.5 + i * 0.3, midi: [72, 76, 79, 76][i % 4], length: 0.2, level: 0.05, type: 'triangle' }); },
+  nodOff: (c, o, at, len) => { EFFECTS.heart(c, o, at, len); for (let i = 0; i < 4; i++) note(c, o, { at: at + len * (0.42 + 0.125 * i), midi: 84, length: 0.1, level: 0.1 }); noise(c, o, { at: at + len * 0.42, length: len * 0.55, level: 0.16, type: 'lowpass', from: 200, to: 420, attack: 0.5 }); },
+  // The tyres squeal when he wakes and steers back.
+  kidShout: (c, o, at, len) => noise(c, o, { at: at + len * 0.45, length: 0.8, level: 0.13, from: 1500, to: 900, q: 7 }),
+  tanShaken: (c, o, at, len) => EFFECTS.heart(c, o, at, len),
+  dawnWait: (c, o, at, len) => [71, 71].forEach((m, i) => note(c, o, { at: at + len * 0.88 + i * 0.22, midi: m, length: 0.14, level: 0.07, type: 'triangle' })),
+  hugMum: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
+  wakeMyth: (c, o, at, len) => { note(c, o, { at: at + len * 0.36, midi: 50, length: 0.35, level: 0.14 }); [79, 84].forEach((m, i) => note(c, o, { at: at + len * 0.58 + i * 0.1, midi: m, length: 0.3, level: 0.09 })); },
+  homeLamp: (c, o, at, len) => { for (let i = 0; i < 3; i++) noise(c, o, { at: at + 0.5 + i * 1.1, length: 0.5, level: 0.09, type: 'lowpass', from: 900, to: 120 }); },
   noteHook: (c, o, at) => { for (let i = 0; i < 5; i++) noise(c, o, { at: at + 0.4 + i * 0.11, length: 0.08, level: 0.08, from: 2800 + (i % 3) * 600, q: 1.5 }); },
   dadAsk: (c, o, at) => note(c, o, { at: at + 0.4, midi: 79, length: 0.15, level: 0.09 }),
   omTired: (c, o, at) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + 0.3 + i * 0.55, midi: 70 + i * 2, length: 0.13, level: 0.09, type: 'triangle' }); },
