@@ -33,6 +33,9 @@ export const CHARACTERS = {
   แม่สาย: 'th-TH-Chirp3-HD-Gacrux',
   เอก: 'th-TH-Chirp3-HD-Achird',
   น้องอุ่น: 'th-TH-Chirp3-HD-Leda',
+  ป้าพร: 'th-TH-Chirp3-HD-Autonoe',
+  ชัย: 'th-TH-Chirp3-HD-Schedar',
+  พยาบาล: 'th-TH-Chirp3-HD-Callirrhoe',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 
