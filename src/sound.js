@@ -41,15 +41,17 @@ export function addMusic(ctx, destination, timeline) {
 
   for (let bar = 0; bar * BAR < duration; bar++) {
     const at = bar * BAR, scene = items.findLast((s) => s.at <= at + BAR / 2) || items[0];
-    const tense = TENSE.has(scene.mood), chord = (tense ? TENSE_CHORDS : WARM_CHORDS)[bar % 4];
+    const calm = scene.mood.startsWith('film_'), tense = TENSE.has(scene.mood), chord = (tense ? TENSE_CHORDS : WARM_CHORDS)[bar % 4];
     chord.forEach((m) => note(ctx, bus, { at, midi: m + (tense ? 0 : 12), length: BAR, level: 0.05, type: 'triangle', attack: 0.5, cutoff: tense ? 700 : 1500 }));
     note(ctx, bus, { at, midi: chord[0] - 12, length: BAR * 0.9, level: 0.16, attack: 0.04 });
     if (tense) {
       for (let i = 0; i < 8; i++) note(ctx, bus, { at: at + i * BEAT / 2, midi: chord[0], length: 0.22, level: i % 4 ? 0.07 : 0.13, type: 'sawtooth', cutoff: 420 });
+    } else if (calm) { // documentary: a slow, sparse melody and no drums
+      [[0, 3], [3, 2], [6, 1]].forEach(([b, n]) => note(ctx, bus, { at: at + b * BEAT / 2, midi: chord[n] + 12, length: 1.8, level: 0.045, attack: 0.03 }));
     } else {
       [0, 2, 1, 3, 2, 3, 1, 2].forEach((n, i) => note(ctx, bus, { at: at + i * BEAT / 2, midi: chord[n] + 24, length: 0.55, level: i % 2 ? 0.045 : 0.075, type: 'triangle' }));
     }
-    if (bar > 1) for (let i = 0; i < 4; i++) {
+    if (bar > 1 && !calm) for (let i = 0; i < 4; i++) {
       if (i % 2 === 0) note(ctx, bus, { at: at + i * BEAT, midi: 31, length: 0.2, level: 0.26, attack: 0.004 });
       noise(ctx, bus, { at: at + (i + 0.5) * BEAT, length: 0.05, level: 0.05, type: 'highpass', from: 6500 });
     }

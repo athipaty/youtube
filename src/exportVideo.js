@@ -36,6 +36,7 @@ export async function exportVideo(timeline, { sound, onProgress, signal }) {
     const frames = Math.ceil(timeline.duration * FPS);
     for (let i = 0; i < frames; i++) {
       if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+      await globalThis.filmReady?.(timeline, i / FPS); // documentary shots load as they are needed
       drawFrame(ctx, timeline, i / FPS);
       await pictures.add(i / FPS, 1 / FPS);
       if (i % 5 === 0) { onProgress(i / frames); await new Promise((r) => setTimeout(r)); }
