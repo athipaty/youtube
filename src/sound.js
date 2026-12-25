@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar', 'knockDoor', 'potBoil', 'darkRoom', 'switchSpark', 'shutValve']);
+const TENSE = new Set(['storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar', 'knockDoor', 'potBoil', 'darkRoom', 'switchSpark', 'shutValve', 'hornMystery', 'sleepSeat', 'hotVan', 'knockGlass', 'climbSeat']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -57,6 +57,8 @@ export function addMusic(ctx, destination, timeline) {
 }
 
 const splashAt = (c, o, at) => { noise(c, o, { at, length: 0.7, level: 0.3, type: 'lowpass', from: 2400, to: 300, q: 0.6 }); noise(c, o, { at: at + 0.15, length: 0.5, level: 0.09, type: 'highpass', from: 2600 }); };
+// A van horn: two notes a third apart.
+const horn = (c, o, at, length = 0.3, level = 0.07) => [65, 69].forEach((midi) => note(c, o, { at, midi, length, level, type: 'sawtooth' }));
 const EFFECTS = {
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
@@ -75,6 +77,16 @@ const EFFECTS = {
   pillBox: (c, o, at) => { for (let i = 0; i < 9; i++) noise(c, o, { at: at + 0.9 + i * 0.24, length: 0.04, level: 0.09, from: 3000, q: 3 }); },
   granWell: (c, o, at) => [72, 76, 79, 84].forEach((m, i) => note(c, o, { at: at + 0.4 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
   homeWait: (c, o, at) => [79, 84].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.15, midi: m, length: 0.5, level: 0.07 })),
+  hornMystery: (c, o, at) => [0.05, 0.45, 0.85].forEach((d) => horn(c, o, at + d)),
+  hornGame: (c, o, at, len) => [0, 0.36, 0.72].forEach((d) => horn(c, o, at + len * 0.4 + d * 0.8, 0.2, 0.035)),
+  newDriver: (c, o, at, len) => [0, 0.16].forEach((d) => note(c, o, { at: at + len * 0.6 + d, midi: 91, length: 0.08, level: 0.08 })),
+  hotVan: (c, o, at, len) => { for (let i = 0; i < 10; i++) note(c, o, { at: at + len * (0.38 + i * 0.038), midi: 60 + i * 2, length: 0.1, level: 0.06, type: 'triangle' }); },
+  knockGlass: (c, o, at) => { for (let i = 0; i < 8; i++) { note(c, o, { at: at + 0.6 + i * 0.3, midi: 50, length: 0.09, level: 0.13 }); } },
+  climbSeat: (c, o, at, len) => [0, 0.42].forEach((d) => horn(c, o, at + len * 0.86 + d, 0.28, 0.06)),
+  hornLoud: (c, o, at, len) => [0.06, 0.17, 0.28].forEach((d) => horn(c, o, at + len * d, 0.42, 0.06)),
+  kidSafe: (c, o, at) => [72, 76, 79].forEach((m, i) => note(c, o, { at: at + 0.3 + i * 0.12, midi: m, length: 0.5, level: 0.07 })),
+  backCheck: (c, o, at, len) => [0, 1, 2].forEach((i) => note(c, o, { at: at + len * (0.53 + i * 0.133), midi: 72 + i * 4, length: 0.2, level: 0.09, type: 'triangle' })),
+  allHonk: (c, o, at, len) => [0, 0.3, 0.6].forEach((d) => horn(c, o, at + len - 1.1 + d, 0.18, 0.03)),
   knockDoor: (c, o, at) => { for (let i = 0; i < 6; i++) { const d = i * 0.28 + (i > 2 ? 0.35 : 0); note(c, o, { at: at + d, midi: 38, length: 0.14, level: 0.26 }); noise(c, o, { at: at + d, length: 0.09, level: 0.14, type: 'lowpass', from: 600, to: 200 }); } },
   uncleSniff: (c, o, at) => [0.5, 0.95].forEach((d) => noise(c, o, { at: at + d, length: 0.25, level: 0.06, from: 1400, to: 2400, attack: 0.1 })),
   potBoil: (c, o, at, len) => { for (let i = 0; i < 14; i++) note(c, o, { at: at + len * 0.4 + i * 0.12, midi: 52 + (i * 5) % 9, length: 0.07, level: 0.07 }); noise(c, o, { at: at + len * 0.62, length: len * 0.36, level: 0.06, from: 4200, to: 3800, attack: 0.1 }); },

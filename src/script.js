@@ -39,6 +39,9 @@ export const CHARACTERS = {
   ลุงเข้ม: 'th-TH-Chirp3-HD-Sadaltager',
   มิน: 'th-TH-Chirp3-HD-Aoede',
   ไผ่: 'th-TH-Chirp3-HD-Iapetus',
+  ลุงพล: 'th-TH-Chirp3-HD-Rasalgethi',
+  แม่น้องปัน: 'th-TH-Chirp3-HD-Erinome',
+  น้องปัน: 'th-TH-Chirp3-HD-Laomedeia',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 
