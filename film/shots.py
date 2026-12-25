@@ -329,6 +329,42 @@ def bpm():
         c=D.curves.new('t','FONT');c.body=s;c.size=z;c.align_x='RIGHT' if len(s)<4 and s.isdigit() else 'LEFT';o=D.objects.new('t',c);C.collection.objects.link(o);c.materials.append(em);o.location=(x,y-.12,.32);o.parent=T
     cu=mat('cu',(.02,.06,.17),.75,bump=.5,bscale=30);q=lathe([(.62,0),(.72,0),(.78,.06),(.78,1.5),(.72,1.56),(.62,1.56),(.62,0)],cu,64);q.location=(1.15,1.9,.8);q.rotation_euler=(0,-1.35,.5);tube([(.6,1.3,.35),(1.6,.6,.12),(2,-.2,.1),(1.5,-.9,.14),(.95,-.5,.4)],.05,mat('tb',(.05,.05,.06),.4,coat=.4))
     area((-4,-3,6),(0,0,.5),3,480,(1,.95,.88));area((4,4,5),(0,0,.5),3,480,(.8,.9,1));shot((0,-7.4,6),(0,.25,.5),50,5)
+def plaster(k,at,w,h,rot,m,pad):
+    # A sticking plaster laid on the front of the kidney: every point is dropped onto the surface.
+    C.view_layer.update();dg=C.evaluated_depsgraph_get();e=k.evaluated_get(dg);inv=k.matrix_world.inverted()
+    def strip(w,h,off,mt,nx=40,ny=14):
+        v=[];f=[]
+        for j in range(ny+1):
+            for i in range(nx+1):
+                a=(i/nx*2-1);b=(j/ny*2-1);q=max(0,(abs(a)*w-(w-h))/h);b*=math.sqrt(max(.02,1-q*q)) if q else 1
+                x=a*w;y=b*h;X=at[0]+x*math.cos(rot)-y*math.sin(rot);Z=at[1]+x*math.sin(rot)+y*math.cos(rot)
+                ok,l,n,_=e.ray_cast(inv@Vector((X,-6,Z)),inv.to_3x3()@Vector((0,1,0)));P=k.matrix_world@l if ok else Vector((X,0,Z));v.append((P.x,P.y-off,P.z))
+        for j in range(ny):
+            for i in range(nx):c=j*(nx+1)+i;f.append((c,c+1,c+nx+2,c+nx+1))
+        o=mesh('plaster',v,f,mt);x=o.modifiers.new('t','SOLIDIFY');x.thickness=.025;x.offset=1
+    strip(w,h,.03,m);strip(w*.32,h*.8,.055,pad)
+def tired(cov=False,wide=False):
+    st((.03,.05,.075) if cov else (.012,.03,.06),1,40,3);m=kmat((.42,.13,.09),(.56,.24,.16),.45);ks=kidney(m,rough=.035,pipes=True,flip=-1,seed=3);group(ks,(0,0,0),(0,-.16,-.2),1.25)
+    if cov:
+        b=mat('band',(.8,.55,.36),.6,bump=.25,bscale=60);d=mat('pad',(.93,.86,.74),.75,bump=.3,bscale=70)
+        plaster(ks[0],(-.1,.42),.62,.17,.6,b,d);plaster(ks[0],(-.1,.42),.62,.17,-.6,b,d)
+        area((-3,-4,5),(0,0,0),2,650,(1,.83,.6));area((4,2,2),(0,0,0),3,600,(.3,.75,.85))
+        if wide:cam((1.6,-7.6,.4),(1.6,0,0),50)
+        else:shot((0,-7.4,.5),(0,0,-.1),50,up=0)
+    else:studio(.75);shot((0,-7.6,.6),(0,0,0),50)
+def banda():tired(True)
+def bandawide():tired(True,True)
+def alone():
+    st((.012,.03,.06),1,40,3);group(kidney(kmat(),flip=-1,seed=1),(0,0,0),(0,-.16,-.2),1.25);studio(.95);shot((0,-7.6,.6),(0,0,0),50)
+def empty():
+    soup(False)
+    for o in list(D.objects):
+        n=o.data.materials[0].name if o.type=='MESH' and o.data.materials and o.data.materials[0] else ''
+        if n.startswith('broth'):o.scale=(.4,.4,1);o.location=(0,0,-1.09)
+        elif n.startswith('oil'):
+            o.location=(o.location.x*.3,o.location.y*.3,.476)
+    g=mat('green',(.1,.36,.03),.35,coat=.4)
+    for x,y,z in((1.2,.3,.6),(-.9,.7,.56),(1.7,-.35,.86),(-.3,-.5,.5),(.2,.6,.5)):o=lathe([(.045,0),(.075,0),(.075,.06),(.045,.06),(.045,0)],g,14);o.location=(x,y,z)
 if __name__=='__main__':
     import time
     mode=sys.argv[1]
@@ -340,7 +376,7 @@ if __name__=='__main__':
                 s.render.resolution_x=270;s.render.resolution_y=480;s.cycles.samples=6;s.render.image_settings.file_format='JPEG'
                 for f in((0,40) if n in('artery','glombad') else (10,)):
                     s.frame_set(f);s.render.filepath=os.getcwd()+f'/out/t_{n}_{f}.jpg';bpy.ops.render.render(write_still=True)
-            elif mode=='still':s.render.resolution_x,s.render.resolution_y=(1920,1080) if n=='coverwide' else (1080,1920);s.cycles.samples=24;s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=95;s.frame_set(0);s.render.filepath=os.getcwd()+f'/out/{n}.jpg';bpy.ops.render.render(write_still=True)
+            elif mode=='still':s.render.resolution_x,s.render.resolution_y=(1920,1080) if n.endswith('wide') else (1080,1920);s.cycles.samples=24;s.render.image_settings.file_format='JPEG';s.render.image_settings.quality=95;s.frame_set(0);s.render.filepath=os.getcwd()+f'/out/{n}.jpg';bpy.ops.render.render(write_still=True)
             else:render(n)
             print('T',n,round(time.time()-t,1),flush=True)
         except Exception as e:
