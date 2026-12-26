@@ -2,6 +2,32 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 26 December 2026, 15:33 UTC (first retention graphs)
+
+| Short | Hours up | Views | Average watched | Still there at 0:21 | At the end |
+|---|---|---|---|---|---|
+| baht (20 baht a day) | 96 | 1,574 | 67% | 90% | 26% |
+| choke | 59 | 1,470 | 27% (111 views) | about 45% | 3% |
+| pond | 29 | 1,428 | not yet | | |
+| lunch | 89 | 1,222 | 55% | 66% | 27% |
+| dad | 11 | 1,210 | not yet | | |
+| puppy | 35 | 1,173 | not yet | | |
+| lamp | 5 | 1,114 | not yet | | |
+| gran | 41 | 1,021 | not yet | | |
+| scam | 87 | 674 | 33% (158 views) | 55% | 4% |
+| loan | 77 | 611 | 48% | 64% | 14% |
+| resign | 53 | 291 | not yet | | |
+| stroke | 87 | 2 | not yet | | |
+
+What the graphs show (five videos, two of them with few measured views, so strong hints and not proof):
+1. **The step back after the hook loses people.** loan falls from 105% to 68% at 0:08 to 0:14, when it starts "she sells papaya salad". lunch falls from 101% to 66% at 0:08 to 0:21, when it introduces Non. choke falls from 74% to 42% at 0:09 to 0:24, when it goes back to before the accident. baht goes straight on from its hook and keeps 90%.
+   So: no introduction, name, job, place or flashback after the first sentence. Carry the hook's action on, and slip a name in while something is happening.
+2. **People leave when the story is over.** choke halves (28% to 13%) in the half minute after the fish ball comes out at 1:11. scam halves (30% to 14%) right after its three signs, at 1:21 to 1:33. loan goes from 46% to 27% during its list at 1:28 to 1:48. baht and lunch have no list and keep about 40% until ten seconds before the end.
+   So: no "remember these 3 things" and no hotline block after the climax. The characters use the advice while the outcome is still open, and the video ends within about 10 seconds of the answer. Full steps go in the description.
+3. Family and kindness stories reach 1,000 to 1,500 views, money and work warnings 300 to 700. Views mostly stop growing after the first day or two (baht gained 87 in two days), so the first showing decides.
+
+Check next: dad, lamp, pond, gran and puppy, which were written before these findings.
+
 ## 24 December 2026, 11:05 UTC (early: views only, no retention yet)
 
 | Short | Published | Views | Kind of story |
@@ -17,7 +43,6 @@ Working guesses, not proven (six videos, different ages):
 - Stories about people do better than money warnings. The choking story passed both money stories despite being newer.
 - Titles that name a person or an unanswered question do better than titles about sums of money.
 
-Not known yet: where people leave, and whether the length matters (all are 2:14 to 2:33).
 
 ## To try in the next stories
 - Lead with a person the viewer cares about (child, parent, friend) and what they could lose. Put the knowledge inside the story.

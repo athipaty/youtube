@@ -3,6 +3,7 @@ import { asText, at, biggestDrop, channelResults, clock, percent, sourceName } f
 
 const KEY = 'youtube-results';
 const last = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const old = (d) => Date.now() - d.checked > 36e5; // an hour
 const count = (n) => Number(n).toLocaleString('en-GB');
 const W = 340, H = 170, L = 38, R = 8, T = 10, B = 24;
 
@@ -69,18 +70,24 @@ export function Results({ coverOf, onChannel }) {
   const [data, setData] = useState(last), [busy, setBusy] = useState(false), [error, setError] = useState(''), [open, setOpen] = useState(''), [copied, setCopied] = useState(false);
   const load = async () => {
     setBusy(true); setError(''); setCopied(false);
-    try { const { channel, results } = await channelResults(); setData(results); onChannel(channel); try { localStorage.setItem(KEY, JSON.stringify(results)); } catch { /* storage is full; the page still shows */ } }
+    try { const { channel, results } = await channelResults(); setData(results); onChannel(channel); try { localStorage.setItem(KEY, JSON.stringify(results)); } catch { /* storage is full; the page still shows */ } return results; }
     catch (e) { setError(e.message); }
-    setBusy(false);
+    finally { setBusy(false); }
   };
-  const copy = () => navigator.clipboard.writeText(asText(data)).then(() => setCopied(true), () => setError('Your browser did not allow copying.'));
+  // Old numbers are never copied: they are read again first, then copied in the same tap.
+  const copy = async () => {
+    const stale = old(data), fresh = stale ? await load() : data;
+    if (!fresh) return;
+    try { await navigator.clipboard.writeText(asText(fresh)); setError(''); setCopied(true); }
+    catch { setError(stale ? 'The new results are here. Tap Copy once more.' : 'Your browser did not allow copying.'); }
+  };
   return (
     <section className="ready-section" aria-labelledby="results-title">
       <div className="yt-head"><h2 id="results-title">Results</h2><button disabled={busy} onClick={load}>{busy ? 'Checking YouTube' : data ? 'Refresh' : 'Get my results'}</button></div>
       {error && <p className="error" role="alert">{error}</p>}
       {data && !data.videos.length && <p className="note">No public videos yet.</p>}
       {data?.videos.length > 0 && <>
-        <button className="primary big" onClick={copy}>{copied ? 'Copied, now paste it to Claude' : 'Copy results for Claude'}</button>
+        <button className="primary big" disabled={busy} onClick={copy}>{busy ? 'Getting new results' : old(data) ? 'Get new results and copy' : copied ? 'Copied, now paste it to Claude' : 'Copy results for Claude'}</button>
         <details className="numbers"><summary>Show the numbers</summary><ul className="results">{data.videos.map((v) => <Result key={v.id} v={v} cover={coverOf(v)} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)} />)}</ul></details>
         <p className="note">Checked {new Date(data.checked).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Details are 2 to 3 days behind.</p>
       </>}
