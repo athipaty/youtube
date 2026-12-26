@@ -1,15 +1,34 @@
-import { useId, useState } from 'react';
-import { studioUrl } from './youtube.js';
+import { useState } from 'react';
+import { addProduct, loadGoogle, signIn, studioUrl } from './youtube.js';
 
-// Affiliate links are pasted once for each product and used again for every video about it: { [product id]: link }.
-const KEY = 'product-links';
-export const loadLinks = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-export const saveLinks = (links) => localStorage.setItem(KEY, JSON.stringify(links));
+const load = (key, none) => { try { return JSON.parse(localStorage.getItem(key)) || none; } catch { return none; } };
+const save = (key, x) => localStorage.setItem(key, JSON.stringify(x));
+const NO_STORE = 'This browser could not save it. Its storage may be full or turned off.';
 
-// Products the owner chose for videos that came without one: { [video]: { id, name } }.
-const CHOSEN = 'product-choices';
-export const loadChoices = () => { try { return JSON.parse(localStorage.getItem(CHOSEN)) || {}; } catch { return {}; } };
-export const saveChoices = (choices) => localStorage.setItem(CHOSEN, JSON.stringify(choices));
+// The owner's Shopee Affiliate ID, typed once. Every link is made from it. It is not a secret: it is visible in each link.
+export const loadId = () => load('shopee-affiliate-id', '');
+export const saveId = (id) => save('shopee-affiliate-id', id);
+// Links pasted by hand in an earlier version still win: { [product id]: link }.
+export const loadLinks = () => load('product-links', {});
+// Products the owner changed: { [video]: { id, name } }.
+export const loadChoices = () => load('product-choices', {});
+export const saveChoices = (choices) => save('product-choices', choices);
+
+// Shopee's own format for making a link: help.shopee.co.th, article 172214. It opens a search for the product, so it never points at a sold-out item.
+export const makeLink = (product, id) => `https://s.shopee.co.th/an_redir?origin_link=${encodeURIComponent(`https://shopee.co.th/search?keyword=${encodeURIComponent(product.name)}`)}&affiliate_id=${id}`;
+
+// For videos that were not made here: the first line with a word from the title, then from the description.
+const FITS = [
+  ['เครื่องวัดความดัน', /ความดัน|โรคไต|หลอดเลือด|หัวใจ|เค็ม|โซเดียม|สโตรก/], ['เครื่องเตือนแก๊สรั่ว', /แก๊ส/], ['ค้อนทุบกระจกรถ', /รถตู้|ติดในรถ|ติดอยู่ในรถ/],
+  ['กล้องติดรถยนต์', /ขับรถ|หลับใน|อุบัติเหตุ|รถชน/], ['เสื้อชูชีพเด็ก', /จมน้ำ|ตกน้ำ/], ['กรรไกรตัดอาหารเด็ก', /สำลัก/], ['สายจูงสุนัข', /หมา|สุนัข|แมว/],
+  ['นาฬิกา GPS ผู้สูงอายุ', /สมองเสื่อม|อัลไซเมอร์|หลงทาง/], ['กระเป๋าใส่ยา', /กินยา|ซองยา/], ['กระบอกน้ำพกพา', /เบาหวาน|น้ำตาล|ชาเย็น|ดื่มน้ำ/],
+  ['แฟ้มเก็บเอกสาร', /กฎหมาย|ลาออก|เลิกจ้าง|ดอกเบี้ย|หนี้|สัญญา/], ['ขาตั้งมือถือ', /มิจฉาชีพ|คอลเซ็นเตอร์|หลอกโอน/], ['กระปุกออมสิน', /ออม|เงินเดือน|กระปุก/],
+  ['ไฟฉายฉุกเฉิน', /น้ำท่วม|ไฟดับ|ไฟไหม้|แผ่นดินไหว/], ['กล่องข้าวเก็บความร้อน', /กินข้าว|อาหาร|แม่|พ่อ/], ['ชุดปฐมพยาบาล', /ปฐมพยาบาล|เจ็บ|แผล|สุขภาพ|โรค/],
+];
+export function suggest(title = '', description = '') {
+  const name = (FITS.find(([, word]) => word.test(title)) || FITS.find(([, word]) => word.test(description)) || ['สมุดจดบันทึก'])[0];
+  return { id: name, name };
+}
 
 const START = 'สินค้าที่เกี่ยวกับเรื่องนี้: ', NOTE = 'ลิงก์นี้เป็นลิงก์ Affiliate เราได้ค่าคอมมิชชั่นเมื่อมีการสั่งซื้อ';
 // The description with the product and its link just before the hashtags. An earlier link is replaced, so it is never there twice.
@@ -18,46 +37,80 @@ export function withProduct(description, product, link) {
   if (product && link) parts.splice(parts.at(-1)?.startsWith('#') ? -1 : parts.length, 0, `${START}${product.name}\n${link}\n${NOTE}`);
   return parts.join('\n\n');
 }
-const wrongLink = (s) => { try { return new URL(s).protocol !== 'https:' || /[<>\s]/.test(s); } catch { return true; } };
 
-// For a video without a product: type a name, or pick one used before so that its link comes along.
-function Choose({ known, onChoose }) {
-  const [name, setName] = useState(''), [error, setError] = useState(''), list = useId();
-  const save = () => { try { onChoose(known.find((p) => p.name === name.trim()) || { id: name.trim(), name: name.trim() }); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
+// The product's name, which can be changed.
+function Name({ product, onChoose }) {
+  const [text, setText] = useState(null), [error, setError] = useState('');
+  const keep = () => { const name = text.trim(); try { if (name !== product.name) onChoose({ id: name, name }); setText(null); setError(''); } catch { setError(NO_STORE); } };
+  return text === null ? <p><b>Product</b> <span lang="th">{product.name}</span>{onChoose && <button className="quiet" onClick={() => setText(product.name)}>Change</button>}</p>
+    : <><label>Product<input lang="th" value={text} onChange={(e) => setText(e.target.value)} /></label><button disabled={!text.trim() || /[<>]/.test(text)} onClick={keep}>Save product</button>{error && <p className="error" role="alert">{error}</p>}</>;
+}
+function AskId({ onId }) {
+  const [text, setText] = useState(''), [error, setError] = useState('');
+  const keep = () => { const id = text.replace(/\s/g, ''); if (!/^\d{5,}$/.test(id)) return setError('The ID is only numbers. Copy it from the Shopee app.'); try { onId(id); } catch { setError(NO_STORE); } };
+  return (<>
+    <label>Your Shopee Affiliate ID, only once<input inputMode="numeric" value={text} onChange={(e) => setText(e.target.value)} /></label>
+    <p className="note">In the Shopee app: Me, Affiliate Program, Account, Account settings.</p>
+    <button disabled={!text.trim()} onClick={keep}>Save ID</button>
+    {error && <p className="error" role="alert">{error}</p>}
+  </>);
+}
+
+// The product of one video. A new upload takes the link along by itself. A video already on YouTube gets it with one button.
+export function ProductStep({ product, link, onId, onChoose, videoId, added, onAdded }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const add = async () => {
+    setBusy(true); setError('');
+    try { await addProduct(videoId, (d) => withProduct(d, product, link), await signIn(undefined, true)); onAdded(); } catch (e) { setError(e.message); }
+    setBusy(false);
+  };
   return (
     <div className="product" role="group" aria-label="Product">
-      <label>Product for this video<input lang="th" list={list} value={name} placeholder="Type or choose a product" onChange={(e) => setName(e.target.value)} /></label>
-      <datalist id={list}>{known.map((p) => <option key={p.id} value={p.name} />)}</datalist>
-      <button disabled={!name.trim()} onClick={save}>Use this product</button>
+      <Name key={product.id} product={product} onChoose={busy || (videoId && added) ? null : onChoose} />
+      {!link && <AskId onId={onId} />}
+      {link && !videoId && <p className="note">Its link goes to YouTube with the video. <a href={link} target="_blank" rel="noreferrer">Open the link</a></p>}
+      {videoId && (added ? <p className="done" role="status">Product added. <a href={studioUrl(videoId)} target="_blank" rel="noreferrer">Tag it in YouTube Studio too</a></p>
+        : link && <button className="primary big" disabled={busy} onClick={add}>{busy ? 'Adding it to YouTube' : 'OK, add it'}</button>)}
+      {videoId && !added && <button className="quiet" disabled={busy} onClick={() => { try { onAdded(); } catch { setError(NO_STORE); } }}>I already added one</button>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
 }
-export const ProductStep = (props) => (props.product ? <Product key={props.product.id} {...props} /> : <Choose known={props.known} onChoose={props.onChoose} />);
 
-// The product step of one video. YouTube lets only its own pages tag a product, so the button copies the name and opens the video there.
-function Product({ product, link, onLink, videoId, added, onAdded }) {
-  const [text, setText] = useState(link || ''), [editing, setEditing] = useState(false), [error, setError] = useState(''), [opened, setOpened] = useState('');
-  const save = () => {
-    const url = text.trim();
-    if (wrongLink(url)) return setError('Paste the whole link. It starts with https://');
-    try { onLink(url); setEditing(false); setError(''); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
+// Every video on YouTube without a product, with the one that fits it, and one button for all of them.
+// videos: [{ key, title, cover, product, link, youtube }]
+export function AllProducts({ videos, onId, onChoose, onAdded }) {
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(''), [error, setError] = useState(''), [done, setDone] = useState('');
+  const n = videos.length, many = (x) => `${x} video${x === 1 ? '' : 's'}`, ready = videos.every((v) => v.link);
+  const all = async () => {
+    setError(''); setDone(''); setBusy('Waiting for Google sign-in');
+    let added = 0, failed = 0, why = '';
+    try {
+      const access = await signIn(undefined, true);
+      for (const [i, v] of videos.entries()) {
+        setBusy(`Adding ${i + 1} of ${n}. Keep this page open.`);
+        try { await addProduct(v.youtube.id, (d) => withProduct(d, v.product, v.link), access); }
+        // One video can be refused by itself. A lost sign-in, a used-up limit or no connection would stop the others too.
+        catch (e) { if (e.status !== 400 && e.status !== 404) throw e; failed++; why = e.message; continue; }
+        onAdded(v.key); added++;
+      }
+    } catch (e) { why = e.message; }
+    setBusy(''); if (added) setDone(`Added to ${many(added)}.`);
+    if (why) setError(`${failed ? `${many(failed)} could not be changed. ` : ''}${why}`);
   };
-  const open = () => { setOpened('Choose'); navigator.clipboard?.writeText(product.name).then(() => setOpened('Name copied. Choose')).catch(() => {}); };
-  const mark = () => { try { onAdded(); setError(''); } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
-  return (
-    <div className="product" role="group" aria-label="Product">
-      <p><b>Product</b> <span lang="th">{product.name}</span>{link && !editing && <button className="quiet" onClick={() => { setText(link); setEditing(true); }}>Change link</button>}</p>
-      {(!link || editing) && <>
-        <label>Your affiliate link for it, only once<input type="url" inputMode="url" placeholder="https://" value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <div className="product-row"><a href="https://affiliate.shopee.co.th/" target="_blank" rel="noreferrer">Get a link from Shopee</a><button disabled={!text.trim()} onClick={save}>Save link</button></div>
-      </>}
-      {link && !editing && !videoId && <p className="note">The link is in the description.</p>}
-      {videoId && (added ? <p className="done" role="status">Product added on YouTube.</p> : <>
-        <a className="primary big" href={studioUrl(videoId)} target="_blank" rel="noreferrer" onClick={open}>Add the product on YouTube</a>
-        {opened && <><p className="note" role="status">{opened} Products on the YouTube page, find it, then save. No Products there means your channel is not in the YouTube Shopping affiliate program yet.</p>{onAdded && <button onClick={mark}>I added it</button>}</>}
-      </>)}
-      {error && <p className="error" role="alert">{error}</p>}
-    </div>
-  );
+  if (!n && !done) return null;
+  return (<>
+    {n > 0 && <button className="past-toggle" aria-expanded={open} onClick={() => { setOpen(!open); loadGoogle().catch(() => {}); }}><span>{open ? '▾ Hide' : '▸ Add products to'} videos without one</span><small>{many(n)}</small></button>}
+    {done && <p className="done" role="status">{done}</p>}
+    {error && <p className="error" role="alert">{error}</p>}
+    {n > 0 && open && <div className="all-products">
+      {ready ? <button className="primary big" disabled={!!busy} onClick={all}>{busy || `OK, add to all ${n}`}</button> : <div className="product"><AskId onId={onId} /></div>}
+      <ul>{videos.map((v) => (
+        <li key={v.key}><img src={v.cover} alt={v.title} title={v.title} /><div className="product">
+          <Name key={v.product.id} product={v.product} onChoose={busy ? null : (p) => onChoose(v.key, p)} />
+          <button className="quiet" disabled={!!busy} onClick={() => { try { onAdded(v.key); } catch { setError(NO_STORE); } }}>I already added one</button>
+        </div></li>
+      ))}</ul>
+    </div>}
+  </>);
 }

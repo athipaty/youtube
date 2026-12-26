@@ -78,7 +78,7 @@ export async function signIn(need = UPLOAD, playlists = false, stats = false) {
       client_id: CLIENT_ID, scope: [UPLOAD, READ, ...(playlists ? [MANAGE] : []), ...(stats ? [STATS] : [])].join(' '),
       callback: (r) => {
         const scopes = (r.scope || '').split(' ');
-        if (r.error || !wanted.every((w) => scopes.includes(w))) return reject(new Error(`Google did not give permission to ${stats ? 'see your results' : playlists ? 'use your playlists' : need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
+        if (r.error || !wanted.every((w) => scopes.includes(w))) return reject(new Error(`Google did not give permission to ${stats ? 'see your results' : playlists ? 'change your videos and playlists' : need === READ ? 'see your videos' : 'upload'}. Try again and tick every YouTube box.`));
         token = { scopes, value: r.access_token, until: Date.now() + (Number(r.expires_in) - 300) * 1000 };
         resolve(token.value);
       },
@@ -101,7 +101,7 @@ export function problem(status, text, what = 'upload') {
   let e = {}; try { e = JSON.parse(text).error || {}; } catch { /* not JSON */ }
   if (status === 401) token = null;
   const reason = e.errors?.[0]?.reason;
-  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : what === 'playlist' ? 'YouTube did not add the video to the playlist' : what === 'cover' ? 'YouTube did not take the cover' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
+  return Object.assign(new Error(REASONS[reason] || (status === 401 ? 'Your sign-in ran out. Press the button again.' : `${what === 'upload' ? 'YouTube did not accept the upload' : what === 'playlist' ? 'YouTube did not add the video to the playlist' : what === 'change' ? 'YouTube did not change the video' : what === 'cover' ? 'YouTube did not take the cover' : 'YouTube could not show your videos'} (${status}${reason ? `, ${reason}` : ''}). ${e.message || ''}`.trim())), { status });
 }
 
 const send = (url, blob, from, onSent) => new Promise((resolve) => {
@@ -201,6 +201,20 @@ export async function addToPlaylist(videoId, playlistId, access) {
   }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
   if (!res.ok) throw problem(res.status, await res.text(), 'playlist');
   return true;
+}
+// Changes only the description. YouTube clears whatever is left out of the snippet, so the rest is read first and sent back as it was.
+export async function addProduct(id, change, access) {
+  const now = (await read('videos', { part: 'snippet', id }, access)).items?.[0]?.snippet;
+  if (!now) throw Object.assign(new Error('YouTube no longer has this video. Tap Refresh YouTube.'), { status: 404 });
+  const description = change(now.description || '');
+  if (description === now.description) return;
+  if (new TextEncoder().encode(description).length > 5000) throw Object.assign(new Error('The description is too long to add a product.'), { status: 400 });
+  const { title, categoryId, tags, defaultLanguage, defaultAudioLanguage } = now;
+  const res = await fetch(`${READ_API}/videos?part=snippet`, {
+    method: 'PUT', headers: { Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, snippet: { title, categoryId, tags, defaultLanguage, defaultAudioLanguage, description } }),
+  }).catch(() => { throw new Error('Could not reach YouTube. Check your connection and try again.'); });
+  if (!res.ok) throw problem(res.status, await res.text(), 'change');
 }
 // True when the list can be read again without opening a Google window.
 export const canRead = () => !!token && token.until > Date.now() && token.scopes.includes(READ);
