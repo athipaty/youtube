@@ -72,7 +72,7 @@ const EFFECTS = {
   tnBark: (c, o, at, len) => { [0.02, 0.09, 0.24, 0.29].forEach((d) => barkAt(c, o, at + len * d)); for (let i = 0; i < 6; i++) noise(c, o, { at: at + len * 0.36 + i * 0.2, length: 0.12, level: 0.07, from: 2600, to: 1500, q: 1 }); },
   tnRip: (c, o, at, len) => { noise(c, o, { at: at + len * 0.36, length: len * 0.13, level: 0.17, from: 1200, to: 4800, q: 0.8 }); [0.61, 0.65, 0.92, 0.96].forEach((d) => barkAt(c, o, at + len * d, 0.2)); },
   tnHelp: (c, o, at) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + i * 0.17, midi: 40, length: 0.08, level: 0.13 }); },
-  tnAir: (c, o, at, len) => [72, 76, 79].forEach((m, i) => note(c, o, { at: at + len * 0.78 + i * 0.12, midi: m, length: 0.6, level: 0.07 })),
+  tnBack: (c, o, at, len) => [72, 76, 79].forEach((m, i) => note(c, o, { at: at + len * 0.7 + i * 0.12, midi: m, length: 0.6, level: 0.07 })),
   tnDoc: (c, o, at, len) => note(c, o, { at: at + len * 0.27, midi: 38, length: 0.6, level: 0.16 }),
   tnEnd: (c, o, at, len) => { snoreAt(c, o, at + 0.1, 0.09); snoreAt(c, o, at + len * 0.44, 0.06); snoreAt(c, o, at + len * 0.86, 0.09); },
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
