@@ -47,6 +47,9 @@ export const CHARACTERS = {
   หมอแพร: 'th-TH-Chirp3-HD-Vindemiatrix',
   ปู่ทอง: 'th-TH-Chirp3-HD-Sadachbia',
   ข้าวหอม: 'th-TH-Chirp3-HD-Leda',
+  พ่อวิทย์: 'th-TH-Chirp3-HD-Alnilam',
+  พี่นัท: 'th-TH-Chirp3-HD-Zubenelgenubi',
+  หมอวิว: 'th-TH-Chirp3-HD-Kore',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 

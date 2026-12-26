@@ -1,7 +1,7 @@
 // Music and sound effects are made from scratch here, so there is no copyright to worry about.
 const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const BEAT = 60 / 84, BAR = BEAT * 4;
-const TENSE = new Set(['pdBruise', 'pdFloor', 'storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar', 'knockDoor', 'potBoil', 'darkRoom', 'switchSpark', 'shutValve', 'hornMystery', 'sleepSeat', 'hotVan', 'knockGlass', 'climbSeat', 'kdRush', 'kdMillion', 'kdBreak', 'kdShout']);
+const TENSE = new Set(['tnQuiet', 'tnBark', 'tnRip', 'tnHelp', 'tnWhy', 'pdBruise', 'pdFloor', 'storm', 'volcano', 'heart', 'hallway', 'scamCall', 'scammer', 'afraid', 'transfer', 'dropGlass', 'dadTired', 'sonWorried', 'checkSmile', 'checkArms', 'checkSpeech', 'ambulance', 'lenderNight', 'fonWorried', 'ledger', 'signPaper', 'kongNervous', 'choke', 'mumPanic', 'backBlow', 'thrust', 'scratch', 'virus', 'labResult', 'fernScared', 'bagHook', 'granDizzy', 'granFall', 'basShock', 'basBag', 'pressure', 'pondHook', 'silent', 'maliStop', 'shout', 'throwCan', 'reach', 'phuStill', 'cprPhu', 'noteHook', 'lostDad', 'busStop', 'lampWait', 'nightDrive', 'windowDrive', 'nodOff', 'kidShout', 'tanShaken', 'noSale', 'winAngry', 'hangBottle', 'winFaint', 'nurseSugar', 'knockDoor', 'potBoil', 'darkRoom', 'switchSpark', 'shutValve', 'hornMystery', 'sleepSeat', 'hotVan', 'knockGlass', 'climbSeat', 'kdRush', 'kdMillion', 'kdBreak', 'kdShout']);
 const WARM_CHORDS = [[48, 55, 64, 71], [45, 52, 60, 67], [41, 48, 57, 64], [43, 50, 59, 62]];
 const TENSE_CHORDS = [[45, 52, 60, 64], [41, 48, 56, 60], [38, 45, 53, 57], [40, 47, 56, 59]];
 
@@ -61,7 +61,20 @@ export function addMusic(ctx, destination, timeline) {
 const splashAt = (c, o, at) => { noise(c, o, { at, length: 0.7, level: 0.3, type: 'lowpass', from: 2400, to: 300, q: 0.6 }); noise(c, o, { at: at + 0.15, length: 0.5, level: 0.09, type: 'highpass', from: 2600 }); };
 // A van horn: two notes a third apart.
 const horn = (c, o, at, length = 0.3, level = 0.07) => [65, 69].forEach((midi) => note(c, o, { at, midi, length, level, type: 'sawtooth' }));
+// A slow snore, and a short bark.
+const snoreAt = (c, o, at, level = 0.1) => { noise(c, o, { at, length: 0.9, level, type: 'lowpass', from: 260, to: 620, q: 5, attack: 0.35 }); note(c, o, { at, midi: 33, length: 0.75, level: level * 0.7, type: 'sawtooth', attack: 0.3, cutoff: 300 }); noise(c, o, { at: at + 1, length: 0.7, level: level * 0.35, from: 1500, to: 800, q: 1.5, attack: 0.15 }); };
+const barkAt = (c, o, at, level = 0.16) => { noise(c, o, { at, length: 0.16, level, from: 900, to: 420, q: 2 }); note(c, o, { at, midi: 57, length: 0.1, level: level * 0.6, type: 'sawtooth', attack: 0.01, cutoff: 1300 }); note(c, o, { at: at + 0.06, midi: 50, length: 0.12, level: level * 0.5, type: 'sawtooth', cutoff: 900 }); };
 const EFFECTS = {
+  tnHook: (c, o, at) => { snoreAt(c, o, at + 0.05, 0.13); },
+  tnGrill: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.025, type: 'highpass', from: 4200, attack: 0.3 }),
+  tnInside: (c, o, at, len) => noise(c, o, { at: at + len * 0.76, length: len * 0.13, level: 0.09, from: 1800, to: 4200, q: 3, attack: 0.05 }),
+  tnOut: (c, o, at, len) => { for (let i = 0; i < 2; i++) snoreAt(c, o, at + len * 0.55 + i * 2.1, 0.07); },
+  tnBark: (c, o, at, len) => { [0.02, 0.09, 0.24, 0.29].forEach((d) => barkAt(c, o, at + len * d)); for (let i = 0; i < 6; i++) noise(c, o, { at: at + len * 0.36 + i * 0.2, length: 0.12, level: 0.07, from: 2600, to: 1500, q: 1 }); },
+  tnRip: (c, o, at, len) => { noise(c, o, { at: at + len * 0.36, length: len * 0.13, level: 0.17, from: 1200, to: 4800, q: 0.8 }); [0.61, 0.65, 0.92, 0.96].forEach((d) => barkAt(c, o, at + len * d, 0.2)); },
+  tnHelp: (c, o, at) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + i * 0.17, midi: 40, length: 0.08, level: 0.13 }); },
+  tnAir: (c, o, at, len) => [72, 76, 79].forEach((m, i) => note(c, o, { at: at + len * 0.78 + i * 0.12, midi: m, length: 0.6, level: 0.07 })),
+  tnDoc: (c, o, at, len) => note(c, o, { at: at + len * 0.27, midi: 38, length: 0.6, level: 0.16 }),
+  tnEnd: (c, o, at, len) => { snoreAt(c, o, at + 0.1, 0.09); snoreAt(c, o, at + len * 0.44, 0.06); snoreAt(c, o, at + len * 0.86, 0.09); },
   money: (c, o, at) => [0.1, 0.35, 0.55, 0.95, 1.3].forEach((d, i) => { note(c, o, { at: at + d, midi: 88 + (i % 3) * 3, length: 0.3, level: 0.09 }); note(c, o, { at: at + d + 0.05, midi: 95 + (i % 2) * 5, length: 0.4, level: 0.07 }); }),
   jar: (c, o, at, len) => { for (let t = 0.86; t < len; t += 0.9) { note(c, o, { at: at + t, midi: 91, length: 0.2, level: 0.08 }); note(c, o, { at: at + t + 0.03, midi: 98, length: 0.35, level: 0.06 }); } },
   phone: (c, o, at) => { for (const r of [0.05, 1.6]) for (let i = 0; i < 8; i++) note(c, o, { at: at + r + i * 0.09, midi: i % 2 ? 88 : 84, length: 0.09, level: 0.09 }); },
