@@ -78,6 +78,11 @@ img.thumb { object-fit: cover; }
 .post-yourself h3, .post-yourself p { grid-column: 1 / -1; }
 .post-yourself button { padding-inline: 6px; }
 .done { margin: 0; padding: 10px 12px; border-radius: 8px; background: #1c4a3c; }
+.product { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.product > p { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; } .product > p b { font-weight: 500; color: var(--soft); } .product > p .quiet { margin-left: auto; padding-inline: 0; }
+.product .primary.big { justify-self: stretch; }
+.upload .button { border: 1px solid var(--line); border-radius: 8px; color: var(--text); }
+.product-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 .quiet { background: none; border-color: transparent; color: var(--soft); }
 .save { color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
 .yt-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }

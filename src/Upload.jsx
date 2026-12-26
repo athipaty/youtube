@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
+import { Product, loadLinks, saveLinks, withProduct } from './Product.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
 
@@ -41,11 +42,13 @@ const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, product, link, onLink, productAdded, onProductAdded }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
   const [sent, setSent] = useState(() => saved(key)); // { id, at }
+  const saveLink = (url) => { onLink(url); setDescription((d) => withProduct(d, product, url)); };
+  const productStep = (videoId) => product && <Product key={product.id} product={product} link={link} onLink={saveLink} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
   const publishAt = planned && when ? new Date(when) : null;
@@ -147,13 +150,15 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
           {getThumb && sent?.cover && <p className="done" role="status">Cover sent to YouTube. It can take a few minutes to show.</p>}
           {getThumb && sent?.cover === false && <p className="note" role="status">The cover is not on YouTube yet. {coverError}</p>}
           {getThumb && <button className={sent?.cover ? 'quiet' : ''} onClick={coverNow}>{sent?.cover ? 'Send the cover again' : 'Add the cover'}</button>}
+          {productStep(now.id)}
           {added && <p className="done" role="status">{added}</p>}
           {target && !added && <button onClick={addNow}>Add to {target.title}</button>}
-          <a className="primary big" href={studioUrl(now.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
+          <a className={product && !productAdded ? 'button big' : 'primary big'} href={studioUrl(now.id)} target="_blank" rel="noreferrer">Open in YouTube Studio</a>
           <button className="quiet" disabled={!!wrong} onClick={() => window.confirm('Upload a second copy to your channel?') && upload()}>Upload again</button>
         </>
       ) : (
         <>
+          {productStep()}
           <button className="primary big" disabled={!!wrong || !CLIENT_ID} onClick={upload}>{planned ? 'Upload and schedule' : 'Upload to YouTube'}</button>
           <p className="note">{CLIENT_ID ? planned ? 'It stays private until then. Watch it before you schedule it, because nobody checks it after this.' : 'It arrives as private and marked "not made for kids".' : 'Uploading turns on once the Google client ID is added.'}</p>
         </>
@@ -187,13 +192,14 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, 
   );
 }
 
-function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, posts, onPost }) {
+function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, posts, onPost, link, onLink }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
   const done = percentDone({ key: video.id, youtube: now }, posts);
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState(''), [part, setPart] = useState(0);
+  const marks = posts[video.id]?.affiliate;
   const file = useRef(null);
   const getVideo = async (onProgress) => (file.current ||= await readyFile(video.file, 'video/mp4', onProgress));
   useEffect(() => () => { if (src) URL.revokeObjectURL(src); }, [src]);
@@ -212,7 +218,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
+          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} product={video.product} link={link} onLink={onLink} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
           <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} />
           <PostYourself video={video} getVideo={getVideo} />
         </div>
@@ -222,8 +228,10 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
 }
 
 export function ReadyVideos() {
-  const [list, setList] = useState(null), [error, setError] = useState(''), [open, setOpen] = useState('');
+  const [found, setList] = useState(null), [links, setLinks] = useState(loadLinks), [error, setError] = useState(''), [open, setOpen] = useState('');
   useEffect(() => { readyVideos().then(setList).catch((e) => setError(e instanceof TypeError ? 'Could not load the finished videos. Check your connection and refresh the page.' : e.message)); }, []);
+  const list = found?.map((v) => (v.product ? { ...v, description: withProduct(v.description, v.product, links[v.product.id]) } : v));
+  const keepLink = (id, url) => { const next = { ...loadLinks(), [id]: url }; saveLinks(next); setLinks(next); };
   const [channel, setChannel] = useState(() => withDates(lastChannel())), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
@@ -250,7 +258,7 @@ export function ReadyVideos() {
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} link={links[v.product?.id]} onLink={(url) => keepLink(v.product.id, url)} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} posts={posts} onPost={post} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
     {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} ready={!!list || !!error} posts={posts} onPost={post} />}
