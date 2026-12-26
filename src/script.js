@@ -53,6 +53,9 @@ export const CHARACTERS = {
   พี่ตั้ม: 'th-TH-Chirp3-HD-Umbriel',
   ป้านิด: 'th-TH-Chirp3-HD-Zephyr',
   แม่บัว: 'th-TH-Chirp3-HD-Vindemiatrix',
+  ลุงข้างบ้าน: 'th-TH-Chirp3-HD-Algieba',
+  ยายละม่อม: 'th-TH-Chirp3-HD-Gacrux',
+  น้องกล้า: 'th-TH-Chirp3-HD-Leda',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 
