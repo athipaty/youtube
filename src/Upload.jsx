@@ -30,14 +30,18 @@ function withDates(channel) {
     : { ...v, posted: results.find((x) => x.id === v.id)?.published || planned.find((x) => x.id === v.id)?.at })) };
 }
 
-// One video a day: the day after the last one planned, at the same time. The first is tomorrow at 18:00.
+// The owner publishes at these hours, on the clock of the phone or computer in use. The next video takes the first one after the last video planned.
+const HOURS = [7, 13, 19];
 function nextTime() {
   const real = lastChannel()?.videos || [];
   const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
-  const last = Math.max(0, ...[...real, ...mine].map((v) => v.at || 0));
-  const d = new Date(last > Date.now() ? last : Date.now()); d.setDate(d.getDate() + 1); if (last <= Date.now()) d.setHours(18, 0, 0, 0);
-  return forInput(d);
+  const after = Math.max(Date.now() + SOON, ...[...real, ...mine].map((v) => v.at || 0));
+  for (let day = 0; ; day++) for (const hour of HOURS) {
+    const d = new Date(after); d.setDate(d.getDate() + day); d.setHours(hour, 0, 0, 0);
+    if (d.getTime() > after) return forInput(d);
+  }
 }
+const USUAL = 'ว่าง'; // the playlist every video goes to unless another is chosen
 const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
@@ -50,10 +54,12 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   useEffect(() => { if (link) setDescription((d) => withProduct(d, product, link)); }, [link]); // eslint-disable-line react-hooks/exhaustive-deps
   const productStep = (videoId) => products && <ProductStep onId={products.onId} onChoose={(p) => products.onChoose(key, p)} product={product} link={link} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
-  const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
+  const [planned, setPlanned] = useState(true), [typed, setWhen] = useState(null); // null: not changed, so the next free time
+  const when = typed ?? nextTime();
   const publishAt = planned && when ? new Date(when) : null;
-  const [playlist, setPlaylist] = useState(() => localStorage.getItem(PLAYLIST) || ''), [added, setAdded] = useState('');
-  const lists = channel?.playlists, target = lists?.find((l) => l.id === playlist);
+  const [picked, setPlaylist] = useState(null), [added, setAdded] = useState('');
+  const lists = channel?.playlists, playlist = picked ?? lists?.find((l) => l.title.trim() === USUAL)?.id ?? (localStorage.getItem(PLAYLIST) || '');
+  const target = lists?.find((l) => l.id === playlist);
   const choose = (id) => { setPlaylist(id); setAdded(''); try { localStorage.setItem(PLAYLIST, id); } catch { /* only the memory of the choice is lost */ } };
   const working = useRef(false);
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
@@ -88,7 +94,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
 
   async function upload() {
     if (working.current) return;
-    working.current = true; setError(''); setWarning(''); setCoverError(''); setAdded(''); setState({ text: 'Waiting for Google sign-in' });
+    working.current = true; setError(''); setWarning(''); setCoverError(''); setAdded(''); setWhen(when); setState({ text: 'Waiting for Google sign-in' });
     try {
       const access = await signIn(undefined, !!target);
       setState({ text: 'Getting the video ready' });
@@ -126,7 +132,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       <label>Title<input lang="th" value={title} disabled={!!state} onChange={(e) => setTitle(e.target.value)} /></label>
       <label>Description<textarea lang="th" rows={5} value={description} disabled={!!state} onChange={(e) => setDescription(e.target.value)} /></label>
       <label>When to publish
-        <select value={planned ? 'time' : 'private'} disabled={!!state} onChange={(e) => { const on = e.target.value === 'time'; setPlanned(on); if (on) setWhen(nextTime()); }}>
+        <select value={planned ? 'time' : 'private'} disabled={!!state} onChange={(e) => { const on = e.target.value === 'time'; setPlanned(on); if (on) setWhen(null); }}>
           <option value="private">Keep private, I will publish it myself</option><option value="time">Publish automatically at a set time</option>
         </select>
       </label>

@@ -21,7 +21,7 @@ const forInput = (at) => { const d = new Date(at); return new Date(at - d.getTim
 
 // What to show for one place: { word, tone, at }
 function standing(place, x) {
-  if (!x) return { word: place === 'youtube' ? 'Not uploaded' : 'Plan', tone: place === 'youtube' ? 'none' : 'add' };
+  if (!x) return { word: place === 'youtube' ? 'To upload' : 'Plan', tone: place === 'youtube' ? 'none' : 'add' };
   if (place === 'youtube') {
     if (x.state === 'public') return { word: 'Posted', tone: 'posted', at: x.posted };
     if (x.at) return x.at > Date.now() ? { word: 'Scheduled', tone: 'scheduled', at: x.at } : { word: 'Posted', tone: 'posted', at: x.at };
