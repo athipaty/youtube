@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
-import { Product, loadLinks, saveLinks, withProduct } from './Product.jsx';
+import { ProductStep, loadChoices, loadLinks, saveChoices, saveLinks, withProduct } from './Product.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
 
@@ -42,13 +42,14 @@ const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, product, link, onLink, productAdded, onProductAdded }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, products, product, link, productAdded, onProductAdded }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
   const [sent, setSent] = useState(() => saved(key)); // { id, at }
-  const saveLink = (url) => { onLink(url); setDescription((d) => withProduct(d, product, url)); };
-  const productStep = (videoId) => product && <Product key={product.id} product={product} link={link} onLink={saveLink} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
+  const saveLink = (url) => { products.onLink(product.id, url); setDescription((d) => withProduct(d, product, url)); };
+  const chooseProduct = (p) => { products.onChoose(key, p); const url = products.links[p.id]; if (url) setDescription((d) => withProduct(d, p, url)); };
+  const productStep = (videoId) => products && <ProductStep known={products.known} onChoose={chooseProduct} product={product} link={link} onLink={saveLink} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(false), [when, setWhen] = useState('');
   const publishAt = planned && when ? new Date(when) : null;
@@ -174,7 +175,7 @@ const VideoRows = ({ list, coverOf }) => <ul className="yt-list">{list.map((v) =
   </a></li>
 ))}</ul>;
 
-function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, posts, onPost }) {
+function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, posts, onPost, products }) {
   const waiting = (channel?.videos || []).filter((v) => v.state === 'private'), planned = channel?.videos.some((v) => v.state === 'scheduled' && v.at > Date.now());
   return (
     <section className="ready-section" aria-labelledby="yt-title">
@@ -185,14 +186,14 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, 
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
       <p className="note">Tap Facebook or TikTok to post a video there and save its dates.</p>
       {/* Marks are saved under our own video names, so wait for the list that has them. */}
-      {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} /> : <p className="note" role="status">Loading</p>}
+      {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
       {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}
       {waiting.length > 0 && <><h3>Private, not scheduled</h3><VideoRows list={waiting} coverOf={coverOf} /></>}
     </section>
   );
 }
 
-function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, posts, onPost, link, onLink }) {
+function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, posts, onPost, products }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
@@ -218,7 +219,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} product={video.product} link={link} onLink={onLink} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
+          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={products.links[video.product?.id]} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
           <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} />
           <PostYourself video={video} getVideo={getVideo} />
         </div>
@@ -228,22 +229,27 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
 }
 
 export function ReadyVideos() {
-  const [found, setList] = useState(null), [links, setLinks] = useState(loadLinks), [error, setError] = useState(''), [open, setOpen] = useState('');
+  const [found, setList] = useState(null), [links, setLinks] = useState(loadLinks), [choices, setChoices] = useState(loadChoices), [error, setError] = useState(''), [open, setOpen] = useState('');
   useEffect(() => { readyVideos().then(setList).catch((e) => setError(e instanceof TypeError ? 'Could not load the finished videos. Check your connection and refresh the page.' : e.message)); }, []);
-  const list = found?.map((v) => (v.product ? { ...v, description: withProduct(v.description, v.product, links[v.product.id]) } : v));
+  const equip = (key, v, text) => { const product = v?.product || choices[key], link = links[product?.id]; return { product, description: link ? withProduct(text, product, link) : text }; };
+  const list = found?.map((v) => ({ ...v, ...equip(v.id, v, v.description) }));
   const keepLink = (id, url) => { const next = { ...loadLinks(), [id]: url }; saveLinks(next); setLinks(next); };
+  const keepChoice = (key, product) => { const next = { ...loadChoices(), [key]: product }; saveChoices(next); setChoices(next); };
+  const known = [...new Map([...(found || []).map((v) => v.product), ...Object.values(choices)].filter(Boolean).map((p) => [p.id, p])).values()];
+  const products = { links, known, onLink: keepLink, onChoose: keepChoice };
   const [channel, setChannel] = useState(() => withDates(lastChannel())), [checking, setChecking] = useState(false), [channelError, setChannelError] = useState('');
   // Our own upright cover when the video came from this app, otherwise YouTube's picture.
   const coverOf = (v) => { const own = list?.find((r) => saved(r.id)?.id === v.id || r.title.trim() === v.title.trim()); return own ? fileUrl(own.thumb) : v.thumb; };
   const keepChannel = (c) => { setChannel(c); try { localStorage.setItem(CHANNEL, JSON.stringify(c)); } catch { /* storage is full; the list still shows */ } };
   const [stored, setPosts] = useState(loadPosts);
   // Every video once: ours with its YouTube copy, then whatever else is on the channel.
-  const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, own: v, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
+  const ours = (list || []).map((v) => { const mine = saved(v.id); return { key: v.id, own: v, product: v.product, title: v.title, cover: fileUrl(v.thumb), youtube: onChannel(channel, mine, v.title) || mine }; });
   // A video that joins our list later was marked under its YouTube id. Those marks move to our own name for it.
   const moved = (all) => ours.reduce((m, { key, youtube }) => { if (!youtube || !m[youtube.id]) return m; const { [youtube.id]: old, ...rest } = m; return { ...rest, [key]: { ...old, ...rest[key] } }; }, all);
   const posts = moved(stored);
   const post = (key, place, x) => { const all = moved(loadPosts()), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
   const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: Object.keys(uploads()).find((k) => !list && saved(k).id === v.id) || v.id, title: v.title, cover: coverOf(v), youtube: v }))];
+  for (const v of everything) if (!v.own) Object.assign(v, equip(v.key, null, v.youtube.description || ''));
   const refresh = async () => {
     let failed = '';
     setChecking(true); setChannelError('');
@@ -258,10 +264,10 @@ export function ReadyVideos() {
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} link={links[v.product?.id]} onLink={(url) => keepLink(v.product.id, url)} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} products={products} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} posts={posts} onPost={post} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
-    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} ready={!!list || !!error} posts={posts} onPost={post} />}
+    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} ready={!!list || !!error} posts={posts} onPost={post} products={products} />}
     {CLIENT_ID && <Results coverOf={coverOf} onChannel={keepChannel} />}
   </>);
 }

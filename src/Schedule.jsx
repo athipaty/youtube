@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PostYourself } from './PostYourself.jsx';
+import { ProductStep } from './Product.jsx';
 import { studioUrl } from './youtube.js';
 
 // YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
@@ -78,7 +79,8 @@ function Confirm({ name, added, onYes, onClose }) {
 }
 
 // One line for each place, with its affiliate button. day is the day the list is showing: times on other days get their date.
-export function Places({ video, posts, onPost, day }) {
+// products is given in the schedule, where the YouTube button also offers the product step.
+export function Places({ video, posts, onPost, day, products }) {
   const [open, setOpen] = useState(''), [asking, setAsking] = useState(''), marks = posts[video.key]?.affiliate || {}, name = PLACES.find(([p]) => p === open)?.[1];
   const all = standings(video, posts), next = Math.ceil((Date.now() + HOUR) / HOUR) * HOUR;
   return (<>
@@ -90,12 +92,13 @@ export function Places({ video, posts, onPost, day }) {
           {place !== 'youtube' ? <button aria-expanded={open === place} onClick={() => setOpen(open === place ? '' : place)}>{inside}</button>
             : video.youtube ? <a href={studioUrl(video.youtube.id)} target="_blank" rel="noreferrer">{inside}</a> : <span className="flat">{inside}</span>}
           <button className={`aff${marks[place] ? ' added' : ''}`} aria-expanded={asking === place} aria-label={`${name} affiliate: ${marks[place] ? 'added' : 'not added'}`} onClick={() => setAsking(asking === place ? '' : place)}>{marks[place] ? '✓ ' : ''}Affiliate</button>
+          {asking === place && products && place === 'youtube' && video.youtube && !marks.youtube && <div className="place-product"><ProductStep product={video.product} link={products.links[video.product?.id]} known={products.known} onLink={(url) => products.onLink(video.product.id, url)} onChoose={(p) => products.onChoose(video.key, p)} videoId={video.youtube.id} /></div>}
           {asking === place && <Confirm name={name} added={!!marks[place]} onYes={() => onPost(video.key, 'affiliate', { ...marks, [place]: marks[place] ? undefined : Date.now() })} onClose={() => setAsking('')} />}
         </li>
       );
     })}
     </ul>
-    {open && <Editor key={open} name={name} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.youtube.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
+    {open && <Editor key={open} name={name} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
   </>);
 }
@@ -110,7 +113,7 @@ const Card = ({ video, day, ...rest }) => (
 // Two days back, which can be closed, today and the next fourteen, one day to a row. Each video is there once, on its YouTube day, oldest first.
 // Without a YouTube date it goes on the first day it is planned or posted elsewhere.
 // videos: [{ key, title, cover, youtube: { id, state, at, posted } }]
-export function Schedule({ videos, posts, onPost }) {
+export function Schedule({ videos, posts, onPost, products }) {
   const [past, setPast] = useState(() => { try { return localStorage.getItem(PAST) === 'open'; } catch { return false; } });
   const toggle = () => { setPast(!past); try { localStorage.setItem(PAST, past ? 'closed' : 'open'); } catch { /* only the memory of the choice is lost */ } };
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -120,10 +123,15 @@ export function Schedule({ videos, posts, onPost }) {
   const end = new Date(days.at(-1)).setHours(24, 0, 0, 0), later = timed.filter(({ at }) => at >= end);
   // Older than the list, but Facebook or TikTok is still waiting.
   const older = timed.filter(({ on, at }) => at < days[0] && on.some((s) => s.tone === 'late' || s.tone === 'scheduled'));
+  // On YouTube since before the list, with no product yet. Newest first.
+  const [bare, setBare] = useState(false);
+  const without = videos.filter((v) => v.youtube?.state === 'public' && !posts[v.key]?.affiliate?.youtube && !(v.youtube.posted >= days[0]) && !older.some((o) => o.v === v))
+    .sort((a, b) => (b.youtube.posted || 0) - (a.youtube.posted || 0)).map((v) => ({ v }));
   const before = timed.filter(({ at }) => at >= days[0] && at < days[BACK]).length;
-  const cards = (list, day) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} day={day} posts={posts} onPost={onPost} />)}</ul>;
+  const cards = (list, day) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} day={day} posts={posts} onPost={onPost} products={products} />)}</ul>;
   return (<>
     {older.length > 0 && <><h3>Older, still to post</h3>{cards(older)}</>}
+    {without.length > 0 && <><button className="past-toggle" aria-expanded={bare} onClick={() => setBare(!bare)}><span>{bare ? '▾ Hide' : '▸ Show'} older videos without a product</span><small>{without.length} video{without.length > 1 ? 's' : ''}</small></button>{bare && cards(without)}</>}
     <button className="past-toggle" aria-expanded={past} onClick={toggle}><span>{past ? '▾ Hide' : '▸ Show'} previous {BACK} days</span><small>{before ? `${before} video${before > 1 ? 's' : ''}` : 'No videos'}</small></button>
     <ol className="calendar">
       {days.map((d, i) => {
