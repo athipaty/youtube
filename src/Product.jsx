@@ -19,6 +19,7 @@ export const makeLink = (product, id) => `https://s.shopee.co.th/an_redir?origin
 
 // For videos that were not made here: the first line with a word from the title, then from the description.
 const FITS = [
+  ['หมวกกันน็อก', /หมวกกันน็อก|มอเตอร์ไซค์/],
   ['ถุงนอนกันหนาว', /เต็นท์|แคมป์/],
   ['แผ่นกันลื่นในห้องน้ำ', /ห้องน้ำ|อาบน้ำ|ลื่นล้ม|หกล้ม/],
   ['เครื่องวัดความดัน', /ความดัน|โรคไต|หลอดเลือด|หัวใจ|เค็ม|โซเดียม|สโตรก/], ['เครื่องเตือนแก๊สรั่ว', /แก๊ส/], ['ค้อนทุบกระจกรถ', /รถตู้|ติดในรถ|ติดอยู่ในรถ/],

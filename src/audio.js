@@ -1,5 +1,6 @@
 import { parseScript } from './script.js';
 import { toSpeech } from './speech.js';
+import { quick } from './timeline.js';
 import { addEffects, addMusic } from './sound.js';
 
 const RATE = 48000;
@@ -59,7 +60,7 @@ export async function narrate(scene, project, password) {
   const sounds = await Promise.all(script.map((p) => speak(p.text, p.voice || project.voice, project.rate, password)));
   let at = 0.1;
   const parts = sounds.map((d, i) => {
-    if (i) at += script[i].voice === script[i - 1].voice ? PAUSE : TURN;
+    if (i) at += (script[i].voice === script[i - 1].voice ? PAUSE : TURN) * quick(project.rate);
     const from = at; at += d.length / RATE;
     return { from, to: at };
   });
