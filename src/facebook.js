@@ -6,7 +6,9 @@ import { fileUrl } from './youtube.js';
 const KEY = 'facebook-app-id', CHOSEN = 'facebook-page', VERSION = 'v27.0';
 const SCOPE = 'pages_show_list,pages_read_engagement,pages_manage_posts';
 const get = (key) => { try { return localStorage.getItem(key) || ''; } catch { return ''; } };
-let state = { appId: get(KEY), page: null, pages: [] }; // page: { id, name, access_token }
+// The owner's app. An App ID is public: every sign-in window shows it.
+const APP_ID = import.meta.env.VITE_FACEBOOK_APP_ID ?? '1864498378197170';
+let state = { appId: get(KEY) || APP_ID, page: null, pages: [] }; // page: { id, name, access_token }
 const listeners = new Set();
 const set = (x) => { state = { ...state, ...x }; listeners.forEach((f) => f()); };
 export const useFacebook = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => state);
