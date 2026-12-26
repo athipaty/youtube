@@ -70,7 +70,7 @@ const EFFECTS = {
   tnInside: (c, o, at, len) => noise(c, o, { at: at + len * 0.76, length: len * 0.13, level: 0.09, from: 1800, to: 4200, q: 3, attack: 0.05 }),
   crHook: (c, o, at, len) => [0.72, 0.78, 0.84].forEach((d) => noise(c, o, { at: at + len * d, length: 0.09, level: 0.1, from: 900, to: 300, q: 1 })),
   crFly: (c, o, at, len) => { noise(c, o, { at: at + len * 0.52, length: 0.4, level: 0.2, from: 500, to: 70, q: 0.7 }); noise(c, o, { at: at + len * 0.72, length: 0.5, level: 0.24, from: 900, to: 80, q: 0.7 }); },
-  crBike: (c, o, at, len) => { [0, 0.22].forEach((d) => horn(c, o, at + len * 0.24 + d, 0.16, 0.05)); noise(c, o, { at: at + len * 0.66, length: len * 0.15, level: 0.09, from: 1500, to: 2300, q: 7 }); },
+  crBike: (c, o, at, len) => { [0, 0.22].forEach((d) => horn(c, o, at + len * 0.24 + d, 0.16, 0.05)); noise(c, o, { at: at + len * 0.77, length: len * 0.12, level: 0.09, from: 1500, to: 2300, q: 7 }); },
   crStop: (c, o, at, len) => { noise(c, o, { at, length: Math.min(1, len * 0.24), level: 0.16, from: 2500, to: 1300, q: 7 }); noise(c, o, { at: at + len * 0.75, length: 0.3, level: 0.24, from: 420, to: 70, q: 0.7 }); },
   crKeys: (c, o, at, len) => { for (let i = 0; i < 4; i++) noise(c, o, { at: at + len * 0.14 + i * 0.07, length: 0.05, level: 0.06, from: 5200, to: 6800, q: 8 }); noise(c, o, { at: at + len * 0.56, length: 0.05, level: 0.18, from: 3200, to: 1200, q: 2 }); },
   tnOut: (c, o, at, len) => { for (let i = 0; i < 2; i++) snoreAt(c, o, at + len * 0.55 + i * 2.1, 0.07); },

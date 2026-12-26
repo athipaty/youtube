@@ -50,8 +50,8 @@ export const CHARACTERS = {
   พ่อวิทย์: 'th-TH-Chirp3-HD-Alnilam',
   พี่นัท: 'th-TH-Chirp3-HD-Zubenelgenubi',
   หมอวิว: 'th-TH-Chirp3-HD-Kore',
-  พี่บอล: 'th-TH-Chirp3-HD-Umbriel',
-  น้าแก้ว: 'th-TH-Chirp3-HD-Zephyr',
+  พี่ตั้ม: 'th-TH-Chirp3-HD-Umbriel',
+  ป้านิด: 'th-TH-Chirp3-HD-Zephyr',
   แม่บัว: 'th-TH-Chirp3-HD-Vindemiatrix',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
