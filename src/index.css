@@ -122,6 +122,8 @@ img.thumb { object-fit: cover; }
 .tone.add { border: 1px solid var(--soft); color: var(--text); line-height: 22px; }
 .all-products { display: grid; gap: 12px; max-width: 620px; } .all-products li { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; } .all-products img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; background: var(--bg); } .all-products li .product { gap: 0; padding: 6px 12px; } .all-products li .product > .quiet { justify-self: start; padding: 0; }
 .product a:not(.big) { color: inherit; }
+.check { display: flex !important; align-items: center; gap: 10px; } .check input { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; accent-color: var(--gold); }
+.done a { color: inherit; }
 .place-product { grid-column: 1 / -1; margin-top: 6px; } .place-product .product { background: var(--bg); padding: 10px; }
 .ask { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--gold); background: var(--bg); }
 .places button[aria-expanded=true] .place { color: var(--gold); }

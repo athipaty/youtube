@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { PostYourself } from './PostYourself.jsx';
 import { AllProducts, ProductStep } from './Product.jsx';
-import { studioUrl } from './youtube.js';
+import { SendToFacebook } from './Facebook.jsx';
+import { readyFile, studioUrl } from './youtube.js';
 
 // YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
 // and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted }, affiliate: { youtube, facebook, tiktok } } }.
@@ -40,7 +41,7 @@ export const percentDone = (v, posts) => Math.round(doneSteps(v, posts) / STEPS 
 export const Percent = ({ value, children }) => <span className={`percent${value === 100 ? ' all' : ''}`} style={{ '--done': `${value}%` }}><span>{children || `${value}%`}</span></span>;
 
 // Everything for posting one video in one place, top to bottom: copy and save, the two dates, Save.
-function Editor({ name, own, now, suggested, onSave, onClose }) {
+function Editor({ name, own, made = own, now, suggested, onSave, onClose, onSent }) {
   const [planned, setPlanned] = useState(now ? now.planned ? forInput(now.planned) : '' : forInput(suggested)), [posted, setPosted] = useState(now?.posted ? forInput(now.posted) : '');
   const [error, setError] = useState('');
   const time = (x) => (x ? new Date(x).getTime() : undefined), typed = time(posted);
@@ -52,6 +53,7 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
     try { onSave(done || plan ? { planned: done && plan > done ? undefined : plan, posted: done } : null); onClose(); }
     catch { setError('This browser could not save it. Its storage may be full or turned off.'); }
   };
+  const sendable = onSent && made?.file;
   return (
     <div className="place-edit">
       <h4>{name}</h4>
@@ -59,6 +61,7 @@ function Editor({ name, own, now, suggested, onSave, onClose }) {
       <label>Schedule date<span><input type="datetime-local" value={planned} onChange={(e) => setPlanned(e.target.value)} /><button disabled={!planned} onClick={() => setPlanned('')}>Clear</button></span></label>
       <label>Upload date, once it is posted<span><input type="datetime-local" value={posted} onChange={(e) => setPosted(e.target.value)} />
         {posted ? <button onClick={() => setPosted('')}>Clear</button> : <button onClick={() => setPosted(forInput(Date.now()))}>Now</button>}</span></label>
+      {sendable && !done && <SendToFacebook video={made} at={plan} sent={now?.id} getVideo={() => readyFile(made.file, 'video/mp4')} getThumb={() => readyFile(made.thumb, 'image/jpeg')} onSent={onSent} />}
       {(wrong || error || later) && <p className="note" role="status">{error || wrong || 'This time has not come yet, so it is saved as the schedule date.'}</p>}
       <button className="primary big" disabled={!!wrong} onClick={save}>Save</button>
     </div>
@@ -79,6 +82,7 @@ function Confirm({ name, added, onYes, onClose }) {
 }
 
 // One line for each place, with its affiliate button. day is the day the list is showing: times on other days get their date.
+// video.made is a finished video whose copy buttons are already on the page; in the schedule it is video.own.
 // products is given in the schedule, where the YouTube button adds the product.
 export function Places({ video, posts, onPost, day, products }) {
   const [open, setOpen] = useState(''), [asking, setAsking] = useState(''), marks = posts[video.key]?.affiliate || {}, name = PLACES.find(([p]) => p === open)?.[1];
@@ -99,8 +103,9 @@ export function Places({ video, posts, onPost, day, products }) {
       );
     })}
     </ul>
-    {open && <Editor key={open} name={name} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
-      onSave={(x) => onPost(video.key, open, x)} onClose={() => setOpen('')} />}
+    {open && <Editor key={open} name={name} made={video.made} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
+      onSave={(x) => onPost(video.key, open, x && { ...x, id: posts[video.key]?.[open]?.id })}
+      onSent={open === 'facebook' ? (x) => { onPost(video.key, 'facebook', x); if (video.link && (video.own || video.made).description.includes(video.link)) onPost(video.key, 'affiliate', { ...marks, facebook: Date.now() }); } : undefined} onClose={() => setOpen('')} />}
   </>);
 }
 

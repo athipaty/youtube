@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
+import { ConnectFacebook, PLANNER } from './Facebook.jsx';
+import { scheduleOnPage, useFacebook } from './facebook.js';
 import { ProductStep, loadChoices, loadId, loadLinks, makeLink, saveChoices, saveId, suggest, withProduct } from './Product.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
@@ -46,7 +48,7 @@ const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, products, product, link, productAdded, onProductAdded }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, products, product, link, productAdded, onProductAdded, file, onFacebook }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
@@ -61,6 +63,9 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const lists = channel?.playlists, playlist = picked ?? lists?.find((l) => l.title.trim() === USUAL)?.id ?? (localStorage.getItem(PLAYLIST) || '');
   const target = lists?.find((l) => l.id === playlist);
   const choose = (id) => { setPlaylist(id); setAdded(''); try { localStorage.setItem(PLAYLIST, id); } catch { /* only the memory of the choice is lost */ } };
+  // Facebook too, when a Page is connected. Only for a video with a publish time.
+  const { page } = useFacebook(), [alsoFacebook, setAlsoFacebook] = useState(true), [facebookNote, setFacebookNote] = useState(null); // { text, failed }
+  const facebook = !!(file && onFacebook && page && alsoFacebook && planned);
   const working = useRef(false);
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   useEffect(() => {
@@ -94,7 +99,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
 
   async function upload() {
     if (working.current) return;
-    working.current = true; setError(''); setWarning(''); setCoverError(''); setAdded(''); setWhen(when); setState({ text: 'Waiting for Google sign-in' });
+    working.current = true; setError(''); setWarning(''); setCoverError(''); setAdded(''); setFacebookNote(null); setWhen(when); setState({ text: 'Waiting for Google sign-in' });
     try {
       const access = await signIn(undefined, !!target);
       setState({ text: 'Getting the video ready' });
@@ -107,6 +112,13 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
         setState({ text: 'Adding it to the playlist' });
         try { await addToPlaylist(id, target.id, access); setAdded(`Added to ${target.title}.`); }
         catch { setWarning('The video is uploaded, but it was not added to the playlist. Use the button below to try again.'); }
+      }
+      if (facebook) {
+        setState({ text: 'Scheduling it on Facebook. Keep this page open.' });
+        try {
+          const sent = await scheduleOnPage({ file, title, description, at: publishAt.getTime(), getVideo, getThumb });
+          setFacebookNote({ text: `Scheduled on ${page.name} for the same time.` }); onFacebook({ planned: publishAt.getTime(), id: sent }, !!link && description.includes(link));
+        } catch (e) { setFacebookNote({ text: `The video is on YouTube, but not on Facebook. ${e.message}`, failed: true }); }
       }
       if (getThumb) await sendCover(id, access);
     } catch (e) { setError(e.message); }
@@ -157,6 +169,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
           {getThumb && sent?.cover && <p className="done" role="status">Cover sent to YouTube. It can take a few minutes to show.</p>}
           {getThumb && sent?.cover === false && <p className="note" role="status">The cover is not on YouTube yet. {coverError}</p>}
           {getThumb && <button className={sent?.cover ? 'quiet' : ''} onClick={coverNow}>{sent?.cover ? 'Send the cover again' : 'Add the cover'}</button>}
+          {facebookNote && <p className={facebookNote.failed ? 'error' : 'done'} role="status">{facebookNote.text}{!facebookNote.failed && <> <a href={PLANNER} target="_blank" rel="noreferrer">See it in Meta Business Suite</a></>}</p>}
           {productStep(now.id)}
           {added && <p className="done" role="status">{added}</p>}
           {target && !added && <button onClick={addNow}>Add to {target.title}</button>}
@@ -166,6 +179,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       ) : (
         <>
           {productStep()}
+          {file && onFacebook && planned && <><ConnectFacebook />{page && <label className="check"><input type="checkbox" checked={alsoFacebook} onChange={(e) => setAlsoFacebook(e.target.checked)} />Also schedule on Facebook: {page.name}</label>}</>}
           <button className="primary big" disabled={!!wrong || !CLIENT_ID} onClick={upload}>{planned ? 'Upload and schedule' : 'Upload to YouTube'}</button>
           <p className="note">{CLIENT_ID ? planned ? 'It stays private until then. Watch it before you schedule it, because nobody checks it after this.' : 'It arrives as private and marked "not made for kids".' : 'Uploading turns on once the Google client ID is added.'}</p>
         </>
@@ -225,8 +239,9 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')} />
-          <Places video={{ key: video.id, youtube: now }} posts={posts} onPost={onPost} />
+          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')}
+            file={video.file} onFacebook={posts[video.id]?.facebook ? undefined : (x, linked) => { onPost(video.id, 'facebook', x); if (linked) onPost(video.id, 'affiliate', { youtube: Date.now(), ...marks, facebook: Date.now() }); }} />
+          <Places video={{ key: video.id, youtube: now, made: video, link: video.link }} posts={posts} onPost={onPost} />
           <PostYourself video={video} getVideo={getVideo} />
         </div>
       )}
