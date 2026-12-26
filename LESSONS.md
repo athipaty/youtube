@@ -46,3 +46,4 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - A number typed with spaces (มา 5 วัน) can be split across captions. Type it without spaces (มา5วัน): the voice is the same and the caption puts the spaces back.
 - **tent** (a dog saves a family from a charcoal stove in their tent, 2:07): told by the dog. The hook is a sound that stops (the father's snoring), and the fact arrives through the story: even a dog's nose cannot smell the gas. It ends on the snoring coming back. Seasonal, so post it by early January. Compare it with **gas** (danger at night) and **kidney** (an unusual narrator).
 - Before rendering, draw the whole story once without sound and look for errors. One bad frame stops the video maker without a message.
+- The word ก๊าซพิษ sounded odd in the voice. Write แก๊สพิษ, as people say it, and give the line room: one fact per sentence.
