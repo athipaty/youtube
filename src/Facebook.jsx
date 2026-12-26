@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { choosePage, connect, loadFacebook, saveAppId, scheduleOnPage, useFacebook } from './facebook.js';
 
+export const NO_LINK = 'Facebook did not take the Shopee link, so the video went without it.';
 export const PLANNER = 'https://business.facebook.com/latest/content_calendar';
 const SOON = 15 * 60e3, LONGEST = 180 * 864e5;
 
@@ -22,19 +23,20 @@ export function ConnectFacebook({ setUp }) {
   </>);
 }
 
-// Schedules one video from the Facebook panel. onSent gets { planned, id }.
+// Schedules one video from the Facebook panel. onSent gets { planned, id } and whether the affiliate link went along.
 export function SendToFacebook({ video, at, sent, getVideo, getThumb, onSent }) {
-  const { page } = useFacebook(), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const { page } = useFacebook(), [busy, setBusy] = useState(false), [error, setError] = useState(''), [bare, setBare] = useState(false);
   const right = at >= Date.now() + SOON && at < Date.now() + LONGEST;
   const send = async () => {
     if (sent && !window.confirm('This video was already sent to Facebook. Send a second copy?')) return;
-    setBusy(true); setError('');
-    try { onSent({ planned: at, id: await scheduleOnPage({ ...video, at, getVideo, getThumb }) }); } catch (e) { setError(e.message); }
+    setBusy(true); setError(''); setBare(false);
+    try { const { id, linked } = await scheduleOnPage({ ...video, at, getVideo, getThumb }); setBare(!!video.link && !linked); onSent({ planned: at, id }, linked); } catch (e) { setError(e.message); }
     setBusy(false);
   };
   return (
     <div className="product" role="group" aria-label="Facebook Page">
       {sent && <p className="done" role="status">Sent to Facebook. <a href={PLANNER} target="_blank" rel="noreferrer">See or change it in Meta Business Suite</a></p>}
+      {bare && <p className="note">{NO_LINK}</p>}
       <ConnectFacebook setUp />
       {page && <button className={sent ? 'quiet' : 'primary big'} disabled={busy || !right} onClick={send}>{busy ? 'Sending it to Facebook. Keep this page open.' : sent ? 'Send it again' : `Schedule on ${page.name}`}</button>}
       {page && !right && <p className="note">Choose a schedule date at least 15 minutes from now.</p>}

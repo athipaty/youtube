@@ -42,6 +42,8 @@ Each video shows how much of its work is done: posted in three places and affili
 
 Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.
 
+**Facebook**: with a Page connected (`src/facebook.js`), an upload is also scheduled there, with the affiliate link in its text. If Facebook refuses the text with a link, the video is sent once more without it.
+
 **Post it yourself** under each finished video copies the title and description and downloads the video and thumbnail, for Facebook or anywhere else.
 
 **Results** shows how the public videos are doing. It needs the YouTube Analytics API turned on in the Google Cloud project and asks for the view-only `yt-analytics.readonly` scope. YouTube's detailed numbers are 2 to 3 days behind.

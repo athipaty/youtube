@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { withProduct } from './Product.jsx';
 import { fileUrl } from './youtube.js';
 
 // Schedules a finished video on the owner's Facebook Page, straight from the browser.
@@ -36,7 +37,7 @@ function problem(status, text) {
   const said = e.error_user_msg || e.message || '';
   return Object.assign(new Error(e.code === 190 ? 'Your Facebook sign-in ran out. Connect Facebook again.'
     : e.code === 200 || e.code === 10 ? `Facebook did not allow this app to post on the Page. Connect again and allow everything it asks for. ${said}`.trim()
-    : `Facebook did not take the video (${status}${e.code ? `, ${e.code}` : ''}). ${said}`.trim()), { code: e.code });
+    : `Facebook did not take the video (${status}${e.code ? `, ${e.code}` : ''}). ${said}`.trim()), { code: e.code, status });
 }
 const LOST = 'The connection to Facebook dropped. Look at the planned posts in Meta Business Suite before you try again, so it is not posted twice.';
 async function call(url, options, lost = 'Could not reach Facebook. Check your connection and try again.') {
@@ -57,8 +58,19 @@ export async function connect() {
 }
 export function choosePage(id) { set({ page: state.pages.find((p) => p.id === id) || null }); try { localStorage.setItem(CHOSEN, id); } catch { /* only the memory of the choice is lost */ } }
 
-// at: a time in milliseconds, from 10 minutes to 6 months ahead. Returns Facebook's id for the video.
-export async function scheduleOnPage({ file, title, description, at, getVideo, getThumb }) {
+// Sign-in, permission and too-many-requests answers have nothing to do with the link in the text.
+const NOT_THE_LINK = [4, 10, 17, 32, 190, 200, 341, 613];
+// at: a time in milliseconds, from 10 minutes to 6 months ahead.
+// Returns { id, linked }: Facebook's id for the video, and whether the affiliate link went with it.
+// Facebook limits posts with links on some Pages, so a refused video is sent once more without its link.
+export async function scheduleOnPage(video) {
+  const linked = !!video.link && video.description.includes(video.link);
+  try { return { id: await sendVideo(video), linked }; } catch (e) {
+    if (!linked || !(e.status >= 400 && e.status < 500) || NOT_THE_LINK.includes(e.code)) throw e;
+    return { id: await sendVideo({ ...video, description: withProduct(video.description) }), linked: false };
+  }
+}
+async function sendVideo({ file, title, description, at, getVideo, getThumb }) {
   const { page } = state, thumb = await getThumb?.().catch(() => null);
   const send = (extra) => {
     const form = new FormData();

@@ -105,7 +105,7 @@ export function Places({ video, posts, onPost, day, products }) {
     </ul>
     {open && <Editor key={open} name={name} made={video.made} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x && { ...x, id: posts[video.key]?.[open]?.id })}
-      onSent={open === 'facebook' ? (x) => { onPost(video.key, 'facebook', x); if (video.link && (video.own || video.made).description.includes(video.link)) onPost(video.key, 'affiliate', { ...marks, facebook: Date.now() }); } : undefined} onClose={() => setOpen('')} />}
+      onSent={open === 'facebook' ? (x, linked) => { onPost(video.key, 'facebook', x); if (linked) onPost(video.key, 'affiliate', { ...marks, facebook: Date.now() }); } : undefined} onClose={() => setOpen('')} />}
   </>);
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Results } from './Results.jsx';
 import { PostYourself } from './PostYourself.jsx';
-import { ConnectFacebook, PLANNER } from './Facebook.jsx';
+import { ConnectFacebook, NO_LINK, PLANNER } from './Facebook.jsx';
 import { scheduleOnPage, useFacebook } from './facebook.js';
 import { ProductStep, loadChoices, loadId, loadLinks, makeLink, saveChoices, saveId, suggest, withProduct } from './Product.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts } from './Schedule.jsx';
@@ -116,8 +116,8 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       if (facebook) {
         setState({ text: 'Scheduling it on Facebook. Keep this page open.' });
         try {
-          const sent = await scheduleOnPage({ file, title, description, at: publishAt.getTime(), getVideo, getThumb });
-          setFacebookNote({ text: `Scheduled on ${page.name} for the same time.` }); onFacebook({ planned: publishAt.getTime(), id: sent }, !!link && description.includes(link));
+          const { id: sent, linked } = await scheduleOnPage({ file, title, description, link, at: publishAt.getTime(), getVideo, getThumb });
+          setFacebookNote({ text: `Scheduled on ${page.name} for the same time.${link && !linked ? ` ${NO_LINK}` : ''}` }); onFacebook({ planned: publishAt.getTime(), id: sent }, linked);
         } catch (e) { setFacebookNote({ text: `The video is on YouTube, but not on Facebook. ${e.message}`, failed: true }); }
       }
       if (getThumb) await sendCover(id, access);
