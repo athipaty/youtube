@@ -86,6 +86,17 @@ const snoreAt = (c, o, at, level = 0.1) => { noise(c, o, { at, length: 0.9, leve
 const barkAt = (c, o, at, level = 0.16) => { noise(c, o, { at, length: 0.16, level, from: 900, to: 420, q: 2 }); note(c, o, { at, midi: 57, length: 0.1, level: level * 0.6, type: 'sawtooth', attack: 0.01, cutoff: 1300 }); note(c, o, { at: at + 0.06, midi: 50, length: 0.12, level: level * 0.5, type: 'sawtooth', cutoff: 900 }); };
 const seBubbles = (c, o, at, length) => { for (let d = 0, i = 0; d < length; d += 0.13 + ((i * 7) % 5) * 0.05, i++) note(c, o, { at: at + d, midi: 66 + ((i * 11) % 17), length: 0.08, level: 0.035 }); };
 const EFFECTS = {
+  mbHook: (c, o, at, len) => [0.68, 0.72, 0.76, 0.8, 0.84].forEach((d, i) => note(c, o, { at: at + len * d, midi: 72 + i * 3, length: 0.14, level: 0.06, type: 'triangle' })),
+  mbCar: (c, o, at) => { noise(c, o, { at, length: 1.0, level: 0.1, from: 700, to: 3000, q: 1.2, attack: 0.2 }); horn(c, o, at + 1.25); },
+  mbCell: (c, o, at, len) => [0.1, 0.13, 0.16, 0.36, 0.42, 0.48, 0.6, 0.68].forEach((d, i) => note(c, o, { at: at + len * d, midi: 76 + (i % 3) * 4, length: 0.12, level: 0.04 })),
+  mbFirst: (c, o, at, len) => [0.3, 0.33, 0.42, 0.45].forEach((d) => [81, 85].forEach((midi) => note(c, o, { at: at + len * d, midi, length: 0.1, level: 0.035, type: 'square' }))),
+  mbPrice: (c, o, at, len) => [0.38, 0.42, 0.46, 0.5, 0.54, 0.58].forEach((d, i) => note(c, o, { at: at + len * d, midi: 95 + (i % 3) * 2, length: 0.1, level: 0.035 })),
+  mbText: (c, o, at, len) => [84, 88, 91, 96].forEach((midi, i) => note(c, o, { at: at + len * 0.34 + i * 0.12, midi, length: 0.3, level: 0.045 })),
+  mbSmart: (c, o, at, len) => [76, 72, 67].forEach((midi, i) => note(c, o, { at: at + len * 0.56 + i * 0.17, midi, length: 0.2, level: 0.055, type: 'triangle' })),
+  mbCamera: (c, o, at, len) => [0.09, 0.52].forEach((d) => { noise(c, o, { at: at + len * d, length: 0.06, level: 0.14, from: 3200, to: 2400, q: 1.5 }); noise(c, o, { at: at + len * d + 0.09, length: 0.07, level: 0.11, from: 2200, to: 1600, q: 1.5 }); }),
+  mbTouch: (c, o, at, len) => { [0, 1, 2, 3, 4, 5].forEach((i) => note(c, o, { at: at + 1.5 + i * 0.09, midi: 88 - i * 3, length: 0.08, level: 0.045 })); [0.36, 0.46, 0.56].forEach((d) => note(c, o, { at: at + len * d, midi: 91, length: 0.12, level: 0.05 })); note(c, o, { at: at + len * 0.8, midi: 55, length: 0.25, level: 0.07, type: 'triangle' }); },
+  mbMoon: (c, o, at, len) => { noise(c, o, { at: at + 0.9, length: 2.2, level: 0.08, from: 500, to: 1800, q: 1, attack: 0.4 }); [79, 83, 86].forEach((midi, i) => note(c, o, { at: at + len * 0.55 + i * 0.14, midi, length: 0.4, level: 0.04 })); },
+  mbEnd: (c, o, at) => [0, 1, 2, 3, 4, 5].forEach((i) => note(c, o, { at: at + 0.5 + i * 0.22, midi: 72 + [0, 4, 7, 12, 16, 19][i], length: 0.25, level: 0.05, type: 'triangle' })),
   ctHook: (c, o, at, len) => { note(c, o, { at: at + len * 0.13, midi: 64, length: 0.25, level: 0.08, type: 'triangle' }); noise(c, o, { at: at + len * 0.17, length: 1.3, level: 0.12, from: 3400, to: 500, q: 1.2, attack: 0.15 }); },
   ctMine: (c, o, at, len) => [0.36, 0.44, 0.52, 0.72, 0.8].forEach((d, i) => note(c, o, { at: at + len * d, midi: 96 + (i % 2) * 3, length: 0.09, level: 0.035 })),
   ctDrill: (c, o, at) => noise(c, o, { at: at + 0.6, length: 1.6, level: 0.05, from: 1900, to: 2300, q: 5, attack: 0.3 }),

@@ -110,3 +110,10 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The wall of the hole is one shader that knows every layer; the layers change exactly where the narration names them, because their places are worked out from the speed curve.
 - Words the voice blurs: ค้าง sounds like ข้าง and เพชร like เผ็ด at the start of a phrase. "ติดอยู่ตรงกลาง", "หยุดอยู่ตรงนี้" and "บ้านเกิดของเพชร" are clear.
 - Cover: a flat cut-open Earth on bright yellow with only the hero in 3D, unlike the dark sea cover and the split sky cover. `makeFilm(...).hero(t)` gives the hero alone with a see-through background.
+
+## How the mobile phone came to be (phone, 1:56)
+
+- **phone** (a phone with a face walks through eighty years and changes its body seven times): the fifth 3D film and the first about an everyday thing, asked for as "something close to everyone". It ends by asking which phone was your first, a question everyone can answer in a comment.
+- It moves sideways along a road, not up or down like the sea, sky and Earth films, with real shadows. The year and the weight stay on the screen the whole time.
+- Words the voice blurs: "อยู่ไกลกัน" was heard as ใกล้กัน (the opposite), "เร็วกว่า" as เรียกว่า. "อยู่ห่างกัน" and "คิดเร็วเป็นแสนเท่าของ" are clear.
+- Cover: coral, flat type without outlines, the first phone and today's phone on a seesaw.
