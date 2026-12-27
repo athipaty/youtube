@@ -173,7 +173,8 @@ export async function read(path, params, access) {
   return res.json();
 }
 // The newest 50 videos on the owner's channel: [{ id, title, thumb, state: 'scheduled' | 'private' | 'unlisted' | 'public', at: when it will publish, posted: when it became public }]
-export async function channelVideos() {
+// known: ids this browser remembers uploading. Those YouTube no longer has come back as gone.
+export async function channelVideos(known = []) {
   const access = await signIn(READ);
   const channel = (await read('channels', { part: 'snippet,contentDetails', mine: 'true' }, access)).items?.[0];
   if (!channel) throw new Error(REASONS.youtubeSignupRequired);
@@ -181,10 +182,12 @@ export async function channelVideos() {
     .catch((e) => { if (e.status === 404) return {}; throw e; }); // a new channel has no uploads list yet
   const ids = (list.items || []).map((v) => v.contentDetails.videoId);
   const videos = ids.length ? (await read('videos', { part: 'snippet,status', id: ids.join(','), maxResults: '50' }, access)).items : [];
+  const unseen = known.filter((id) => !videos.some((v) => v.id === id)), still = [];
+  for (let i = 0; i < unseen.length; i += 50) still.push(...((await read('videos', { part: 'id', id: unseen.slice(i, i + 50).join(','), maxResults: '50' }, access)).items || []).map((v) => v.id));
   const playlists = (await read('playlists', { part: 'snippet', mine: 'true', maxResults: '50' }, access)).items || [];
   return {
     playlists: playlists.map((l) => ({ id: l.id, title: l.snippet.title })),
-    name: channel.snippet.title, checked: Date.now(),
+    name: channel.snippet.title, checked: Date.now(), gone: unseen.filter((id) => !still.includes(id)),
     videos: videos.map((v) => {
       const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
       return { id: v.id, title: v.snippet.title, description: v.snippet.description, thumb: (v.snippet.thumbnails?.medium || v.snippet.thumbnails?.default)?.url, state: v.status.privacyStatus === 'private' && at ? 'scheduled' : v.status.privacyStatus, at, posted: v.status.privacyStatus === 'public' ? Date.parse(v.snippet.publishedAt) || undefined : undefined };

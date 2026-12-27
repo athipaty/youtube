@@ -9,10 +9,19 @@ import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, 
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const remember = (key, id, at) => { try { localStorage.setItem(KEY, JSON.stringify({ ...uploads(), [key]: { id, at: at?.getTime() } })); } catch { /* storage is full; the link still shows until the page closes */ } };
+const remember = (key, id, at) => { try { localStorage.setItem(KEY, JSON.stringify({ ...uploads(), [key]: { id, at: at?.getTime(), made: Date.now() } })); } catch { /* storage is full; the link still shows until the page closes */ } };
 // cover is false until YouTube has taken the cover. Uploads from older versions do not have it.
 const rememberCover = (key, id, cover) => { try { const all = uploads(), old = saved(key); localStorage.setItem(KEY, JSON.stringify({ ...all, [key]: { ...(old?.id === id ? old : { id }), cover } })); } catch { /* as above */ } };
 const saved = (key) => { const u = key && uploads()[key]; return typeof u === 'string' ? { id: u } : u || null; }; // older entries are only an id
+
+// YouTube can take a moment to list a new video, so one sent in the last ten minutes is not asked about.
+const known = () => Object.keys(uploads()).map(saved).filter((u) => u?.id && !(Date.now() - u.made < 10 * 60e3)).map((u) => u.id);
+// Forgets uploads that were deleted on YouTube, so they can be uploaded and planned again. Their affiliate link went with them.
+function forget(gone, posts) {
+  const all = uploads(), keys = Object.keys(all).filter((k) => gone.includes(saved(k)?.id));
+  localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(all).filter(([k]) => !keys.includes(k)))));
+  return Object.fromEntries(Object.entries(posts).map(([k, p]) => [k, keys.includes(k) && p.affiliate?.youtube ? { ...p, affiliate: { ...p.affiliate, youtube: undefined } } : p]));
+}
 
 const DAY = 864e5, SOON = 15 * 60e3;
 const forInput = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
@@ -52,7 +61,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
-  const [sent, setSent] = useState(() => saved(key)); // { id, at }
+  const [last, setSent] = useState(() => saved(key)), sent = channel?.gone?.includes(last?.id) ? null : last; // { id, at }
   useEffect(() => { if (link) setDescription((d) => withProduct(d, product, link)); }, [link]); // eslint-disable-line react-hooks/exhaustive-deps
   const productStep = (videoId) => products && <ProductStep onId={products.onId} onChoose={(p) => products.onChoose(key, p)} product={product} link={link} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
@@ -195,6 +204,21 @@ const VideoRows = ({ list, coverOf }) => <ul className="yt-list">{list.map((v) =
   </a></li>
 ))}</ul>;
 
+// Facebook tells this app nothing, so a post deleted there stays planned here until the owner says so.
+function LeftOnFacebook({ videos, posts, onPost }) {
+  const [error, setError] = useState('');
+  const left = videos.filter((v) => posts[v.key]?.facebook?.planned > Date.now() && !posts[v.key].facebook.posted && v.youtube?.state !== 'public' && !(v.youtube?.at > Date.now()));
+  if (!left.length) return null;
+  const n = left.length, clear = () => { try { for (const v of left) { onPost(v.key, 'facebook', null); onPost(v.key, 'affiliate', { ...posts[v.key].affiliate, facebook: undefined }); } } catch { setError('This browser could not save it. Its storage may be full or turned off.'); } };
+  return (
+    <div className="ask" role="group" aria-label="Facebook plans">
+      <p>{n === 1 ? '1 video is' : `${n} videos are`} still marked as planned on Facebook, but not scheduled on YouTube. Did you delete {n === 1 ? 'it' : 'them'} on Facebook too?</p>
+      <a className="button" href={PLANNER} target="_blank" rel="noreferrer">Check Facebook</a><button className="primary" onClick={clear}>Yes, remove {n === 1 ? 'it' : `all ${n}`}</button>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
 function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, posts, onPost, products }) {
   const waiting = (channel?.videos || []).filter((v) => v.state === 'private'), planned = channel?.videos.some((v) => v.state === 'scheduled' && v.at > Date.now());
   return (
@@ -204,6 +228,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, 
       {error && <p className="error" role="alert">{error}</p>}
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
+      {channel && ready && !busy && <LeftOnFacebook videos={videos} posts={posts} onPost={onPost} />}
       <p className="note">Swipe sideways for more days. Tap a video for its YouTube, Facebook and affiliate steps.</p>
       {/* Marks are saved under our own video names, so wait for the list that has them. */}
       {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
@@ -273,7 +298,11 @@ export function ReadyVideos() {
   const refresh = async () => {
     let failed = '';
     setChecking(true); setChannelError('');
-    try { keepChannel(await channelVideos()); }
+    try {
+      const now = await channelVideos(known());
+      if (now.gone.length) { const next = forget(now.gone, moved(loadPosts())); savePosts(next); setPosts(next); }
+      keepChannel(now);
+    }
     catch (e) { failed = e.message; setChannelError(failed); }
     setChecking(false); return failed; // the upload form shows it too
   };
