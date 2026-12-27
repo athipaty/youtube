@@ -88,3 +88,9 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - **battery** (what ages a phone battery, told by the battery): the first line accuses the viewer of doing something right now, every fact is a habit they can change today, and the last question is one everybody can answer by looking at their screen. The cover is a dead phone screen.
 - **rice** (one mouthful of rice travels through the body): the first 3D film, made with `ride/`. Taken from a clip the owner liked: one unbroken shot that follows one thing, a clock and a distance that keep counting, a question asked at the start and answered near the end ("where does it stay the longest?"), old facts told as events on the way, and a last picture that joins up with the first so the film loops.
 - **sea** (a dive to the deepest place in the sea): the second 3D film. The surprise at the bottom must not be visible before its sentence, so the bag is kept out of the picture until then. Look through the whole film every 2 seconds, plus every few frames around each big camera move: glitches hide there.
+
+## Longer, not slower (rice and deep-sea films, second version)
+- More length has to come from new facts, one or two short sentences each, never from filler.
+- Each new fact gets its own picture (inset card, animal, title), so the screen keeps changing.
+- A space in the script is a breath. To break a caption without a breath, use `|` instead.
+- Misheard and reworded: เหยื่อ, ซากวาฬ.

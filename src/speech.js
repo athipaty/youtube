@@ -35,6 +35,7 @@ export const COUNTED = 'ลิตร|มิลลิกรัม|หน่วย
 
 export function toSpeech(text) {
   return text
+    .replace(/\|/g, '') // only for the captions
     .replace(/กรุงเทพฯ/g, 'กรุงเทพ')
     .replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0x0e50)
     // Hotlines and phone numbers are read digit by digit. Digits are joined, because the voice

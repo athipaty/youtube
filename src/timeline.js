@@ -51,7 +51,9 @@ const LABEL = /^(?:ข้อ(?:ที่)?)?(?:แรก|หนึ่ง|สอ�
 const startsPoint = (p) => LABEL.test(p.split(' ')[0]);
 
 // The spaces in a Thai script mark natural pauses, so captions break there first.
+// "|" starts a new caption without a pause in the voice.
 export function splitCaptions(text) {
+  if (text.includes('|')) return text.split('|').filter((x) => x.trim()).flatMap(splitCaptions);
   const phrases = [];
   let held = '';
   const parts = text.trim().split(/\s+/), counted = new RegExp(`^(?:${COUNTED}|ที่)`);
