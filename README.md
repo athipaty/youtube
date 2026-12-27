@@ -3,7 +3,7 @@
 Write a Thai script, and the app narrates it, animates it, adds captions and exports a vertical 1080 x 1920 video.
 All animations are drawn by code in `src/scenes.js`. Videos are encoded in the browser (use Chrome or Edge on a computer).
 
-The 3D films (one unbroken shot that follows a thing on its way) are made in `ride/`, outside the app: `body.py` models the see-through body, `ride.js` draws it with three.js, `rice.js` directs the film to the narration (`sea.js` with `sea.py` is the deep-sea film, `sky.js` is the drive to space, `earth.js` is the fall through the Earth, `phone.js` is eighty years of mobile phones, `kit.js` holds the shared tools), and `film.cjs` renders it frame by frame from the dev server.
+The 3D films (one unbroken shot that follows a thing on its way) are made in `ride/`, outside the app: `body.py` models the see-through body, `ride.js` draws it with three.js, `rice.js` directs the film to the narration (`sea.js` with `sea.py` is the deep-sea film, `sky.js` is the drive to space, `earth.js` is the fall through the Earth, `phone.js` is eighty years of mobile phones, `phayao.js` is the map film of Phayao lake on real satellite pictures, prepared by `maps/`, `kit.js` holds the shared tools), and `film.cjs` renders it frame by frame from the dev server.
 The video maker shows only when the app runs on a computer (`npm run dev`). The live app shows finished videos, the schedule and results.
 
 ## Run it on your computer

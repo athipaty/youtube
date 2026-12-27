@@ -117,3 +117,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - It moves sideways along a road, not up or down like the sea, sky and Earth films, with real shadows. The year and the weight stay on the screen the whole time.
 - Words the voice blurs: "อยู่ไกลกัน" was heard as ใกล้กัน (the opposite), "เร็วกว่า" as เรียกว่า. "อยู่ห่างกัน" and "คิดเร็วเป็นแสนเท่าของ" are clear.
 - Cover: coral, flat type without outlines, the first phone and today's phone on a seesaw.
+
+## A temple under Phayao lake (phayao, 1:39)
+
+- **phayao**: the first map film and the first local story, asked for by someone in Phayao. Real satellite pictures (Copernicus Sentinel-2, free, also for commercial use) lie over real heights; the camera goes from all of Thailand down to the lake, and real photographs appear on white cards.
+- Photographs come only from Wikimedia Commons with a licence that allows commercial use. They are shown whole, with the owner's name on the card and in the description. These are CC BY-SA, so credit must never be removed.
+- Everything that is a drawing (the land before 1941, the temple under water, the inscription) carries the label "ภาพจำลอง".
+- No words across the Buddha image or the umbrella above it.
+- It ends on the nine districts and asks which one the viewer lives in.
+- To make another place: change the tile names and the centre in `ride/maps/`.
