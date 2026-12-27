@@ -126,3 +126,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - No words across the Buddha image or the umbrella above it.
 - It ends on the nine districts and asks which one the viewer lives in.
 - To make another place: change the tile names and the centre in `ride/maps/`.
+
+## Phayao was once a kingdom (phayao2, 1:27)
+
+- **phayao2**: the second map film, on an old-paper map: a kingdom grows, gives land away, falls, empties for 56 years and comes home. The paper look is one number (`U.paper` in `ride/map.js`).
+- New map stories start from `makeMap` in `ride/map.js`; only the camera, the borders and the names are new.
+- Borders come from today's districts and are labelled "เขตแดนโดยประมาณ". A legend is spoken as a legend ("ตำนานเล่าว่า").
+- Name tags near the top hide under the title: put the tag below its point, or aim the camera further north.
+- The recorder says "พ่อขุนงำเมือง" more clearly than "พญางำเมือง".
+- It ends with three things to be proud of, shown on the map, so there is an easy answer to write.
