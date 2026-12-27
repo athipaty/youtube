@@ -126,7 +126,7 @@ export default function App() {
   // Any edit stops playback and makes the last export out of date.
   useEffect(() => { stop(); mix.current = null; latest.current = null; setResult(null); const t = Math.min(timeRef.current, timeline.duration); timeRef.current = t; setTime(t); }, [timeline, stop]);
   useEffect(() => () => { if (result) URL.revokeObjectURL(result.url); }, [result]);
-  useEffect(() => { document.fonts.load('700 90px Kanit', 'กA').then(() => paint(timeRef.current)); }, [paint]);
+  useEffect(() => { Promise.all([document.fonts.load('700 90px Kanit', 'กA'), document.fonts.load('700 90px Mali', 'กา')]).then(() => paint(timeRef.current)); }, [paint]);
 
   useEffect(() => {
     if (!playing) return;

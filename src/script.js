@@ -56,6 +56,8 @@ export const CHARACTERS = {
   ลุงข้างบ้าน: 'th-TH-Chirp3-HD-Algieba',
   ยายละม่อม: 'th-TH-Chirp3-HD-Gacrux',
   น้องกล้า: 'th-TH-Chirp3-HD-Leda',
+  พ่อแดน: 'th-TH-Chirp3-HD-Alnilam',
+  น้องหวาน: 'th-TH-Chirp3-HD-Laomedeia',
   ขู่: 'th-TH-Chirp3-HD-Algenib',
 };
 

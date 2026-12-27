@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource/kanit/400.css';
 import '@fontsource/kanit/500.css';
 import '@fontsource/kanit/700.css';
+import '@fontsource/mali/thai-700.css';
 import './index.css';
 import { ReadyVideos } from './Upload.jsx';
 
