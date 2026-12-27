@@ -120,7 +120,7 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 
 ## A temple under Phayao lake (phayao, 1:39)
 
-- **phayao**: the first map film and the first local story, asked for by someone in Phayao. Real satellite pictures (Copernicus Sentinel-2, free, also for commercial use) lie over real heights; the camera goes from all of Thailand down to the lake, and real photographs appear on white cards.
+- **phayao**: the first map film and the first local story, asked for as a local story. Real satellite pictures (Copernicus Sentinel-2, free, also for commercial use) lie over real heights; the camera goes from all of Thailand down to the lake, and real photographs appear on white cards.
 - Photographs come only from Wikimedia Commons with a licence that allows commercial use. They are shown whole, with the owner's name on the card and in the description. These are CC BY-SA, so credit must never be removed.
 - Everything that is a drawing (the land before 1941, the temple under water, the inscription) carries the label "ภาพจำลอง".
 - No words across the Buddha image or the umbrella above it.
@@ -136,10 +136,13 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The recorder says "พ่อขุนงำเมือง" more clearly than "พญางำเมือง".
 - It ends with three things to be proud of, shown on the map, so there is an easy answer to write.
 
-## Phayao had dinosaurs (phayao3, 1:17)
+## Phayao had dinosaurs (phayao3, 1:26)
 
 - **phayao3**: the third map film. Villagers looking for mushrooms find bones; then the hill turns back into a river plain with the animals alive. A second find in the same district (an ape tooth) keeps the second half moving.
 - `makeMap(..., patch)` takes one more close map (`ride/maps/muan.py` makes it); `U.flat` turns it into an old green plain and back into hills.
 - Compare size with something everyone knows (a city bus), with both rulers on screen.
 - Sources disagree about the age, so the film only says "more than a hundred million years".
 - Wikimedia text search returned nothing for days like this one: ask by category instead (`Category:...`), slowly.
+- The first voice of phayao3 sounded off. Two things helped: whole sentences with linking words (แล้ว, เลย, ก็) in place of clipped phrases, and choosing the narrator by how clearly short and long vowels differ (time ไดโนเสาร์ against ดายโนสาว, พะเยา against พะยาว). Alnilam, at 1.1.
+- Check where each take stops against where the script breathes, not only which words are heard.
+- The recognizer spells ไดโนเสาร์ and พะเยา wrongly for every voice, so it cannot judge those two words.
