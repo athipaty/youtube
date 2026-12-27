@@ -25,6 +25,16 @@ function noise(ctx, out, { at, length, level, type = 'bandpass', from, to = from
   s.connect(f).connect(g).connect(out); s.start(at); s.stop(at + length);
 }
 
+// A mosquito's whine, gliding from one note to another.
+function buzz(ctx, out, at, length, level, from, to) {
+  if (length <= 0.1) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 2600;
+  o.frequency.setValueAtTime(hz(from), at); o.frequency.exponentialRampToValueAtTime(hz(to), at + length);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + 0.05); g.gain.linearRampToValueAtTime(0, at + length);
+  o.connect(f).connect(g).connect(out); o.start(at); o.stop(at + length);
+}
+
 export function addMusic(ctx, destination, timeline) {
   const { items, duration } = timeline;
   const bus = ctx.createGain(), tone = ctx.createBiquadFilter(), echo = ctx.createDelay(1), feedback = ctx.createGain(), wet = ctx.createGain();
@@ -84,6 +94,12 @@ const EFFECTS = {
   ckSink: (c, o, at, len) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + len * (0.46 + i * 0.024), midi: 72 + i * 2, length: 0.08, level: 0.06, type: 'square' }); },
   ckHeat: (c, o, at, len) => noise(c, o, { at: at + len * 0.36, length: len * 0.6, level: 0.09, from: 4200, to: 5200, q: 0.8 }),
   ckDo: (c, o, at, len) => noise(c, o, { at: at + len * 0.29, length: 0.3, level: 0.14, type: 'lowpass', from: 900, to: 250, q: 1 }),
+  mqHook: (c, o, at, len) => { buzz(c, o, at, 0.75, 0.05, 74, 86); buzz(c, o, at + 0.8, len - 1.2, 0.007, 83, 82); },
+  mqBreath: (c, o, at, len) => { buzz(c, o, at, len - 0.3, 0.007, 81, 83); for (let d = 0.4; d < len - 1; d += 1.8) noise(c, o, { at: at + d, length: 0.9, level: 0.035, type: 'lowpass', from: 900, to: 400, q: 0.7, attack: 0.3 }); },
+  mqEggs: (c, o, at, len) => { for (let i = 0; i < 12; i++) note(c, o, { at: at + len * (0.8 + i * 0.012), midi: 74 + i, length: 0.06, level: 0.04, type: 'triangle' }); },
+  mqWater: (c, o, at, len) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + len * (0.61 + i * 0.03), midi: 72 + i * 2, length: 0.09, level: 0.05, type: 'square' }); },
+  mqStop: (c, o, at, len) => { noise(c, o, { at: at + len * 0.22, length: 0.7, level: 0.1, from: 1600, to: 600, q: 0.8 }); noise(c, o, { at: at + len * 0.53, length: 0.35, level: 0.07, from: 5200, to: 6200, q: 1 }); noise(c, o, { at: at + len * 0.68, length: len * 0.3, level: 0.06, type: 'lowpass', from: 500, to: 700, q: 0.8, attack: 0.3 }); },
+  mqEnd: (c, o, at, len) => buzz(c, o, at, len - 0.2, 0.007, 82, 84),
   crHook: (c, o, at, len) => [0.72, 0.78, 0.84].forEach((d) => noise(c, o, { at: at + len * d, length: 0.09, level: 0.1, from: 900, to: 300, q: 1 })),
   crFly: (c, o, at, len) => { noise(c, o, { at: at + len * 0.52, length: 0.4, level: 0.2, from: 500, to: 70, q: 0.7 }); noise(c, o, { at: at + len * 0.72, length: 0.5, level: 0.24, from: 900, to: 80, q: 0.7 }); },
   crBike: (c, o, at, len) => { [0, 0.22].forEach((d) => horn(c, o, at + len * 0.24 + d, 0.16, 0.05)); noise(c, o, { at: at + len * 0.77, length: len * 0.12, level: 0.09, from: 1500, to: 2300, q: 7 }); },
