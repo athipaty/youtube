@@ -267,7 +267,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
           <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')}
             file={video.file} onFacebook={posts[video.id]?.facebook ? undefined : (x, linked) => { onPost(video.id, 'facebook', x); if (linked) onPost(video.id, 'affiliate', { youtube: Date.now(), ...marks, facebook: Date.now() }); }} />
           <Places video={{ key: video.id, youtube: now, made: video, link: video.link }} posts={posts} onPost={onPost} />
-          <PostYourself video={video} getVideo={getVideo} />
+          <PostYourself video={video} onFacebook={!!posts[video.id]?.facebook?.id} getVideo={getVideo} />
         </div>
       )}
     </li>

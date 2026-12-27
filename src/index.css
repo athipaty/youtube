@@ -77,6 +77,7 @@ img.thumb { object-fit: cover; }
 .post-yourself h3 { margin: 0; font-size: 18px; }
 .post-yourself h3, .post-yourself p { grid-column: 1 / -1; }
 .post-yourself button { padding-inline: 6px; }
+.tag-steps { grid-column: 1 / -1; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; } .tag-steps summary { min-height: 44px; line-height: 44px; cursor: pointer; } .tag-steps ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; color: var(--soft); font-size: 14px; } .tag-steps ol a { color: inherit; } .tag-steps .big { margin-bottom: 12px; }
 .done { margin: 0; padding: 10px 12px; border-radius: 8px; background: #1c4a3c; }
 .product { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 .product > p { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; } .product > p b { font-weight: 500; color: var(--soft); } .name-buttons { display: flex; gap: 12px; align-items: center; margin-left: auto; } .ready-section .name-buttons button { min-height: 40px; min-width: 76px; padding: 6px 12px; } .ready-section .name-buttons .quiet { min-width: 0; padding-inline: 0; }

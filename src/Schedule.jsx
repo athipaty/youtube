@@ -46,7 +46,7 @@ export const percentDone = (v, posts) => Math.round(doneSteps(v, posts) / STEPS 
 export const Percent = ({ value, children }) => <span className={`percent${value === 100 ? ' all' : ''}`} style={{ '--done': `${value}%` }}><span>{children || `${value}%`}</span></span>;
 
 // Everything for posting one video in one place, top to bottom: copy and save, the two dates, Save.
-function Editor({ name, own, made = own, now, suggested, onSave, onClose, onSent }) {
+function Editor({ name, own, onFacebook, made = own, now, suggested, onSave, onClose, onSent }) {
   const [planned, setPlanned] = useState(now ? now.planned ? forInput(now.planned) : '' : forInput(suggested)), [posted, setPosted] = useState(now?.posted ? forInput(now.posted) : '');
   const [error, setError] = useState('');
   const time = (x) => (x ? new Date(x).getTime() : undefined), typed = time(posted);
@@ -62,7 +62,7 @@ function Editor({ name, own, made = own, now, suggested, onSave, onClose, onSent
   return (
     <div className="place-edit">
       <h4>{name}</h4>
-      {own && <PostYourself video={own} />}
+      {own && <PostYourself video={own} onFacebook={onFacebook} />}
       <label>Schedule date<span><input type="datetime-local" value={planned} onChange={(e) => setPlanned(e.target.value)} /><button disabled={!planned} onClick={() => setPlanned('')}>Clear</button></span></label>
       <label>Upload date, once it is posted<span><input type="datetime-local" value={posted} onChange={(e) => setPosted(e.target.value)} />
         {posted ? <button onClick={() => setPosted('')}>Clear</button> : <button onClick={() => setPosted(forInput(Date.now()))}>Now</button>}</span></label>
@@ -108,7 +108,7 @@ export function Places({ video, posts, onPost, day, products }) {
       );
     })}
     </ul>
-    {open && <Editor key={open} name={name} made={video.made} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
+    {open && <Editor key={open} name={name} onFacebook={!!posts[video.key]?.facebook?.id} made={video.made} own={video.own || (video.youtube && { id: video.key, title: video.title, description: video.description })} now={dates(posts[video.key]?.[open])} suggested={video.youtube?.at > Date.now() ? video.youtube.at : next}
       onSave={(x) => onPost(video.key, open, x && { ...x, id: posts[video.key]?.[open]?.id })}
       onSent={open === 'facebook' ? (x, linked) => { onPost(video.key, 'facebook', x); if (linked) onPost(video.key, 'affiliate', { ...marks, facebook: Date.now() }); } : undefined} onClose={() => setOpen('')} />}
   </>);
