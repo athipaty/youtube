@@ -25,6 +25,16 @@ function noise(ctx, out, { at, length, level, type = 'bandpass', from, to = from
   s.connect(f).connect(g).connect(out); s.start(at); s.stop(at + length);
 }
 
+// A cartoon yawn: a breathy voice that rises, then slides down.
+function yawnSound(ctx, out, at, length, level, up = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  o.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 1100;
+  o.frequency.setValueAtTime(hz(52 + up), at); o.frequency.exponentialRampToValueAtTime(hz(60 + up), at + length * 0.35); o.frequency.exponentialRampToValueAtTime(hz(45 + up), at + length);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(level, at + length * 0.2); g.gain.linearRampToValueAtTime(0, at + length);
+  o.connect(f).connect(g).connect(out); o.start(at); o.stop(at + length);
+  noise(ctx, out, { at, length, level: level * 0.5, type: 'bandpass', from: 700, to: 1300, q: 1.2, attack: length * 0.2 });
+}
+
 // A mosquito's whine, gliding from one note to another.
 function buzz(ctx, out, at, length, level, from, to) {
   if (length <= 0.1) return;
@@ -94,6 +104,13 @@ const EFFECTS = {
   ckSink: (c, o, at, len) => { for (let i = 0; i < 6; i++) note(c, o, { at: at + len * (0.46 + i * 0.024), midi: 72 + i * 2, length: 0.08, level: 0.06, type: 'square' }); },
   ckHeat: (c, o, at, len) => noise(c, o, { at: at + len * 0.36, length: len * 0.6, level: 0.09, from: 4200, to: 5200, q: 0.8 }),
   ckDo: (c, o, at, len) => noise(c, o, { at: at + len * 0.29, length: 0.3, level: 0.14, type: 'lowpass', from: 900, to: 250, q: 1 }),
+  ywHook: (c, o, at) => { yawnSound(c, o, at, 1.1, 0.1); noise(c, o, { at: at + 0.75, length: 0.4, level: 0.08, from: 500, to: 1800, q: 1 }); },
+  ywHop: (c, o, at, len) => { for (let i = 0; i < 4; i++) { const d = at + (len * (i + 0.95)) / 4.6; note(c, o, { at: d, midi: 67 + i * 3, length: 0.14, level: 0.08, type: 'triangle' }); note(c, o, { at: d + 0.07, midi: 72 + i * 3, length: 0.14, level: 0.06, type: 'triangle' }); } },
+  ywLab: (c, o, at, len) => { for (let i = 0; i < 4; i++) note(c, o, { at: at + len * (0.55 + i * 0.07), midi: 72 + i * 2, length: 0.16, level: 0.08, type: 'triangle' }); },
+  ywDog: (c, o, at, len) => { yawnSound(c, o, at + len * 0.44, 0.7, 0.045, 12); yawnSound(c, o, at + len * 0.86, 0.6, 0.045, 12); },
+  ywBrain: (c, o, at, len) => { note(c, o, { at: at + len * 0.52, midi: 46, length: 0.4, level: 0.13, type: 'sawtooth', cutoff: 900 }); noise(c, o, { at: at + len * 0.66, length: len * 0.28, level: 0.04, type: 'lowpass', from: 700, to: 1500, q: 0.8, attack: 0.4 }); },
+  ywDrive: (c, o, at, len) => { noise(c, o, { at, length: len * 0.5, level: 0.06, type: 'lowpass', from: 260, to: 200, q: 0.8, attack: 0.2 }); for (const d of [0.28, 0.32]) note(c, o, { at: at + len * d, midi: 69, length: 0.18, level: 0.08, type: 'square', cutoff: 1500 }); },
+  ywEnd: (c, o, at, len) => { for (let i = 0; i < 4; i++) note(c, o, { at: at + len * (0.32 + i * 0.125), midi: 67 + i * 4, length: 0.16, level: 0.08, type: 'triangle' }); },
   mqHook: (c, o, at, len) => { buzz(c, o, at, 0.75, 0.05, 74, 86); buzz(c, o, at + 0.8, len - 1.2, 0.007, 83, 82); },
   mqBreath: (c, o, at, len) => { buzz(c, o, at, len - 0.3, 0.007, 81, 83); for (let d = 0.4; d < len - 1; d += 1.8) noise(c, o, { at: at + d, length: 0.9, level: 0.035, type: 'lowpass', from: 900, to: 400, q: 0.7, attack: 0.3 }); },
   mqEggs: (c, o, at, len) => { for (let i = 0; i < 12; i++) note(c, o, { at: at + len * (0.8 + i * 0.012), midi: 74 + i, length: 0.06, level: 0.04, type: 'triangle' }); },
