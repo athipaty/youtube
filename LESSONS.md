@@ -136,7 +136,7 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The recorder says "พ่อขุนงำเมือง" more clearly than "พญางำเมือง".
 - It ends with three things to be proud of, shown on the map, so there is an easy answer to write.
 
-## Phayao had dinosaurs (phayao3)
+## Phayao had dinosaurs (phayao3, 1:17)
 
 - **phayao3**: the third map film. Villagers looking for mushrooms find bones; then the hill turns back into a river plain with the animals alive. A second find in the same district (an ape tooth) keeps the second half moving.
 - `makeMap(..., patch)` takes one more close map (`ride/maps/muan.py` makes it); `U.flat` turns it into an old green plain and back into hills.
