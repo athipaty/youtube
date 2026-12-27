@@ -1,2 +1,3 @@
 .voice/
 .frames/
+__pycache__/

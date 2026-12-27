@@ -84,6 +84,7 @@ const horn = (c, o, at, length = 0.3, level = 0.07) => [65, 69].forEach((midi) =
 // A slow snore, and a short bark.
 const snoreAt = (c, o, at, level = 0.1) => { noise(c, o, { at, length: 0.9, level, type: 'lowpass', from: 260, to: 620, q: 5, attack: 0.35 }); note(c, o, { at, midi: 33, length: 0.75, level: level * 0.7, type: 'sawtooth', attack: 0.3, cutoff: 300 }); noise(c, o, { at: at + 1, length: 0.7, level: level * 0.35, from: 1500, to: 800, q: 1.5, attack: 0.15 }); };
 const barkAt = (c, o, at, level = 0.16) => { noise(c, o, { at, length: 0.16, level, from: 900, to: 420, q: 2 }); note(c, o, { at, midi: 57, length: 0.1, level: level * 0.6, type: 'sawtooth', attack: 0.01, cutoff: 1300 }); note(c, o, { at: at + 0.06, midi: 50, length: 0.12, level: level * 0.5, type: 'sawtooth', cutoff: 900 }); };
+const seBubbles = (c, o, at, length) => { for (let d = 0, i = 0; d < length; d += 0.13 + ((i * 7) % 5) * 0.05, i++) note(c, o, { at: at + d, midi: 66 + ((i * 11) % 17), length: 0.08, level: 0.035 }); };
 const EFFECTS = {
   tnHook: (c, o, at) => { snoreAt(c, o, at + 0.05, 0.13); },
   tnGrill: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.025, type: 'highpass', from: 4200, attack: 0.3 }),
@@ -112,6 +113,15 @@ const EFFECTS = {
   riColon: (c, o, at) => { [64, 67, 72, 76].forEach((m, i) => note(c, o, { at: at + 0.15 + i * 0.1, midi: m, length: 0.4, level: 0.1, type: 'triangle' })); },
   riAll: (c, o, at, len) => { noise(c, o, { at, length: 1.2, level: 0.09, from: 300, to: 2600, q: 0.8, attack: 0.5 }); for (let i = 0; i < 4; i++) note(c, o, { at: at + len * 0.45 + i * 0.22, midi: 74 + i * 3, length: 0.3, level: 0.08, type: 'triangle' }); },
   riEnd: (c, o, at) => noise(c, o, { at: at + 0.6, length: 1.3, level: 0.08, from: 2400, to: 400, q: 0.8, attack: 0.5 }),
+  seTop: (c, o, at, len) => { splashAt(c, o, at + len * 0.36); seBubbles(c, o, at + len * 0.5, len * 0.45); },
+  seSun: (c, o, at, len) => seBubbles(c, o, at + 0.3, len - 0.5),
+  seWhale: (c, o, at, len) => { for (const [d, a, b] of [[0.36, 90, 210], [0.68, 190, 80]]) noise(c, o, { at: at + len * d, length: 1.7, level: 0.12, from: a * 2, to: b * 2, q: 14, attack: 0.5 }); },
+  seGlow: (c, o, at, len) => { for (let i = 0; i < 9; i++) note(c, o, { at: at + 0.3 + i * (len - 0.8) / 9, midi: 76 + [0, 7, 3, 10, 5, 12][i % 6], length: 0.9, level: 0.035, attack: 0.08 }); },
+  seShip: (c, o, at, len) => { note(c, o, { at: at + len * 0.3, midi: 34, length: 2.2, level: 0.14, attack: 0.3 }); noise(c, o, { at: at + len * 0.32, length: 1.5, level: 0.07, from: 300, to: 180, q: 9, attack: 0.4 }); },
+  sePress: (c, o, at, len) => { for (let i = 0; i < 5; i++) note(c, o, { at: at + 0.3 + i * 0.42, midi: 40 - i, length: 0.3, level: 0.13 }); noise(c, o, { at: at + len * 0.48, length: 0.3, level: 0.16, type: 'lowpass', from: 1200, to: 160, q: 0.8 }); },
+  sePeak: (c, o, at) => noise(c, o, { at, length: 1.5, level: 0.09, from: 300, to: 2400, q: 0.8, attack: 0.6 }),
+  seFloor: (c, o, at, len) => { noise(c, o, { at: at + 0.4, length: 0.8, level: 0.14, type: 'lowpass', from: 700, to: 120, q: 0.8 }); [57, 60, 64, 69].forEach((m, i) => note(c, o, { at: at + len * 0.72 + i * 0.09, midi: m, length: 0.6, level: 0.09, type: 'triangle' })); },
+  seEnd: (c, o, at, len) => { noise(c, o, { at: at + 0.5, length: len - 0.6, level: 0.08, from: 300, to: 2600, q: 0.8, attack: 0.9 }); seBubbles(c, o, at + 0.5, len - 0.7); },
   baHook: (c, o, at, len) => { noise(c, o, { at, length: 0.6, level: 0.12, from: 400, to: 2600, q: 0.8 }); for (const d of [0, 0.12]) note(c, o, { at: at + 0.1 + d, midi: 81, length: 0.12, level: 0.08, type: 'square', cutoff: 2400 }); for (let i = 0; i < 4; i++) note(c, o, { at: at + len * 0.5 + i * 0.12, midi: 72 - i * 4, length: 0.2, level: 0.09, type: 'triangle' }); },
   baHeat: (c, o, at, len) => { noise(c, o, { at: at + len * 0.1, length: len * 0.5, level: 0.045, from: 3000, to: 5200, q: 1, attack: 0.6 }); note(c, o, { at: at + len * 0.68, midi: 50, length: 0.4, level: 0.12, type: 'sawtooth', cutoff: 900 }); },
   baTest: (c, o, at, len) => { for (let i = 0; i < 12; i++) note(c, o, { at: at + len * (0.54 + i * 0.027), midi: 79 - i, length: 0.06, level: 0.05, type: 'triangle' }); },
