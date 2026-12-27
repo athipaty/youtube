@@ -33,7 +33,7 @@ function withDates(channel) {
 }
 
 // The owner publishes at these hours, on the clock of the phone or computer in use. The next video takes the first one after the last video planned.
-const HOURS = [7, 13, 19];
+const HOURS = [6, 11, 16, 20];
 function nextTime() {
   const real = lastChannel()?.videos || [];
   const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
@@ -204,7 +204,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, 
       {error && <p className="error" role="alert">{error}</p>}
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
-      <p className="note">Tap Facebook or TikTok to post a video there and save its dates.</p>
+      <p className="note">Tap Facebook to post a video there and save its dates.</p>
       {/* Marks are saved under our own video names, so wait for the list that has them. */}
       {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
       {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}

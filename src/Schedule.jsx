@@ -4,15 +4,15 @@ import { AllProducts, ProductStep } from './Product.jsx';
 import { SendToFacebook } from './Facebook.jsx';
 import { readyFile, studioUrl } from './youtube.js';
 
-// YouTube is read from the channel. Facebook and TikTok do not tell this app anything, so the owner notes those posts here
-// and this browser remembers them: { [video]: { facebook: { planned, posted }, tiktok: { planned, posted }, affiliate: { youtube, facebook, tiktok } } }.
+// YouTube is read from the channel. Facebook does not tell this app anything, so the owner notes those posts here
+// and this browser remembers them: { [video]: { facebook: { planned, posted }, affiliate: { youtube, facebook } } }.
 const KEY = 'other-posts';
 export const loadPosts = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 // The first version kept one time and what it meant.
 const dates = (x) => (x?.kind ? { [x.kind === 'posted' ? 'posted' : 'planned']: x.at } : x);
 export const savePosts = (posts) => localStorage.setItem(KEY, JSON.stringify(posts));
 
-const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook'], ['tiktok', 'TikTok']];
+const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook']];
 const PAST = 'schedule-past'; // whether the previous days are open
 const BACK = 2, AHEAD = 14, HOUR = 36e5;
 export const dayKey = (d) => new Date(d).toDateString();
@@ -33,7 +33,7 @@ function standing(place, x) {
 }
 const standings = (v, posts) => PLACES.map(([place]) => standing(place, place === 'youtube' ? v.youtube : dates(posts[v.key]?.[place])));
 
-// How much of a video's work is done: posted in three places and its affiliate link added in three places.
+// How much of a video's work is done: posted in both places and its affiliate link added in both.
 // A scheduled YouTube video counts, because it goes public by itself.
 const STEPS = PLACES.length * 2;
 const doneSteps = (v, posts) => standings(v, posts).filter((s, i) => s.tone === 'posted' || (PLACES[i][0] === 'youtube' && s.tone === 'scheduled')).length + PLACES.filter(([p]) => posts[v.key]?.affiliate?.[p]).length;
@@ -127,7 +127,7 @@ export function Schedule({ videos, posts, onPost, products }) {
   const timed = videos.map((v) => { const on = standings(v, posts); return { v, on, at: on[0].at || Math.min(...on.filter((s) => s.at).map((s) => s.at)) }; })
     .filter(({ at }) => Number.isFinite(at)).sort((a, b) => a.at - b.at);
   const end = new Date(days.at(-1)).setHours(24, 0, 0, 0), later = timed.filter(({ at }) => at >= end);
-  // Older than the list, but Facebook or TikTok is still waiting.
+  // Older than the list, but Facebook is still waiting.
   const older = timed.filter(({ on, at }) => at < days[0] && on.some((s) => s.tone === 'late' || s.tone === 'scheduled'));
   const without = videos.filter((v) => v.youtube && v.product && !posts[v.key]?.affiliate?.youtube).sort((a, b) => (b.youtube.at || b.youtube.posted || 0) - (a.youtube.at || a.youtube.posted || 0));
   const added = (key) => onPost(key, 'affiliate', { ...posts[key]?.affiliate, youtube: Date.now() });
