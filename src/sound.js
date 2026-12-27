@@ -86,6 +86,17 @@ const snoreAt = (c, o, at, level = 0.1) => { noise(c, o, { at, length: 0.9, leve
 const barkAt = (c, o, at, level = 0.16) => { noise(c, o, { at, length: 0.16, level, from: 900, to: 420, q: 2 }); note(c, o, { at, midi: 57, length: 0.1, level: level * 0.6, type: 'sawtooth', attack: 0.01, cutoff: 1300 }); note(c, o, { at: at + 0.06, midi: 50, length: 0.12, level: level * 0.5, type: 'sawtooth', cutoff: 900 }); };
 const seBubbles = (c, o, at, length) => { for (let d = 0, i = 0; d < length; d += 0.13 + ((i * 7) % 5) * 0.05, i++) note(c, o, { at: at + d, midi: 66 + ((i * 11) % 17), length: 0.08, level: 0.035 }); };
 const EFFECTS = {
+  ctHook: (c, o, at, len) => { note(c, o, { at: at + len * 0.13, midi: 64, length: 0.25, level: 0.08, type: 'triangle' }); noise(c, o, { at: at + len * 0.17, length: 1.3, level: 0.12, from: 3400, to: 500, q: 1.2, attack: 0.15 }); },
+  ctMine: (c, o, at, len) => [0.36, 0.44, 0.52, 0.72, 0.8].forEach((d, i) => note(c, o, { at: at + len * d, midi: 96 + (i % 2) * 3, length: 0.09, level: 0.035 })),
+  ctDrill: (c, o, at) => noise(c, o, { at: at + 0.6, length: 1.6, level: 0.05, from: 1900, to: 2300, q: 5, attack: 0.3 }),
+  ctDiamond: (c, o, at) => [88, 91, 95, 100].forEach((midi, i) => note(c, o, { at: at + 0.5 + i * 0.13, midi, length: 0.35, level: 0.035 })),
+  ctMantle: (c, o, at, len) => noise(c, o, { at: at + len * 0.89, length: len * 0.1, level: 0.1, type: 'lowpass', from: 420, to: 260, q: 1, attack: 0.1 }),
+  ctOuter: (c, o, at, len) => { noise(c, o, { at: at + 0.3, length: 1.3, level: 0.09, from: 600, to: 1500, q: 1.2, attack: 0.3 }); seBubbles(c, o, at + len * 0.26, 1.6); },
+  ctGold: (c, o, at) => [84, 88, 91, 96].forEach((midi, i) => note(c, o, { at: at + 0.25 + i * 0.08, midi, length: 0.25, level: 0.045 })),
+  ctInner: (c, o, at) => noise(c, o, { at: at + 0.2, length: 1.2, level: 0.08, from: 1500, to: 600, q: 1.2, attack: 0.2 }),
+  ctCentre: (c, o, at, len) => { [72, 76, 79, 83].forEach((midi, i) => note(c, o, { at: at + 0.5 + i * 0.16, midi, length: 0.7, level: 0.045 })); noise(c, o, { at: at + len * 0.8, length: len * 0.2, level: 0.09, from: 500, to: 3200, q: 1.2, attack: 0.5 }); },
+  ctRise: (c, o, at, len) => { noise(c, o, { at: at + 0.1, length: 1.6, level: 0.09, from: 3000, to: 900, q: 1, attack: 0.2 }); splashAt(c, o, at + len * 0.44); },
+  ctEnd: (c, o, at, len) => { noise(c, o, { at: at + len * 0.12, length: 1.1, level: 0.09, from: 3000, to: 600, q: 1.2, attack: 0.15 }); [79, 84].forEach((midi, i) => note(c, o, { at: at + len * 0.9 + i * 0.14, midi, length: 0.45, level: 0.045 })); },
   spHook: (c, o, at) => { noise(c, o, { at: at + 1.3, length: 1.1, level: 0.12, from: 500, to: 3600, q: 1.4, attack: 0.2 }); horn(c, o, at + 0.05, 0.12, 0.04); horn(c, o, at + 0.24, 0.16, 0.04); },
   spCity: (c, o, at) => noise(c, o, { at: at + 0.1, length: 1.4, level: 0.06, from: 900, to: 3200, q: 1, attack: 0.4 }),
   spCloud: (c, o, at) => noise(c, o, { at: at + 0.3, length: 1.2, level: 0.05, from: 2600, to: 1400, q: 0.7, attack: 0.5 }),

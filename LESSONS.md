@@ -103,3 +103,10 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The whole model is built from three.js shapes in `ride/sky.js`; no model files.
 - The cover is split in two, street and space, with coloured labels, so it does not look like the others.
 - Reworded because the listening check kept mishearing them: ดาวตกลุกไหม้, บางเม็ดเท่าเม็ดทราย, คนที่ลอยอยู่.
+
+## Fall through the Earth (earth, 1:47)
+
+- **earth** (a durian in a miner's helmet jumps into a hole through the Earth and comes out near Peru): the fourth 3D film. The question from the first line (straight through, or stuck in the middle?) is answered at the centre.
+- The wall of the hole is one shader that knows every layer; the layers change exactly where the narration names them, because their places are worked out from the speed curve.
+- Words the voice blurs: ค้าง sounds like ข้าง and เพชร like เผ็ด at the start of a phrase. "ติดอยู่ตรงกลาง", "หยุดอยู่ตรงนี้" and "บ้านเกิดของเพชร" are clear.
+- Cover: a flat cut-open Earth on bright yellow with only the hero in 3D, unlike the dark sea cover and the split sky cover. `makeFilm(...).hero(t)` gives the hero alone with a see-through background.
