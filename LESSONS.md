@@ -96,3 +96,10 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Misheard and reworded: เหยื่อ, ซากวาฬ.
 - No low groaning sound effect under a voice line: the owner heard the Titanic line as broken. Fixed with a plain swoosh and a line without a pause in the middle.
 - ไททานิค ends like เทคนิค (high, short). The voice always says it low, however it is spelled, so the line in `ride/titanic-line.wav` has its last syllable taken from the same voice saying เทคนิค.
+
+## Drive to space (sky, 2:06)
+
+- **sky** (a tuk-tuk drives straight up to the space station): the third 3D film, and the one with the most facts, 13 stops. One question from the start (why do people float when gravity still pulls?) is answered only at the end.
+- The whole model is built from three.js shapes in `ride/sky.js`; no model files.
+- The cover is split in two, street and space, with coloured labels, so it does not look like the others.
+- Reworded because the listening check kept mishearing them: ดาวตกลุกไหม้, บางเม็ดเท่าเม็ดทราย, คนที่ลอยอยู่.

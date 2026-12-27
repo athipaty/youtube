@@ -86,6 +86,19 @@ const snoreAt = (c, o, at, level = 0.1) => { noise(c, o, { at, length: 0.9, leve
 const barkAt = (c, o, at, level = 0.16) => { noise(c, o, { at, length: 0.16, level, from: 900, to: 420, q: 2 }); note(c, o, { at, midi: 57, length: 0.1, level: level * 0.6, type: 'sawtooth', attack: 0.01, cutoff: 1300 }); note(c, o, { at: at + 0.06, midi: 50, length: 0.12, level: level * 0.5, type: 'sawtooth', cutoff: 900 }); };
 const seBubbles = (c, o, at, length) => { for (let d = 0, i = 0; d < length; d += 0.13 + ((i * 7) % 5) * 0.05, i++) note(c, o, { at: at + d, midi: 66 + ((i * 11) % 17), length: 0.08, level: 0.035 }); };
 const EFFECTS = {
+  spHook: (c, o, at) => { noise(c, o, { at: at + 1.3, length: 1.1, level: 0.12, from: 500, to: 3600, q: 1.4, attack: 0.2 }); horn(c, o, at + 0.05, 0.12, 0.04); horn(c, o, at + 0.24, 0.16, 0.04); },
+  spCity: (c, o, at) => noise(c, o, { at: at + 0.1, length: 1.4, level: 0.06, from: 900, to: 3200, q: 1, attack: 0.4 }),
+  spCloud: (c, o, at) => noise(c, o, { at: at + 0.3, length: 1.2, level: 0.05, from: 2600, to: 1400, q: 0.7, attack: 0.5 }),
+  spPlane: (c, o, at) => { noise(c, o, { at: at + 0.1, length: 2.2, level: 0.05, from: 700, to: 1500, q: 0.8, attack: 0.9 }); [0, 0.22].forEach((d, i) => note(c, o, { at: at + 1.6 + d, midi: i ? 72 : 76, length: 0.3, level: 0.05 })); },
+  spAir: (c, o, at) => { for (let i = 0; i < 10; i++) note(c, o, { at: at + 1.5 + i * 0.07, midi: 70 + i, length: 0.07, level: 0.035 }); },
+  spBoil: (c, o, at) => seBubbles(c, o, at + 0.8, 4),
+  spOzone: (c, o, at) => { for (let i = 0; i < 7; i++) note(c, o, { at: at + 0.3 + i * 0.4, midi: 88 - (i % 3) * 3, length: 0.14, level: 0.03 }); },
+  spJump: (c, o, at, len) => { noise(c, o, { at: at + len * 0.42, length: 1.2, level: 0.1, from: 2800, to: 700, q: 1.2, attack: 0.1 }); noise(c, o, { at: at + len * 0.9, length: 0.25, level: 0.14, type: 'lowpass', from: 1400, to: 300, q: 0.7 }); },
+  spMeteor: (c, o, at, len) => [0.05, 0.3, 0.62, 0.8].forEach((d) => noise(c, o, { at: at + len * d, length: 0.6, level: 0.06, from: 4200, to: 1200, q: 1.6, attack: 0.05 })),
+  spLine: (c, o, at) => [72, 76, 79, 84].forEach((midi, i) => note(c, o, { at: at + 2 + i * 0.09, midi, length: 0.4, level: 0.055 })),
+  spStation: (c, o, at) => noise(c, o, { at: at + 0.3, length: 1.6, level: 0.06, from: 700, to: 2800, q: 1.2, attack: 0.5 }),
+  spFall: (c, o, at, len) => { for (let i = 0; i < 16; i++) note(c, o, { at: at + len * 0.84 + i * 0.11, midi: 76 + (i % 8), length: 0.08, level: 0.03 }); },
+  spEnd: (c, o, at, len) => [79, 84].forEach((midi, i) => note(c, o, { at: at + len * 0.42 + i * 0.14, midi, length: 0.5, level: 0.045 })),
   tnHook: (c, o, at) => { snoreAt(c, o, at + 0.05, 0.13); },
   tnGrill: (c, o, at, len) => noise(c, o, { at, length: len, level: 0.025, type: 'highpass', from: 4200, attack: 0.3 }),
   tnInside: (c, o, at, len) => noise(c, o, { at: at + len * 0.76, length: len * 0.13, level: 0.09, from: 1800, to: 4200, q: 3, attack: 0.05 }),
