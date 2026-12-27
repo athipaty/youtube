@@ -32,15 +32,19 @@ function withDates(channel) {
     : { ...v, posted: results.find((x) => x.id === v.id)?.published || planned.find((x) => x.id === v.id)?.at })) };
 }
 
-// The owner publishes at these hours, on the clock of the phone or computer in use. The next video takes the first one after the last video planned.
+// The owner publishes at these hours, on the clock of the phone or computer in use. The next video takes the nearest free one.
+// A video at any other time uses up the hour closest to it, so days planned with other hours do not get too many.
 const HOURS = [6, 11, 16, 20];
+const slot = (at, hour) => new Date(at).setHours(hour, 0, 0, 0);
+const usedBy = (at) => HOURS.map((h) => slot(at, h)).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
 function nextTime() {
   const real = lastChannel()?.videos || [];
   const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
-  const after = Math.max(Date.now() + SOON, ...[...real, ...mine].map((v) => v.at || 0));
+  const used = new Set([...real, ...mine].map((v) => v.at || v.posted).filter(Boolean).map(usedBy));
   for (let day = 0; ; day++) for (const hour of HOURS) {
-    const d = new Date(after); d.setDate(d.getDate() + day); d.setHours(hour, 0, 0, 0);
-    if (d.getTime() > after) return forInput(d);
+    const d = new Date(); d.setDate(d.getDate() + day);
+    const at = slot(d, hour);
+    if (at > Date.now() + SOON && !used.has(at)) return forInput(new Date(at));
   }
 }
 const USUAL = 'ว่าง'; // the playlist every video goes to unless another is chosen
