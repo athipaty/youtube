@@ -41,11 +41,12 @@ export function withProduct(description, product, link) {
   return parts.join('\n\n');
 }
 
-// The product's name, which can be changed.
+// The product's name, which can be copied (to find it in Studio or Shopee) and changed.
 function Name({ product, onChoose }) {
-  const [text, setText] = useState(null), [error, setError] = useState('');
+  const [text, setText] = useState(null), [error, setError] = useState(''), [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(product.name); setError(''); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setError('Your browser did not allow copying. Hold the name to copy it.'); } };
   const keep = () => { const name = text.trim(); try { if (name !== product.name) onChoose({ id: name, name }); setText(null); setError(''); } catch { setError(NO_STORE); } };
-  return text === null ? <p><b>Product</b> <span lang="th">{product.name}</span>{onChoose && <button className="quiet" onClick={() => setText(product.name)}>Change</button>}</p>
+  return text === null ? <><p><b>Product</b> <span lang="th">{product.name}</span><span className="name-buttons"><button aria-label={`Copy ${product.name}`} onClick={copy}><span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span></button>{onChoose && <button className="quiet" onClick={() => setText(product.name)}>Change</button>}</span></p>{error && <p className="error" role="alert">{error}</p>}</>
     : <><label>Product<input lang="th" value={text} onChange={(e) => setText(e.target.value)} /></label><button disabled={!text.trim() || /[<>]/.test(text)} onClick={keep}>Save product</button>{error && <p className="error" role="alert">{error}</p>}</>;
 }
 function AskId({ onId }) {

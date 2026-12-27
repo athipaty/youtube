@@ -95,3 +95,4 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - A space in the script is a breath. To break a caption without a breath, use `|` instead.
 - Misheard and reworded: เหยื่อ, ซากวาฬ.
 - No low groaning sound effect under a voice line: the owner heard the Titanic line as broken. Fixed with a plain swoosh and a line without a pause in the middle.
+- ไททานิค ends like เทคนิค (high, short). The voice always says it low, however it is spelled, so the line in `ride/titanic-line.wav` has its last syllable taken from the same voice saying เทคนิค.
