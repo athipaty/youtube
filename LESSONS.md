@@ -94,3 +94,4 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Each new fact gets its own picture (inset card, animal, title), so the screen keeps changing.
 - A space in the script is a breath. To break a caption without a breath, use `|` instead.
 - Misheard and reworded: เหยื่อ, ซากวาฬ.
+- No low groaning sound effect under a voice line: the owner heard the Titanic line as broken. Fixed with a plain swoosh and a line without a pause in the middle.

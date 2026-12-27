@@ -117,7 +117,7 @@ const EFFECTS = {
   seSun: (c, o, at, len) => seBubbles(c, o, at + 0.3, len - 0.5),
   seWhale: (c, o, at, len) => { for (const [d, a, b] of [[0.36, 90, 210], [0.68, 190, 80]]) noise(c, o, { at: at + len * d, length: 1.7, level: 0.12, from: a * 2, to: b * 2, q: 14, attack: 0.5 }); },
   seGlow: (c, o, at, len) => { for (let i = 0; i < 9; i++) note(c, o, { at: at + 0.3 + i * (len - 0.8) / 9, midi: 76 + [0, 7, 3, 10, 5, 12][i % 6], length: 0.9, level: 0.035, attack: 0.08 }); },
-  seShip: (c, o, at, len) => { note(c, o, { at: at + len * 0.3, midi: 34, length: 2.2, level: 0.14, attack: 0.3 }); noise(c, o, { at: at + len * 0.32, length: 1.5, level: 0.07, from: 300, to: 180, q: 9, attack: 0.4 }); },
+  seShip: (c, o, at) => noise(c, o, { at: at + 0.1, length: 1.1, level: 0.07, type: 'lowpass', from: 900, to: 160, q: 0.8, attack: 0.3 }), // nothing low or groaning here: it made the voice sound broken
   sePress: (c, o, at, len) => { for (let i = 0; i < 5; i++) note(c, o, { at: at + 0.3 + i * 0.42, midi: 40 - i, length: 0.3, level: 0.13 }); noise(c, o, { at: at + len * 0.38, length: 0.3, level: 0.16, type: 'lowpass', from: 1200, to: 160, q: 0.8 }); },
   sePeak: (c, o, at) => noise(c, o, { at, length: 1.5, level: 0.09, from: 300, to: 2400, q: 0.8, attack: 0.6 }),
   seFloor: (c, o, at, len) => { noise(c, o, { at: at + 0.4, length: 0.8, level: 0.14, type: 'lowpass', from: 700, to: 120, q: 0.8 }); [57, 60, 64, 69].forEach((m, i) => note(c, o, { at: at + len * 0.64 + i * 0.09, midi: m, length: 0.6, level: 0.09, type: 'triangle' })); },
