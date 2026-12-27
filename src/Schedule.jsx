@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PostYourself } from './PostYourself.jsx';
 import { AllProducts, ProductStep } from './Product.jsx';
 import { SendToFacebook } from './Facebook.jsx';
@@ -15,6 +15,11 @@ export const savePosts = (posts) => localStorage.setItem(KEY, JSON.stringify(pos
 const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook']];
 const PAST = 'schedule-past'; // whether the previous days are open
 const BACK = 2, AHEAD = 14, HOUR = 36e5;
+// The owner publishes at these hours, on the clock of the phone or computer in use.
+// A video at any other time uses up the hour closest to it, so days planned with other hours do not get too many.
+export const HOURS = [6, 11, 16, 20];
+export const slot = (at, hour) => new Date(at).setHours(hour, 0, 0, 0);
+export const usedBy = (at) => HOURS.map((h) => slot(at, h)).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
 export const dayKey = (d) => new Date(d).toDateString();
 export const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const shortDay = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -116,8 +121,31 @@ const Card = ({ video, day, ...rest }) => (
   <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
-// Two days back, which can be closed, today and the next fourteen, one day to a row. Each video is there once, on its YouTube day, oldest first.
-// Without a YouTube date it goes on the first day it is planned or posted elsewhere.
+// One video in the calendar: its cover, the time and how much is done. The rest opens under the calendar.
+function Tile({ video, at, posts, open, onOpen }) {
+  const { word, tone } = standing('youtube', video.youtube), done = percentDone(video, posts);
+  return (
+    <button className={`tile ${tone}`} aria-expanded={open} aria-label={`${video.title}: ${word} ${clock(at)}, ${done}% done`} onClick={onOpen}>
+      <img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} />
+      <span className="tile-time">{clock(at)}</span><Percent value={done} />
+    </button>
+  );
+}
+
+// The steps of the video that was tapped. It comes into view by itself, because the calendar is about a screen high.
+function Picked({ item, onClose, ...rest }) {
+  const box = useRef(null);
+  useEffect(() => { box.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, []);
+  return (
+    <div className="picked" ref={box}>
+      <div className="picked-head"><b>{new Date(item.at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</b><button onClick={onClose}>Close</button></div>
+      <ul className="cards"><Card video={item.v} day={item.at} {...rest} /></ul>
+    </div>
+  );
+}
+
+// Two days back, which can be closed, today and the next fourteen, one day to a column from left to right, with the posting hours from top to bottom.
+// Each video is there once, on its YouTube day. Without a YouTube date it goes on the first day it is planned or posted elsewhere.
 // videos: [{ key, title, cover, youtube: { id, state, at, posted } }]
 export function Schedule({ videos, posts, onPost, products }) {
   const [past, setPast] = useState(() => { try { return localStorage.getItem(PAST) === 'open'; } catch { return false; } });
@@ -132,25 +160,29 @@ export function Schedule({ videos, posts, onPost, products }) {
   const without = videos.filter((v) => v.youtube && v.product && !posts[v.key]?.affiliate?.youtube).sort((a, b) => (b.youtube.at || b.youtube.posted || 0) - (a.youtube.at || a.youtube.posted || 0));
   const added = (key) => onPost(key, 'affiliate', { ...posts[key]?.affiliate, youtube: Date.now() });
   const before = timed.filter(({ at }) => at >= days[0] && at < days[BACK]).length;
-  const cards = (list, day) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} day={day} posts={posts} onPost={onPost} products={products} />)}</ul>;
+  const cards = (list) => <ul className="cards">{list.map(({ v }) => <Card key={v.key} video={v} posts={posts} onPost={onPost} products={products} />)}</ul>;
+  const [key, setKey] = useState(''), picked = timed.find(({ v, at }) => v.key === key && at < end && at >= days[past ? 0 : BACK]);
   return (<>
     {older.length > 0 && <><h3>Older, still to post</h3>{cards(older)}</>}
     <AllProducts videos={without} onId={products.onId} onChoose={products.onChoose} onAdded={added} />
     <button className="past-toggle" aria-expanded={past} onClick={toggle}><span>{past ? '▾ Hide' : '▸ Show'} previous {BACK} days</span><small>{before ? `${before} video${before > 1 ? 's' : ''}` : 'No videos'}</small></button>
-    <ol className="calendar">
+    <ol className="calendar" tabIndex={0} aria-label="Days, left to right">
       {days.map((d, i) => {
         if (i < BACK && !past) return null;
         const list = timed.filter(({ at }) => dayKey(at) === dayKey(d));
-        const part = (o) => d.toLocaleDateString('en-GB', o);
         return (
           <li key={dayKey(d)} className={`day${i < BACK ? ' past' : i === BACK ? ' today' : ''}${list.length ? ' has' : ''}`}>
-            <div className="date"><b>{i === BACK ? 'Today' : i === BACK - 1 ? 'Yesterday' : part({ weekday: 'long' })}</b><span>{part({ day: 'numeric', month: 'short' })}</span>
-              <small>{list.length ? `${list.length} video${list.length > 1 ? 's' : ''}` : 'No videos'}</small></div>
-            {list.length > 0 && cards(list, d)}
+            <div className="date"><b>{i === BACK ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</b><span>{d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>
+            {HOURS.map((h) => {
+              const own = list.filter(({ at }) => usedBy(at) === slot(d, h));
+              return <div key={h} className="slot">{own.map(({ v, at }) => <Tile key={v.key} video={v} at={at} posts={posts} open={key === v.key} onOpen={() => setKey(key === v.key ? '' : v.key)} />)}
+                {!own.length && <span className="free">{slot(d, h) > Date.now() ? `${h}:00` : ''}</span>}</div>;
+            })}
           </li>
         );
       })}
     </ol>
+    {picked && <Picked key={key} item={picked} onClose={() => setKey('')} posts={posts} onPost={onPost} products={products} />}
     {later.length > 0 && <><h3>After these {AHEAD} days</h3>{cards(later)}</>}
   </>);
 }
