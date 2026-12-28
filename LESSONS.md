@@ -147,7 +147,7 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Check where each take stops against where the script breathes, not only which words are heard.
 - The recognizer spells ไดโนเสาร์ and พะเยา wrongly for every voice, so it cannot judge those two words.
 
-## A warm waterfall (phayao4, 1:17)
+## A warm waterfall (phayao4, 1:13)
 
 - **phayao4**: one 3D piece stands on the real map and does everything: the waterfall, then `U.clear` cuts it out and it rises to show rain going down, getting hot and coming back up.
 - `up(...)` in `spring.js` aims the camera at something above the ground; use it for anything lifted.
