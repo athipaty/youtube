@@ -165,3 +165,11 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The recognizer writes ถ้ำ as ท่ำ or ทำ, and ภู as ผู้: the same or nearly the same sound, not a fault of the voice.
 - Second version, asked for: longer, full of content, told as cause and result. Each try has three beats: what they did, what happened (a red cross or a green tick), and so what they did next. Use this shape for any true event.
 - Left out because no good source was found: how much water was pumped, the oxygen level in per cent.
+
+## The shape to keep (the owner's words about thamluang, 2:30: "fun to watch, do the next ones like this")
+
+- Longer is fine, about 2:00 to 2:30, when every line carries a fact. Still no filler and no slow speech.
+- One question at the start, then a chain: what they tried, what happened, so what they did next, and the last way that worked. End on people, then a question to the viewer.
+- Map from above, the cut-open 3D view, and a real free-licence photo now and then. A red cross or green tick for each result.
+- New subject, new look for the cover, new people each time.
+- A line the recogniser hears wrong twice gets new words, not more takes.
