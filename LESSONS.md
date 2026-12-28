@@ -146,3 +146,11 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - The first voice of phayao3 sounded off. Two things helped: whole sentences with linking words (แล้ว, เลย, ก็) in place of clipped phrases, and choosing the narrator by how clearly short and long vowels differ (time ไดโนเสาร์ against ดายโนสาว, พะเยา against พะยาว). Alnilam, at 1.1.
 - Check where each take stops against where the script breathes, not only which words are heard.
 - The recognizer spells ไดโนเสาร์ and พะเยา wrongly for every voice, so it cannot judge those two words.
+
+## A warm waterfall (phayao4, 1:17)
+
+- **phayao4**: one 3D piece stands on the real map and does everything: the waterfall, then `U.clear` cuts it out and it rises to show rain going down, getting hot and coming back up.
+- `up(...)` in `spring.js` aims the camera at something above the ground; use it for anything lifted.
+- Tourist pages call it the only warm waterfall in Thailand, but Krabi has one too, so the film does not say it.
+- A satellite picture can cover only part of its square. Check the day over the exact place first (`ride/maps/sang.py`).
+- When a word is heard wrongly in two rounds (กำมะถัน, โผล่, จากบ่อ), change the word instead of recording it again.
