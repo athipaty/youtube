@@ -166,6 +166,15 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Second version, asked for: longer, full of content, told as cause and result. Each try has three beats: what they did, what happened (a red cross or a green tick), and so what they did next. Use this shape for any true event.
 - Left out because no good source was found: how much water was pumped, the oxygen level in per cent.
 
+## Wiang Nong Lom (nonglom)
+
+- **nonglom**: a legend told as a hunt for proof. Three pieces of evidence, each with its own model: the town and its marsh, a trench with a broken layer, wet sand that turns soft, two plates that slide apart. A board at the end says what was found and what was not.
+- Legend scenes carry a purple label (ตามตำนาน), drawn explanations a red one (ภาพจำลอง). The film says plainly that no sunken town has been found.
+- The line of the fault is drawn by hand and the screen says it is approximate.
+- Words the recogniser heard wrong again and again, and what replaced them: โคลนลึก > ดินโคลน, ปลาไหลเผือก > ปลาไหลยักษ์สีขาว, ชั้นดินบอกว่า > นักวิจัยพบว่า, ทรุดลง > ยุบลง, ถูกเขย่า > พื้นสั่น, กลางบึง > ตรงกลาง.
+- One line can be changed after the render: make the new sound longer by a whole number of frames (add silence inside its pause, the end is trimmed), rename the later frames, and render only up to the next still map shot.
+- Wikimedia's search answers "too many requests" quickly. The category and file pages still open; ask slowly.
+
 ## The shape to keep (the owner's words about thamluang, 2:30: "fun to watch, do the next ones like this")
 
 - Longer is fine, about 2:00 to 2:30, when every line carries a fact. Still no filler and no slow speech.
