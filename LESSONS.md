@@ -156,3 +156,11 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - When a word is heard wrongly in two rounds (กำมะถัน, โผล่, จากบ่อ), change the word instead of recording it again.
 - Second recording, asked for because of pauses. Never let a breath fall between a subject and its verb (ฝนที่ตกบนภูเขา | จะซึมลงไป); start with เวลา, พอ or ถ้า, and breathe after that part. Give every two-part sentence its breath (อุ่นเองตามธรรมชาติ | ไม่มีใครไปต้มเลย).
 - Choose takes by three things at once: the words, stops only where the script breathes, and a pace near 4.8 syllables a second. Most lines then pass on the first round.
+
+## Tham Luang (thamluang, 1:12)
+
+- **thamluang**: first film of Chiang Rai. The hill on top has its real heights; the cave inside is a drawing and says so on the screen.
+- The water is the shape of the cave cut off at one level (`clippingPlanes`), so low places fill and high places stay dry by themselves. That one picture explains why they had to dive.
+- A true event with children in it: no names, no faces like theirs, no frightening pictures, and one quiet moment for the rescuer who died.
+- The recognizer writes ถ้ำ as ท่ำ or ทำ, and ภู as ผู้: the same or nearly the same sound, not a fault of the voice.
+- Left out because no good source was found: how much water was pumped, the oxygen level, how many people helped.
