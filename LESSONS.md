@@ -154,3 +154,5 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Tourist pages call it the only warm waterfall in Thailand, but Krabi has one too, so the film does not say it.
 - A satellite picture can cover only part of its square. Check the day over the exact place first (`ride/maps/sang.py`).
 - When a word is heard wrongly in two rounds (กำมะถัน, โผล่, จากบ่อ), change the word instead of recording it again.
+- Second recording, asked for because of pauses. Never let a breath fall between a subject and its verb (ฝนที่ตกบนภูเขา | จะซึมลงไป); start with เวลา, พอ or ถ้า, and breathe after that part. Give every two-part sentence its breath (อุ่นเองตามธรรมชาติ | ไม่มีใครไปต้มเลย).
+- Choose takes by three things at once: the words, stops only where the script breathes, and a pace near 4.8 syllables a second. Most lines then pass on the first round.
