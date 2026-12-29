@@ -37,7 +37,7 @@ Pushing to that branch adds a video without a new version of the app.
 The button needs a Google OAuth client ID (type: Web application) with the app's address as an authorised JavaScript origin,
 and the YouTube Data API v3 turned on. It is set in `src/youtube.js` (`VITE_GOOGLE_CLIENT_ID` overrides it). There is no client secret.
 Videos arrive as private and "not made for kids". With a publish time, YouTube makes them public by itself.
-The suggested publish time is the nearest free one of 7:00, 13:00 and 19:00 (`HOURS` in `src/Schedule.jsx`), on a day with fewer than three videos.
+The suggested publish time is the nearest free one of 7:00, 13:00 and 19:00 (`HOURS` in `src/Schedule.jsx`), on a day with fewer than three videos. Wide lessons (`wide: true` in `list.json`) have their own tab and calendar, with one time a day: 6:30 in Thailand.
 
 Each video shows how much of its work is done: posted on YouTube and Facebook and affiliate link added on both.
 

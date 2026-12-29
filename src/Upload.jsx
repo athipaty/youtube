@@ -4,7 +4,7 @@ import { PostYourself } from './PostYourself.jsx';
 import { ConnectFacebook, NO_LINK, PLANNER } from './Facebook.jsx';
 import { scheduleOnPage, useFacebook } from './facebook.js';
 import { ProductStep, loadChoices, loadId, loadLinks, makeLink, saveChoices, saveId, suggest, withProduct } from './Product.jsx';
-import { HOURS, Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts, slot, usedBy } from './Schedule.jsx';
+import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts, times as hoursOf, usedBy } from './Schedule.jsx';
 import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
 
 const KEY = 'youtube-uploads';
@@ -29,6 +29,7 @@ const show = (d, zone) => d.toLocaleString('en-GB', { weekday: 'short', day: 'nu
 const CHANNEL = 'youtube-channel'; // the last list read from YouTube
 const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL)); } catch { return null; } };
 // What YouTube says about a video wins over what this browser remembers. Without a memory of it, the title decides.
+const LANE = 'video-kind'; // Shorts or wide lessons: which of the two is open
 const SHOWN = 6; // the newest finished videos: one row
 const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
 
@@ -42,14 +43,16 @@ function withDates(channel) {
 }
 
 // The next video takes the nearest free posting hour, on a day that does not have a video for every posting hour yet.
-function nextTime() {
+// Shorts and wide lessons do not use up each other's hours. wideIds: the YouTube ids of the lessons.
+function nextTime(wide, wideIds) {
   const real = lastChannel()?.videos || [];
   const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
-  const times = [...real, ...mine].map((v) => v.at || v.posted).filter(Boolean), used = new Set(times.map(usedBy));
+  const times = [...real, ...mine].filter((v) => wideIds.includes(v.id) === wide).map((v) => v.at || v.posted).filter(Boolean), used = new Set(times.map((at) => usedBy(at, wide)));
   for (let day = 0; ; day++) {
     const d = new Date(); d.setDate(d.getDate() + day);
-    if (times.filter((at) => dayKey(at) === dayKey(d)).length >= HOURS.length) continue;
-    const at = HOURS.map((hour) => slot(d, hour)).find((x) => x > Date.now() + SOON && !used.has(x));
+    const hours = hoursOf(d, wide);
+    if (times.filter((at) => dayKey(at) === dayKey(d)).length >= hours.length) continue;
+    const at = hours.find((x) => x > Date.now() + SOON && !used.has(x));
     if (at) return forInput(new Date(at));
   }
 }
@@ -58,7 +61,7 @@ const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
 // Title, description and the upload button for one video. getVideo and getThumb load the files when needed.
-export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, products, product, link, productAdded, onProductAdded, file, onFacebook }) {
+export function UploadForm({ id: key, title: firstTitle, description: firstText = '', tags, getVideo, getThumb, channel, onUploaded, onRefresh, products, product, link, productAdded, onProductAdded, file, onFacebook, wide = false, wideIds = [] }) {
   const [title, setTitle] = useState(firstTitle), [description, setDescription] = useState(firstText);
   const [state, setState] = useState(null); // { text, done }
   const [error, setError] = useState(''), [warning, setWarning] = useState(''), [coverError, setCoverError] = useState('');
@@ -67,7 +70,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const productStep = (videoId) => products && <ProductStep onId={products.onId} onChoose={(p) => products.onChoose(key, p)} product={product} link={link} videoId={videoId} added={productAdded} onAdded={onProductAdded} />;
   const found = onChannel(channel, sent, firstTitle), now = found || sent;
   const [planned, setPlanned] = useState(true), [typed, setWhen] = useState(null); // null: not changed, so the next free time
-  const when = typed ?? nextTime();
+  const when = typed ?? nextTime(wide, wideIds);
   const publishAt = planned && when ? new Date(when) : null;
   const [picked, setPlaylist] = useState(null), [added, setAdded] = useState('');
   const lists = channel?.playlists, playlist = picked ?? lists?.find((l) => l.title.trim() === USUAL)?.id ?? (localStorage.getItem(PLAYLIST) || '');
@@ -84,7 +87,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
     return () => window.removeEventListener('beforeunload', warn);
   }, [state]);
 
-  const sameDay = publishAt ? (channel?.videos || []).filter((v) => v.state === 'scheduled' && dayKey(v.at) === dayKey(publishAt)).sort((a, b) => a.at - b.at) : [];
+  const sameDay = publishAt ? (channel?.videos || []).filter((v) => v.state === 'scheduled' && wideIds.includes(v.id) === wide && dayKey(v.at) === dayKey(publishAt)).sort((a, b) => a.at - b.at) : [];
   const wrong = !title.trim() ? 'Write a title first.' : [...title].length > 100 ? 'The title is over 100 characters. Make it shorter.'
     : bytes(description) > 5000 ? 'The description is too long. Make it shorter.' : /[<>]/.test(title + description) ? 'YouTube does not allow < or > in the text.'
     : planned && !publishAt ? 'Choose a date and time.' : publishAt && publishAt < Date.now() + SOON ? 'Choose a time at least 15 minutes from now.' : publishAt && publishAt > Date.now() + 365 * DAY ? 'Choose a date within one year.' : '';
@@ -220,8 +223,8 @@ function LeftOnFacebook({ videos, posts, onPost }) {
   );
 }
 
-function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, posts, onPost, products }) {
-  const waiting = (channel?.videos || []).filter((v) => v.state === 'private'), planned = channel?.videos.some((v) => v.state === 'scheduled' && v.at > Date.now());
+function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, wide, wideIds, ready, posts, onPost, products }) {
+  const waiting = (channel?.videos || []).filter((v) => v.state === 'private' && wideIds.includes(v.id) === wide), planned = channel?.videos.some((v) => wideIds.includes(v.id) === wide && v.state === 'scheduled' && v.at > Date.now());
   return (
     <section className="ready-section" aria-labelledby="yt-title">
       <div className="yt-head"><h2 id="yt-title">Schedule</h2>
@@ -230,16 +233,16 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, ready, 
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
       {channel && ready && !busy && <LeftOnFacebook videos={videos} posts={posts} onPost={onPost} />}
-      <p className="note">Swipe sideways for more days. Tap a video for its YouTube, Facebook and affiliate steps.</p>
+      <p className="note">{wide ? 'One lesson a day at 6:30 in the morning, Thai time. ' : ''}Swipe sideways for more days. Tap a video for its YouTube, Facebook and affiliate steps.</p>
       {/* Marks are saved under our own video names, so wait for the list that has them. */}
-      {ready ? <Schedule videos={videos} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
-      {channel && <p className="note">{planned ? '' : 'Nothing is scheduled on YouTube. '}YouTube checked {show(new Date(channel.checked))}.</p>}
+      {ready ? <Schedule key={wide} wide={wide} videos={videos.filter((v) => !!v.own?.wide === wide)} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
+      {channel && <p className="note">{planned ? '' : `No ${wide ? 'lesson' : 'Short'} is scheduled on YouTube. `}YouTube checked {show(new Date(channel.checked))}.</p>}
       {waiting.length > 0 && <><h3>Private, not scheduled</h3><VideoRows list={waiting} coverOf={coverOf} /></>}
     </section>
   );
 }
 
-function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, posts, onPost, products }) {
+function ReadyVideo({ video, wideIds, open, onToggle, channel, onUploaded, onRefresh, posts, onPost, products }) {
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
@@ -265,7 +268,7 @@ function ReadyVideo({ video, open, onToggle, channel, onUploaded, onRefresh, pos
         <div className="ready-body">
           {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
-          <UploadForm id={video.id} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')}
+          <UploadForm id={video.id} wide={!!video.wide} wideIds={wideIds} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')}
             file={video.file} onFacebook={posts[video.id]?.facebook ? undefined : (x, linked) => { onPost(video.id, 'facebook', x); if (linked) onPost(video.id, 'affiliate', { youtube: Date.now(), ...marks, facebook: Date.now() }); }} />
           <Places video={{ key: video.id, youtube: now, made: video, link: video.link }} posts={posts} onPost={onPost} />
           <PostYourself video={video} onFacebook={!!posts[video.id]?.facebook?.id} getVideo={getVideo} />
@@ -294,6 +297,7 @@ export function ReadyVideos() {
   const moved = (all) => ours.reduce((m, { key, youtube }) => { if (!youtube || !m[youtube.id]) return m; const { [youtube.id]: old, ...rest } = m; return { ...rest, [key]: { ...old, ...rest[key] } }; }, all);
   const posts = moved(stored);
   const post = (key, place, x) => { const all = moved(loadPosts()), next = { ...all, [key]: { ...all[key], [place]: x || undefined } }; savePosts(next); setPosts(next); };
+  const wideIds = ours.filter((v) => v.own.wide && v.youtube).map((v) => v.youtube.id);
   const everything = [...ours, ...(channel?.videos || []).filter((v) => !ours.some((o) => o.youtube?.id === v.id)).map((v) => ({ key: Object.keys(uploads()).find((k) => !list && saved(k).id === v.id) || v.id, title: v.title, cover: coverOf(v), youtube: v }))];
   for (const v of everything) if (!v.own) Object.assign(v, equip(v.key, v, v.youtube.description || ''));
   const refresh = async () => {
@@ -308,16 +312,20 @@ export function ReadyVideos() {
     setChecking(false); return failed; // the upload form shows it too
   };
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
+  const [wide, setWide] = useState(() => { try { return localStorage.getItem(LANE) === 'wide'; } catch { return false; } });
+  const pick = (w) => { setWide(w); setOpen(''); try { localStorage.setItem(LANE, w ? 'wide' : 'shorts'); } catch { /* only the memory of the choice is lost */ } };
+  const kind = list?.filter((v) => !!v.wide === wide);
   return (<>
+    <div className="lanes" role="group" aria-label="Kind of video">{[[false, 'Shorts'], [true, 'Excel lessons']].map(([w, name]) => <button key={name} aria-pressed={wide === w} onClick={() => pick(w)}>{name}</button>)}</div>
     <section className="ready-section" aria-labelledby="ready-title">
       <h2 id="ready-title">Finished videos</h2>
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
-      {list?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul className="covers">{list?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} products={products} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      {kind?.length === 0 && <p className="note">No finished videos yet.</p>}
+      <ul className={`covers${wide ? ' lessons' : ''}`}>{kind?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} wideIds={wideIds} products={products} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} posts={posts} onPost={post} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
     </section>
-    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} ready={!!list || !!error} posts={posts} onPost={post} products={products} />}
+    {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} wide={wide} wideIds={wideIds} ready={!!list || !!error} posts={posts} onPost={post} products={products} />}
     {CLIENT_ID && <Results coverOf={coverOf} onChannel={keepChannel} />}
   </>);
 }

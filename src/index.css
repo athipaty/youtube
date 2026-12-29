@@ -198,3 +198,8 @@ main.app { max-width: 560px; padding: 12px 12px 32px; gap: 20px; }
 @media (min-width: 800px) { .ready-section .calendar { grid-auto-columns: 104px; } }
 .ask .button { display: grid; place-items: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; }
 img.wide.wide.wide { object-fit: contain; background: #14213d; }
+/* Shorts and wide lessons, each with its own videos and calendar. */
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 620px; }
+.lanes button { min-height: 34px; padding: 4px 10px; font-size: 14px; } .lanes button[aria-pressed=true] { background: var(--gold); border-color: var(--gold); color: #251b3a; font-weight: 500; }
+.ready-section .covers.lessons { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lessons .ready-head img, .lessons .tile img { aspect-ratio: 16 / 9; }
+.ready-section .calendar.lessons { grid-auto-columns: 112px; grid-template-rows: auto auto; }

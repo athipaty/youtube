@@ -19,9 +19,20 @@ const BACK = 2, AHEAD = 14, HOUR = 36e5;
 // A video at any other time uses up the hour closest to it, so days planned with other hours do not get too many.
 export const HOURS = [7, 13, 19];
 export const slot = (at, hour) => new Date(at).setHours(hour, 0, 0, 0);
-export const usedBy = (at) => HOURS.map((h) => slot(at, h)).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
+// Wide lessons (wide: true in the list) have a plan of their own: one a day at 6:30 in Thailand, whatever the clock of the phone says.
+// Thailand is seven hours ahead of UTC all year. The time that falls on this day of the phone is the one.
+const TH = 'Asia/Bangkok', FULL_DAY = 24 * HOUR;
+function lessonTime(at) {
+  const d = new Date(at), start = slot(at, 0), end = new Date(start).setHours(24, 0, 0, 0);
+  let t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - 0.5 * HOUR;
+  while (t < start) t += FULL_DAY;
+  while (t >= end) t -= FULL_DAY;
+  return t;
+}
+export const times = (day, wide) => (wide ? [lessonTime(day)] : HOURS.map((h) => slot(day, h)));
+export const usedBy = (at, wide) => times(at, wide).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
 export const dayKey = (d) => new Date(d).toDateString();
-export const clock = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+export const clock = (at, timeZone) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone });
 const shortDay = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const forInput = (at) => { const d = new Date(at); return new Date(at - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 16); };
 
@@ -122,12 +133,12 @@ const Card = ({ video, day, ...rest }) => (
 );
 
 // One video in the calendar: its cover, the time and how much is done. The rest opens under the calendar.
-function Tile({ video, at, posts, open, onOpen }) {
-  const { word, tone } = standing('youtube', video.youtube), done = percentDone(video, posts);
+function Tile({ video, at, wide, posts, open, onOpen }) {
+  const time = clock(at, wide ? TH : undefined), { word, tone } = standing('youtube', video.youtube), done = percentDone(video, posts);
   return (
-    <button className={`tile ${tone}`} aria-expanded={open} aria-label={`${video.title}: ${word} ${clock(at)}, ${done}% done`} onClick={onOpen}>
+    <button className={`tile ${tone}`} aria-expanded={open} aria-label={`${video.title}: ${word} ${time}, ${done}% done`} onClick={onOpen}>
       <img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} />
-      <span className="tile-time">{clock(at)}</span><Percent value={done} />
+      <span className="tile-time">{time}</span><Percent value={done} />
     </button>
   );
 }
@@ -146,8 +157,8 @@ function Picked({ item, onClose, ...rest }) {
 
 // Two days back, which can be closed, today and the next fourteen, one day to a column from left to right, with the posting hours from top to bottom.
 // Each video is there once, on its YouTube day. Without a YouTube date it goes on the first day it is planned or posted elsewhere.
-// videos: [{ key, title, cover, youtube: { id, state, at, posted } }]
-export function Schedule({ videos, posts, onPost, products }) {
+// videos: [{ key, title, cover, youtube: { id, state, at, posted } }]. wide: these are the lessons, with their own hour, shown in Thai time.
+export function Schedule({ videos, wide, posts, onPost, products }) {
   const [past, setPast] = useState(() => { try { return localStorage.getItem(PAST) === 'open'; } catch { return false; } });
   const toggle = () => { setPast(!past); try { localStorage.setItem(PAST, past ? 'closed' : 'open'); } catch { /* only the memory of the choice is lost */ } };
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -166,17 +177,17 @@ export function Schedule({ videos, posts, onPost, products }) {
     {older.length > 0 && <><h3>Older, still to post</h3>{cards(older)}</>}
     <AllProducts videos={without} onId={products.onId} onChoose={products.onChoose} onAdded={added} />
     <button className="past-toggle" aria-expanded={past} onClick={toggle}><span>{past ? '▾ Hide' : '▸ Show'} previous {BACK} days</span><small>{before ? `${before} video${before > 1 ? 's' : ''}` : 'No videos'}</small></button>
-    <ol className="calendar" tabIndex={0} aria-label="Days, left to right">
+    <ol className={`calendar${wide ? ' lessons' : ''}`} tabIndex={0} aria-label="Days, left to right">
       {days.map((d, i) => {
         if (i < BACK && !past) return null;
         const list = timed.filter(({ at }) => dayKey(at) === dayKey(d));
         return (
           <li key={dayKey(d)} className={`day${i < BACK ? ' past' : i === BACK ? ' today' : ''}${list.length ? ' has' : ''}`}>
             <div className="date"><b>{i === BACK ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</b><span>{d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div>
-            {HOURS.map((h) => {
-              const own = list.filter(({ at }) => usedBy(at) === slot(d, h));
-              return <div key={h} className="slot">{own.map(({ v, at }) => <Tile key={v.key} video={v} at={at} posts={posts} open={key === v.key} onOpen={() => setKey(key === v.key ? '' : v.key)} />)}
-                {!own.length && <span className="free">{slot(d, h) > Date.now() ? `${h}:00` : ''}</span>}</div>;
+            {times(d, wide).map((t) => {
+              const own = list.filter(({ at }) => usedBy(at, wide) === t);
+              return <div key={t} className="slot">{own.map(({ v, at }) => <Tile key={v.key} video={v} at={at} wide={wide} posts={posts} open={key === v.key} onOpen={() => setKey(key === v.key ? '' : v.key)} />)}
+                {!own.length && <span className="free">{t > Date.now() ? clock(t, wide ? TH : undefined).replace(/^0/, '') : ''}</span>}</div>;
             })}
           </li>
         );
