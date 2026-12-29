@@ -197,3 +197,4 @@ main.app { max-width: 560px; padding: 12px 12px 32px; gap: 20px; }
 .picked-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; } .picked-head b { font-size: 14px; font-weight: 500; }
 @media (min-width: 800px) { .ready-section .calendar { grid-auto-columns: 104px; } }
 .ask .button { display: grid; place-items: center; min-height: 42px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); text-decoration: none; }
+img.wide.wide.wide { object-fit: contain; background: #14213d; }
