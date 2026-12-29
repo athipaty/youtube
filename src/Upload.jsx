@@ -41,15 +41,16 @@ function withDates(channel) {
     : { ...v, posted: results.find((x) => x.id === v.id)?.published || planned.find((x) => x.id === v.id)?.at })) };
 }
 
-// The next video takes the nearest free posting hour.
+// The next video takes the nearest free posting hour, on a day that does not have a video for every posting hour yet.
 function nextTime() {
   const real = lastChannel()?.videos || [];
   const mine = Object.keys(uploads()).map(saved).filter((u) => !real.some((v) => v.id === u.id));
-  const used = new Set([...real, ...mine].map((v) => v.at || v.posted).filter(Boolean).map(usedBy));
-  for (let day = 0; ; day++) for (const hour of HOURS) {
+  const times = [...real, ...mine].map((v) => v.at || v.posted).filter(Boolean), used = new Set(times.map(usedBy));
+  for (let day = 0; ; day++) {
     const d = new Date(); d.setDate(d.getDate() + day);
-    const at = slot(d, hour);
-    if (at > Date.now() + SOON && !used.has(at)) return forInput(new Date(at));
+    if (times.filter((at) => dayKey(at) === dayKey(d)).length >= HOURS.length) continue;
+    const at = HOURS.map((hour) => slot(d, hour)).find((x) => x > Date.now() + SOON && !used.has(x));
+    if (at) return forInput(new Date(at));
   }
 }
 const USUAL = 'ว่าง'; // the playlist every video goes to unless another is chosen

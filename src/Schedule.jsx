@@ -17,7 +17,7 @@ const PAST = 'schedule-past'; // whether the previous days are open
 const BACK = 2, AHEAD = 14, HOUR = 36e5;
 // The owner publishes at these hours, on the clock of the phone or computer in use.
 // A video at any other time uses up the hour closest to it, so days planned with other hours do not get too many.
-export const HOURS = [6, 11, 16, 20];
+export const HOURS = [7, 13, 19];
 export const slot = (at, hour) => new Date(at).setHours(hour, 0, 0, 0);
 export const usedBy = (at) => HOURS.map((h) => slot(at, h)).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
 export const dayKey = (d) => new Date(d).toDateString();

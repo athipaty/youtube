@@ -37,11 +37,11 @@ Pushing to that branch adds a video without a new version of the app.
 The button needs a Google OAuth client ID (type: Web application) with the app's address as an authorised JavaScript origin,
 and the YouTube Data API v3 turned on. It is set in `src/youtube.js` (`VITE_GOOGLE_CLIENT_ID` overrides it). There is no client secret.
 Videos arrive as private and "not made for kids". With a publish time, YouTube makes them public by itself.
-The suggested publish time is the nearest free one of 6:00, 11:00, 16:00 and 20:00 (`HOURS` in `src/Upload.jsx`).
+The suggested publish time is the nearest free one of 7:00, 13:00 and 19:00 (`HOURS` in `src/Schedule.jsx`), on a day with fewer than three videos.
 
 Each video shows how much of its work is done: posted on YouTube and Facebook and affiliate link added on both.
 
-**Schedule** shows 2 days back (they open and close with a button) and 14 ahead, one day to a column from left to right (swipe sideways), with the four posting hours from top to bottom. Each video is there once, on its YouTube day; tapping its cover opens its YouTube and Facebook steps under the calendar. The YouTube part reads the newest 50 videos of the signed-in channel (scope `youtube.readonly`), so it and the suggested publish time follow changes made in YouTube Studio. A video deleted there is forgotten at the next refresh, and the page then offers to remove Facebook plans that have no scheduled YouTube video. Facebook is noted by hand, with a schedule date and an upload date (`src/Schedule.jsx`), as is whether a video has its affiliate link in each place (the button beside each post), and kept in this browser only.
+**Schedule** shows 2 days back (they open and close with a button) and 14 ahead, one day to a column from left to right (swipe sideways), with the three posting hours from top to bottom. Each video is there once, on its YouTube day; tapping its cover opens its YouTube and Facebook steps under the calendar. The YouTube part reads the newest 50 videos of the signed-in channel (scope `youtube.readonly`), so it and the suggested publish time follow changes made in YouTube Studio. A video deleted there is forgotten at the next refresh, and the page then offers to remove Facebook plans that have no scheduled YouTube video. Facebook is noted by hand, with a schedule date and an upload date (`src/Schedule.jsx`), as is whether a video has its affiliate link in each place (the button beside each post), and kept in this browser only.
 
 Choosing a playlist asks for the wider `youtube` scope, because Google has no smaller one for playlists. The code only ever adds a video to a playlist.
 
