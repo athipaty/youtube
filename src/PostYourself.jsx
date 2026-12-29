@@ -29,7 +29,7 @@ export function PostYourself({ video, onFacebook, getVideo = (onProgress) => rea
       <button disabled={!!busy || !video.description} onClick={() => copy('description', video.description)}>{text('description', 'Copy description', 'Copying', 'Description copied')}</button>
       {video.file && <button className={busy === 'video' ? 'filling' : ''} style={{ '--done': `${part}%` }} disabled={!!busy} onClick={() => save('video', getVideo, 'mp4')}>{text('video', 'Save video', part ? `Saving ${part}%` : 'Saving', 'Video saved')}</button>}
       {video.thumb && <button disabled={!!busy} onClick={() => save('thumbnail', () => readyFile(video.thumb, 'image/jpeg'), 'jpg')}>{text('thumbnail', 'Save thumbnail', 'Saving', 'Thumbnail saved')}</button>}
-      {video.file && video.product && <details className="tag-steps">
+      {video.file && video.product && !video.wide && <details className="tag-steps">
         <summary>Tag the product on Facebook</summary>
         <ol>
           <li>Save the video and copy the description above.</li>

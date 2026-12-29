@@ -233,7 +233,7 @@ function YouTubeList({ channel, busy, error, onRefresh, coverOf, videos, wide, w
       {!channel && !error && <p className="note">Sign in with Google to see what is posted and scheduled on your channel.</p>}
       {channel && !busy && channel.videos.some((v) => v.state === 'public' && !v.posted) && <p className="done" role="status">Some posted videos have no date yet. Press Refresh YouTube to add them.</p>}
       {channel && ready && !busy && <LeftOnFacebook videos={videos} posts={posts} onPost={onPost} />}
-      <p className="note">{wide ? 'One lesson a day at 6:30 in the morning, Thai time. ' : ''}Swipe sideways for more days. Tap a video for its YouTube, Facebook and affiliate steps.</p>
+      <p className="note">{wide ? 'One lesson a day at 6:30 in the morning, Thai time. ' : ''}Swipe sideways for more days. Tap a video for its {wide ? 'YouTube' : 'YouTube, Facebook'} and affiliate steps.</p>
       {/* Marks are saved under our own video names, so wait for the list that has them. */}
       {ready ? <Schedule key={wide} wide={wide} videos={videos.filter((v) => !!v.own?.wide === wide)} posts={posts} onPost={onPost} products={products} /> : <p className="note" role="status">Loading</p>}
       {channel && <p className="note">{planned ? '' : `No ${wide ? 'lesson' : 'Short'} is scheduled on YouTube. `}YouTube checked {show(new Date(channel.checked))}.</p>}
@@ -246,7 +246,7 @@ function ReadyVideo({ video, wideIds, open, onToggle, channel, onUploaded, onRef
   const mine = saved(video.id), now = onChannel(channel, mine, video.title) || mine;
   const waiting = now?.state !== 'public' && now?.at > Date.now();
   const label = !now ? 'To upload' : waiting ? 'Scheduled' : now.state === 'public' ? 'Public' : now.state === 'unlisted' ? 'Unlisted' : now.at ? 'Uploaded' : 'Private';
-  const done = percentDone({ key: video.id, youtube: now }, posts);
+  const done = percentDone({ key: video.id, youtube: now, made: video }, posts);
   const status = !now ? '' : now.state === 'public' ? ', public' : waiting ? `, scheduled for ${show(new Date(now.at))}` : ', uploaded';
   const [src, setSrc] = useState(''), [state, setState] = useState(''), [part, setPart] = useState(0);
   const marks = posts[video.id]?.affiliate;
@@ -269,7 +269,7 @@ function ReadyVideo({ video, wideIds, open, onToggle, channel, onUploaded, onRef
           {src ? <video src={src} controls autoPlay playsInline /> : <button className={state === 'Loading the video' ? 'filling' : ''} style={{ '--done': `${part}%` }} onClick={watch} disabled={state === 'Loading the video'}>{state === 'Loading the video' ? `Loading the video${part ? ` ${part}%` : ''}` : 'Watch it first'}</button>}
           {state && state !== 'Loading the video' && <p className="error" role="alert">{state}</p>}
           <UploadForm id={video.id} wide={!!video.wide} wideIds={wideIds} channel={channel} onUploaded={onUploaded} onRefresh={onRefresh} title={video.title} description={video.description} tags={video.tags} products={products} product={video.product} link={video.link} productAdded={!!marks?.youtube} onProductAdded={() => onPost(video.id, 'affiliate', { ...marks, youtube: Date.now() })} getVideo={getVideo} getThumb={() => readyFile(video.thumb, 'image/jpeg')}
-            file={video.file} onFacebook={posts[video.id]?.facebook ? undefined : (x, linked) => { onPost(video.id, 'facebook', x); if (linked) onPost(video.id, 'affiliate', { youtube: Date.now(), ...marks, facebook: Date.now() }); }} />
+            file={video.file} onFacebook={video.wide || posts[video.id]?.facebook ? undefined : (x, linked) => { onPost(video.id, 'facebook', x); if (linked) onPost(video.id, 'affiliate', { youtube: Date.now(), ...marks, facebook: Date.now() }); }} />
           <Places video={{ key: video.id, youtube: now, made: video, link: video.link }} posts={posts} onPost={onPost} />
           <PostYourself video={video} onFacebook={!!posts[video.id]?.facebook?.id} getVideo={getVideo} />
         </div>

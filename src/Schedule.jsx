@@ -13,6 +13,8 @@ const dates = (x) => (x?.kind ? { [x.kind === 'posted' ? 'posted' : 'planned']: 
 export const savePosts = (posts) => localStorage.setItem(KEY, JSON.stringify(posts));
 
 const PLACES = [['youtube', 'YouTube'], ['facebook', 'Facebook']];
+// Wide lessons go to YouTube only.
+const placesOf = (v) => (v.own?.wide || v.made?.wide ? PLACES.slice(0, 1) : PLACES);
 const PAST = 'schedule-past'; // whether the previous days are open
 const BACK = 2, AHEAD = 14, HOUR = 36e5;
 // The owner publishes at these hours, on the clock of the phone or computer in use.
@@ -47,13 +49,13 @@ function standing(place, x) {
   if (x.posted) return { word: 'Posted', tone: 'posted', at: x.posted };
   return x.planned > Date.now() ? { word: 'Scheduled', tone: 'scheduled', at: x.planned } : { word: 'Late', tone: 'late', at: x.planned };
 }
-const standings = (v, posts) => PLACES.map(([place]) => standing(place, place === 'youtube' ? v.youtube : dates(posts[v.key]?.[place])));
+const standings = (v, posts) => placesOf(v).map(([place]) => standing(place, place === 'youtube' ? v.youtube : dates(posts[v.key]?.[place])));
 
 // How much of a video's work is done: posted in both places and its affiliate link added in both.
 // A scheduled YouTube video counts, because it goes public by itself.
-const STEPS = PLACES.length * 2;
-const doneSteps = (v, posts) => standings(v, posts).filter((s, i) => s.tone === 'posted' || (PLACES[i][0] === 'youtube' && s.tone === 'scheduled')).length + PLACES.filter(([p]) => posts[v.key]?.affiliate?.[p]).length;
-export const percentDone = (v, posts) => Math.round(doneSteps(v, posts) / STEPS * 100);
+const steps = (v) => placesOf(v).length * 2;
+const doneSteps = (v, posts) => standings(v, posts).filter((s, i) => s.tone === 'posted' || (PLACES[i][0] === 'youtube' && s.tone === 'scheduled')).length + placesOf(v).filter(([p]) => posts[v.key]?.affiliate?.[p]).length;
+export const percentDone = (v, posts) => Math.round(doneSteps(v, posts) / steps(v) * 100);
 export const Percent = ({ value, children }) => <span className={`percent${value === 100 ? ' all' : ''}`} style={{ '--done': `${value}%` }}><span>{children || `${value}%`}</span></span>;
 
 // Everything for posting one video in one place, top to bottom: copy and save, the two dates, Save.
@@ -104,7 +106,7 @@ export function Places({ video, posts, onPost, day, products }) {
   const [open, setOpen] = useState(''), [asking, setAsking] = useState(''), marks = posts[video.key]?.affiliate || {}, name = PLACES.find(([p]) => p === open)?.[1];
   const all = standings(video, posts), next = Math.ceil((Date.now() + HOUR) / HOUR) * HOUR;
   return (<>
-    <ul className="places">{PLACES.map(([place, name], i) => {
+    <ul className="places">{placesOf(video).map(([place, name], i) => {
       const { word, tone, at } = all[i], time = at && <>{!(day && dayKey(at) === dayKey(day)) && <span>{shortDay(at)} </span>}<span>{clock(at)}</span></>;
       const inside = <><span className={`place ${place}`}>{name}</span><span className="place-time">{time}</span><span className={`tone ${tone}`}>{word}</span></>;
       return (
@@ -129,7 +131,7 @@ export function Places({ video, posts, onPost, day, products }) {
 const otherCover = (video) => (e) => { const url = video.youtube && `https://i.ytimg.com/vi/${video.youtube.id}/hqdefault.jpg`; if (url && e.currentTarget.src !== url) e.currentTarget.src = url; };
 
 const Card = ({ video, day, ...rest }) => (
-  <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {STEPS}</Percent><img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
+  <li className="card"><Percent value={percentDone(video, rest.posts)}><b>{percentDone(video, rest.posts)}% done</b> {doneSteps(video, rest.posts)} of {steps(video)}</Percent><img src={video.cover || `https://i.ytimg.com/vi/${video.youtube?.id}/hqdefault.jpg`} onError={otherCover(video)} alt={video.title} title={video.title} /><Places video={video} day={day} {...rest} /></li>
 );
 
 // One video in the calendar: its cover, the time and how much is done. The rest opens under the calendar.
