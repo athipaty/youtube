@@ -184,9 +184,8 @@ export async function channelVideos(known = []) {
   const videos = ids.length ? (await read('videos', { part: 'snippet,status', id: ids.join(','), maxResults: '50' }, access)).items : [];
   const unseen = known.filter((id) => !videos.some((v) => v.id === id)), still = [];
   for (let i = 0; i < unseen.length; i += 50) still.push(...((await read('videos', { part: 'id', id: unseen.slice(i, i + 50).join(','), maxResults: '50' }, access)).items || []).map((v) => v.id));
-  const playlists = (await read('playlists', { part: 'snippet', mine: 'true', maxResults: '50' }, access)).items || [];
   return {
-    playlists: playlists.map((l) => ({ id: l.id, title: l.snippet.title })),
+    playlists: await myPlaylists(access),
     name: channel.snippet.title, checked: Date.now(), gone: unseen.filter((id) => !still.includes(id)),
     videos: videos.map((v) => {
       const at = v.status.publishAt ? Date.parse(v.status.publishAt) : undefined;
@@ -194,6 +193,8 @@ export async function channelVideos(known = []) {
     }),
   };
 }
+// The owner's playlists: [{ id, title }]
+export const myPlaylists = async (access) => ((await read('playlists', { part: 'snippet', mine: 'true', maxResults: '50' }, access)).items || []).map((l) => ({ id: l.id, title: l.snippet.title }));
 // Returns false when the video was already in the playlist, so it is never added twice.
 export async function addToPlaylist(videoId, playlistId, access) {
   const there = await read('playlistItems', { part: 'id', playlistId, videoId }, access);

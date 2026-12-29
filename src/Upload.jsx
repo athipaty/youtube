@@ -5,7 +5,7 @@ import { ConnectFacebook, NO_LINK, PLANNER } from './Facebook.jsx';
 import { scheduleOnPage, useFacebook } from './facebook.js';
 import { ProductStep, loadChoices, loadId, loadLinks, makeLink, saveChoices, saveId, suggest, withProduct } from './Product.jsx';
 import { Percent, Places, percentDone, Schedule, clock, dayKey, loadPosts, savePosts, times as hoursOf, usedBy } from './Schedule.jsx';
-import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
+import { CLIENT_ID, addToPlaylist, canRead, channelVideos, fileUrl, loadGoogle, myPlaylists, readyFile, readyVideos, setThumbnail, signIn, studioUrl, uploadVideo, whenProcessed } from './youtube.js';
 
 const KEY = 'youtube-uploads';
 const uploads = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -57,6 +57,8 @@ function nextTime(wide, wideIds) {
   }
 }
 const USUAL = 'ว่าง'; // the playlist every video goes to unless another is chosen
+const LESSONS = 'วิธีแก้ปัญหา Excel++'; // the same for the wide Excel lessons
+const FIND = 'find'; // stands for that playlist while the list read from YouTube does not have it yet
 const PLAYLIST = 'youtube-playlist'; // the last playlist chosen
 const bytes = (s) => new TextEncoder().encode(s).length;
 
@@ -73,9 +75,15 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   const when = typed ?? nextTime(wide, wideIds);
   const publishAt = planned && when ? new Date(when) : null;
   const [picked, setPlaylist] = useState(null), [added, setAdded] = useState('');
-  const lists = channel?.playlists, playlist = picked ?? lists?.find((l) => l.title.trim() === USUAL)?.id ?? (localStorage.getItem(PLAYLIST) || '');
+  const known = channel?.playlists, lists = wide && !known?.some((l) => l.title.trim() === LESSONS) ? [...(known || []), { id: FIND, title: LESSONS }] : known;
+  const playlist = picked ?? lists?.find((l) => l.title.trim() === (wide ? LESSONS : USUAL))?.id ?? (localStorage.getItem(PLAYLIST) || '');
   const target = lists?.find((l) => l.id === playlist);
-  const choose = (id) => { setPlaylist(id); setAdded(''); try { localStorage.setItem(PLAYLIST, id); } catch { /* only the memory of the choice is lost */ } };
+  const addTo = async (videoId, access) => {
+    const id = target.id !== FIND ? target.id : (await myPlaylists(access)).find((l) => l.title.trim() === LESSONS)?.id;
+    if (!id) throw new Error(`Your channel has no playlist named ${LESSONS}.`);
+    return addToPlaylist(videoId, id, access);
+  };
+  const choose = (id) => { setPlaylist(id); setAdded(''); if (!wide) try { localStorage.setItem(PLAYLIST, id); } catch { /* only the memory of the choice is lost */ } };
   // Facebook too, when a Page is connected. Only for a video with a publish time.
   const { page } = useFacebook(), [alsoFacebook, setAlsoFacebook] = useState(true), [facebookNote, setFacebookNote] = useState(null); // { text, failed }
   const facebook = !!(file && onFacebook && page && alsoFacebook && planned);
@@ -96,8 +104,11 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
   async function sendCover(id, access) {
     setCoverError('');
     try {
-      setState({ text: 'Waiting for YouTube to finish the video, then the cover is added. This can take a few minutes. If you close this page, come back and tap Add the cover.', safe: true });
-      await whenProcessed(id, access);
+      // Only a Short loses a cover that comes before the video is processed. A phone may stop this page during that wait, so a wide lesson does without it.
+      if (!wide) {
+        setState({ text: 'Waiting for YouTube to finish the video, then the cover is added. This can take a few minutes. If you close this page, come back and tap Add the cover.', safe: true });
+        await whenProcessed(id, access);
+      }
       setState({ text: 'Adding the cover' });
       await setThumbnail(id, await getThumb(), access);
       keepCover(id, true);
@@ -121,9 +132,10 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
       setSent({ id, at: publishAt?.getTime() }); if (key) remember(key, id, publishAt);
       if (link && description.includes(link)) try { onProductAdded(); } catch { /* the video is up; only the mark is lost */ }
       if (getThumb) keepCover(id, false);
+      if (getThumb && wide) await sendCover(id, access);
       if (target) {
         setState({ text: 'Adding it to the playlist' });
-        try { await addToPlaylist(id, target.id, access); setAdded(`Added to ${target.title}.`); }
+        try { await addTo(id, access); setAdded(`Added to ${target.title}.`); }
         catch { setWarning('The video is uploaded, but it was not added to the playlist. Use the button below to try again.'); }
       }
       if (facebook) {
@@ -133,7 +145,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
           setFacebookNote({ text: `Scheduled on ${page.name} for the same time.${link && !linked ? ` ${NO_LINK}` : ''}` }); onFacebook({ planned: publishAt.getTime(), id: sent }, linked);
         } catch (e) { setFacebookNote({ text: `The video is on YouTube, but not on Facebook. ${e.message}`, failed: true }); }
       }
-      if (getThumb) await sendCover(id, access);
+      if (getThumb && !wide) await sendCover(id, access);
     } catch (e) { setError(e.message); }
     setState(null); working.current = false; onUploaded?.();
   }
@@ -142,7 +154,7 @@ export function UploadForm({ id: key, title: firstTitle, description: firstText 
     if (working.current) return;
     working.current = true; setError(''); setWarning(''); setAdded(''); setState({ text: 'Adding it to the playlist' });
     try {
-      const isNew = await addToPlaylist(now.id, target.id, await signIn(undefined, true));
+      const isNew = await addTo(now.id, await signIn(undefined, true));
       setAdded(isNew ? `Added to ${target.title}.` : `It is already in ${target.title}.`);
     } catch (e) { setError(e.message); }
     setState(null); working.current = false;
