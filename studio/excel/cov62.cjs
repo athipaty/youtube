@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});await p.goto('file://'+__dirname+'/cov62b.html');await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:'sumif-thumbnail-wide.jpg',type:'jpeg',quality:92});await b.close()})()

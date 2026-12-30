@@ -1,0 +1,2 @@
+// stdin: [{text,voice,rate}] -> stdout: [base64]
+import {synthesize} from '/home/user/youtube/api/tts.js';let s='';for await(const c of process.stdin)s+=c;const L=JSON.parse(s),out=Array(L.length);let i=0;await Promise.all([...Array(12)].map(async()=>{while(i<L.length){const k=i++;for(let t=0;t<4;t++){const r=await synthesize(L[k],'dummy').catch(e=>({body:{error:e.message}}));if(r.body.audio){out[k]=r.body.audio;break}if(t==3)console.error(JSON.stringify(r.body));await new Promise(q=>setTimeout(q,1500*(t+1)))}}}));process.stdout.write(JSON.stringify(out))

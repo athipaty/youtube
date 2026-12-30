@@ -182,3 +182,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Map from above, the cut-open 3D view, and a real free-licence photo now and then. A red cross or green tick for each result.
 - New subject, new look for the cover, new people each time.
 - A line the recogniser hears wrong twice gets new words, not more takes.
+
+## The black tusk and the tiger pit of Nan (blacktusk 1:45, tigerpit 1:26)
+
+- An object with a missing half, or a hole nobody dug, gives a question that lasts the whole film.
+- Two legends that disagree can both be told, one after the other. Say which is a legend, then show what can be checked (a weight on the tusk, stones in the gravel).
+- A date from another place is only a comparison: the film says the stones look like ones in southern China of 500,000 years, and that the age at Na Noi is not known.
+- A dead animal is shown lying as if asleep, and a trapped tiger only sits and looks up.
+- A breath after ๆ is lost in the speech, and the sentence runs on. Put ๆ at the end.
+- Words changed because they were heard wrong: ทัพน่าน > น่านยกทัพ, โหร > หมอดู, ปีนเสา > ห้ามปีน.

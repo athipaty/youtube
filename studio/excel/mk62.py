@@ -1,0 +1,10 @@
+s=open('print.js').read().split('\n')
+g=lambda a:next(l for l in s if l.startswith(a))
+i=next(k for k,l in enumerate(s) if l.startswith('  const word = '));j=next(k for k,l in enumerate(s) if '// one printed page' in l)
+helpers='\n'.join(s[i:j]).replace("c.fillText(s, x, y); return","c.fillText(s, x, y); return")
+cap=g('  function caption');say=g('  const say');pq=g('  const P = (s');cvl=g("  const cv = ")
+a=cap.index('const l = t - it.at');b=cap.index('for (const q of it.captions)')
+cap=cap[:b]+"for (const q of it.captions) { const p = L.at(-1), sp = !!p && !raw.includes(p.text + q.text) && raw.includes(p.text + ' ' + q.text); c.font = `700 72px ${F}`; if (p && (sp || raw.includes(p.text + q.text)) && c.measureText(say(p.text + (sp ? ' ' : '') + q.text)).width < 1780) { p.text += (sp ? ' ' : '') + q.text; p.to = q.to; p.pcs.push({ ...q, sp }); } else { const n = { ...q, pcs: [{ ...q, sp: true }] }; /* a new line starts at a space of the script, never inside a phrase */ if (p && !sp && raw.includes(p.text + q.text)) { const k = p.pcs.findLastIndex((x, i) => i && x.sp); if (k > 0) { const mv = p.pcs.splice(k); const join = (z) => z.map((x, i) => (i && x.sp ? ' ' : '') + x.text).join(''); p.text = join(p.pcs); p.to = p.pcs.at(-1).to; n.pcs = [...mv, { ...q, sp: false }]; n.text = join(n.pcs); n.from = mv[0].from; } } L.push(n); } } "+cap[a:]
+body=open('sumif_body.js').read()
+for k,v in (('@@HELP',helpers),('@@CAP',cap),('@@SAY',say),('@@PQ',pq),('@@CV',cvl)): assert k in body;body=body.replace(k,v)
+open('sumif.js','w').write(body)

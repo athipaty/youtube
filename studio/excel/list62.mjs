@@ -1,0 +1,2 @@
+import {parseScript} from '/home/user/youtube/src/script.js';import {toSpeech} from '/home/user/youtube/src/speech.js';import {createHash} from 'crypto';import {createRequire} from 'module';const P=createRequire(import.meta.url)('./story62.cjs');
+console.log(JSON.stringify(P.scenes.flatMap((s,i)=>parseScript(s.text).map(p=>{const b={text:toSpeech(p.text),voice:p.voice||P.voice,rate:P.rate};return{scene:i,raw:p.text,...b,file:createHash('md5').update(JSON.stringify(b)).digest('hex')}}))))

@@ -1,0 +1,17 @@
+// film.cjs sheet out.jpg est|voice t1 t2 ... | film.cjs render <part> <parts>
+const {chromium}=require('playwright');const P=require('../story'+(67)+'.cjs');const fs=require('fs'),cr=require('crypto'),path=require('path');const [mode,A,B,...rest]=['cover','','est'];
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
+const CD=path.join(__dirname,'../voice/');await p.route('**/api/tts',async r=>{const f=CD+cr.createHash('md5').update(r.request().postData()).digest('hex')+'.json';if(fs.existsSync(f))return r.fulfill({contentType:'application/json',body:fs.readFileSync(f,'utf8')});const x=await r.fetch();const t=await x.text();if(x.ok())fs.writeFileSync(f,t);return r.fulfill({response:x,body:t})});
+await p.goto('http://localhost:5198/');
+const info=await p.evaluate(async([P,est])=>{const a=await import('/src/audio.js'),t=await import('/src/timeline.js'),{makeFilm}=await import('/ride/saodin.js');await document.fonts.load('700 88px Kanit','กA');const v={};if(!est){for(const x of P.scenes)await a.narrate(x,P,'');for(const x of P.scenes)v[x.id]=a.cached(a.audioKey(x,P))}
+const tl=t.buildTimeline(P,v),s=await import('/src/script.js');const parts=tl.items.map(x=>{if(v[x.id])return v[x.id].parts;const n=s.parseScript(x.text).length,L=x.captions,k=x.speechEnd/n;/*estimate*/let at=.1;return s.parseScript(x.text).map(()=>({from:0,to:0})).map((q,i)=>({from:.1+i*k,to:(i+1)*k-.1}))});
+window.cover67=1;window.K3=[tl.items,parts,tl.duration];window.D=tl.duration;return {D:tl.duration,at:tl.items.map((x,i)=>[+x.at.toFixed(2),...parts[i].map(q=>+(x.at+q.from).toFixed(2))])}},[P,B==='est']);
+
+const out=await p.evaluate(async([P,it,parts,D])=>{const {makeFilm}=await import('/ride/saodin.js');const r=[];for(const [w,h] of [[1080,1920],[1920,1080]]){const v=h>w,f=await makeFilm(it,parts,D,w,h),i=f.SH.findIndex(q=>q[5]==='0.1'),t=f.SH[i][0]+.98*(f.SH[i][1]-f.SH[i][0]);
+f.draw(t);f.paint();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
+v?c.drawImage(f.gl,-w*.11,-h*.22,w*1.25,h*1.25):c.drawImage(f.gl,-960,-500,w*1.45,h*1.45);if(!v){c.globalCompositeOperation='destination-over';const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#122468');g.addColorStop(1,'#2440a8');c.fillStyle=g;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}
+const T=(s,x,y,z,col,st,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.font=`700 ${z}px Kanit`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle=st;c.lineWidth=z*.24;c.strokeText(s,0,0);c.fillStyle=col;c.fillText(s,0,0);c.restore()};
+const X=v?540:1420,K='#0a1238';if(v){T('ใครขุด?',X,455,250,'#fff',"#e85a10",.03);T('หลุมจับเสือ',X,205,190,'#ffa53a',K,.03);T('คอกเสือ เมืองน่าน',X,1760,120,'#fff',K)}else{T('ใครขุด?',X,560,210,'#fff',"#e85a10",.03);T('หลุมจับเสือ',X,310,155,'#ffa53a',K,.03);T('คอกเสือ เมืองน่าน',X,820,100,'#fff',K)}
+r.push(cv.toDataURL('image/jpeg',.92))}return r},[P,...await p.evaluate(()=>window.K3)]);
+out.forEach((d,i)=>fs.writeFileSync(path.join(__dirname,'../tiger-thumbnail-'+['vertical','wide'][i]+'.jpg'),Buffer.from(d.split(',')[1],'base64')));
+await b.close()})().catch(e=>{console.log(e.message.slice(0,900));process.exit(1)})
