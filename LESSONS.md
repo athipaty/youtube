@@ -245,4 +245,5 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - One rule at a time makes facts stick: 2 spoonfuls every 2 days, 90 cm waist, 54 cm capsule.
 - Words changed because they were heard wrong: หัวเจาะ > หัวสว่าน (เจาะ was heard as เจอ), เฉออก > เบี้ยวออก, เป็นตันๆ > หลายตัน, หน่วยกู้ภัย > ทีมกู้ภัย, ใบหยก > ตึกร้อยชั้น.
 - Estimated times run short: the plan said 2:27, the voice gave 3:05. Two lines that repeated the picture were cut to stay under 3:00.
+- The owner heard a wrong pause in ลึกเท่าตึกร้อยชั้นสองตึกต่อกัน: written without a space, the voice stopped after สองตึก. The recorder had marked it (a stop where none was wanted). Two units side by side always need a written space, and a line with a misplaced stop gets fixed before sending, never only flagged.
 - The miners are not named and do not look like the real ones. The screen says the mine is a drawing.
