@@ -2,6 +2,34 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 31 December 2026, 07:32 UTC (first results of the map and 3D films)
+
+| Film | Hours up | Views | Average watched | Still there about 0:26 | At the end |
+|---|---|---|---|---|---|
+| thamluang (13 people in a cave, 18 days) | 27 | 9,008 | not yet | | |
+| phayao (temple under the lake) | 58 | 2,498 | 82% | 96% | 55% |
+| phayao2 (the kingdom left empty) | 51 | 1,605 | 60% | 74% | 41% |
+| earth (fall through the Earth) | 72 | 1,507 | 62% | 73% (0:25) | 35% |
+| phayao3 (dinosaurs) | 45 | 1,384 | not yet | | |
+| phayao4 (warm waterfall) | 33 | 1,165 | not yet | | |
+| phone (first mobile phone) | 68 | 1,034 | 54% | 69% | 23% |
+| plabuek (giant catfish) | 3 | 823 | not yet | | |
+| nonglom (sunken town legend) | 21 | 488 | not yet | | |
+| phuchifa (sea of mist) | 9 | 97 | not yet | | |
+| Excel: print | 32 | 22 | not yet | | |
+| Excel: VLOOKUP | 8 | 3 | not yet | | |
+
+Different ages and different hours, one video of each kind: hints, not proof.
+1. **People in danger, in a true event the viewer knows, travels furthest.** thamluang has over three times the views of the next film in half the time.
+2. **Length does not hurt when the question stays open.** phayao is 2:45 and keeps 82% on average, better than any short one so far (baht 67%). Its hook is one thing you can picture, hidden where it should not be, and it goes straight to how it got there.
+3. **The first 25 seconds still decide.** phayao loses 4 points of the 100 by then, phayao2, earth and phone about 26 to 31. phayao2 opens with names and friendships of old kings, phone goes back eighty years: background before the question moves.
+4. **A closing that sums up loses people.** phone falls from 41% at 1:39 to 23% at the end. phayao falls 10 points only in its last seven seconds.
+5. Nearly all views come from the Shorts feed, 1 to 2% from search.
+6. plabuek has the fastest first hours after thamluang (a huge real animal, a number in the title). Check at 24 and 48 hours.
+7. Excel lessons are new to the channel and wide, so they get no Shorts feed. Judge them by search views after some weeks, not days.
+
+Next stories: a real event with people at stake or one strange real thing, seen in the first second. No old names or dates before 0:25. Check next: thamluang's curve, plabuek, phuchifa, nonglom.
+
 ## 26 December 2026, 15:33 UTC (first retention graphs)
 
 | Short | Hours up | Views | Average watched | Still there at 0:21 | At the end |
