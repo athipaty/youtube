@@ -37,7 +37,8 @@ Written 30 December 2026. Update it whenever something here stops being true.
 1. In the new Claude account connect GitHub and give it this repository with push access (or add the new GitHub user as a collaborator).
 2. In the cloud environment's settings:
    - **Network secret** for `texttospeech.googleapis.com`: a Google Cloud key with Text-to-Speech turned on, header `x-goog-api-key`. The scripts send no key themselves. Never paste a key in the chat.
-   - **Allowed hosts**: `huggingface.co`, `us.aws.cdn.hf.co` (speech recogniser), `youtube-tan-sigma.vercel.app`, `commons.wikimedia.org`, `upload.wikimedia.org`. Package registries on. The satellite pictures and heights come from Amazon (`sentinel-cogs.s3.us-west-2.amazonaws.com`, `s3.amazonaws.com`), which worked without being listed.
+   - **Allowed hosts**: `huggingface.co`, `us.aws.cdn.hf.co` (speech recogniser), `youtube-tan-sigma.vercel.app`, `commons.wikimedia.org`, `upload.wikimedia.org`. Package registries on. The satellite pictures and heights come from Amazon (`sentinel-cogs.s3.us-west-2.amazonaws.com`, `s3.amazonaws.com`), which worked without being listed in one environment and had to be listed in another.
+   - When saving the network secret, check that the environment named in the form is the one the session uses, and that the header is `x-goog-api-key` with nothing in front of the key (the form starts with `Authorization` and `Bearer`). Check with one short line of speech: 403 means no key arrived.
 3. The repository should be at `/home/user/youtube`. Then:
 
 ```bash
@@ -48,7 +49,7 @@ The app's own settings (Google sign-in, Facebook Page) belong to the app and the
 
 ## Make a new map film
 
-Below, `S=/home/user/studio`, 69 is the newest film; the steps below use 68 as the example number. Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
+Below, `S=/home/user/studio`, 72 (Apollo 13) is the newest film; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
 
 1. **Research.** At least two sources for each fact; prefer papers and government pages. Keep the links for the owner.
 2. **Story** `story68.cjs`: about 25 lines in 8 or 9 scenes, scene keys with a new two-letter prefix (used lately: `na`, `tk`, `nn`). A space is a breath, `//` ends a sentence, `|` joins or splits a caption without changing the sound. A breath right after ๆ is lost, so put ๆ at the end. Voice `th-TH-Chirp3-HD-Alnilam`, rate 1.1.
@@ -98,6 +99,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
+| apollo13 | Apollo 13: a tank explodes on the way to the moon | purple sky, white panel, red words |
 | chilemine | The 33 miners of Chile, 2010 (2:58) | black, crimson, lamp light |
 | lightbulb | How the light bulb came to be, and why it has no wire now | hot pink, yellow |
 | phayao5 | Kwan Phayao: 5% water, then a flood | two satellite pictures, blue over brown, yellow and red |

@@ -275,3 +275,11 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Do not say one person invented it. Name who was earlier (Swan) and say in the description that sources give 13.5 to 14.5 hours.
 - "ก็ไหม้หมด" is heard as "ก็ไม่หมด", which turns the meaning round. "ลุกไหม้" fails too. Use "ติดไฟจนหมด". แพลทินัม is never heard right; say ทองคำขาว and show the other name on screen.
 - Count the letters before recording: about 1,350 Thai letters without vowels above and below is 2:50.
+
+## Apollo 13 (apollo13)
+
+- A true danger the viewer may know, told as one problem after another: no power, no way to turn round, cold, bad air, off course, cold panel, silence. Each scene ends on the next problem.
+- Words at the very start of a line are the easiest to mishear: ถัง at the start was heard as ทั้ง in every take, also after the sentence was changed. Starting with another word solved what more takes did not.
+- เกาะ after a breath was heard as ก็, ยานพุ่ง as ย่านพุ่ง and เงียบเกินไป as เงินไป. New words around them were quicker than more takes.
+- The recogniser writes numbers as digits. `take2.py` now treats สามแสน, สิบห้า and สิบสี่ as the same as 300,000, 15 and 14, so good takes are no longer thrown away.
+- Sources differ a little (distance, water a day, length of the silence), so the film says "over", "about" and "almost".
