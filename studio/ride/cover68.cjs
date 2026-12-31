@@ -1,0 +1,18 @@
+// film.cjs sheet out.jpg est|voice t1 t2 ... | film.cjs render <part> <parts>
+const {chromium}=require('playwright');const P=require('../story'+(68)+'.cjs');const fs=require('fs'),cr=require('crypto'),path=require('path');const [mode,A,B,...rest]=['cover','','est'];
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,300))});
+const CD=path.join(__dirname,'../voice/');await p.route('**/api/tts',async r=>{const f=CD+cr.createHash('md5').update(r.request().postData()).digest('hex')+'.json';if(fs.existsSync(f))return r.fulfill({contentType:'application/json',body:fs.readFileSync(f,'utf8')});const x=await r.fetch();const t=await x.text();if(x.ok())fs.writeFileSync(f,t);return r.fulfill({response:x,body:t})});
+await p.goto('http://localhost:5198/');
+const info=await p.evaluate(async([P,est])=>{const a=await import('/src/audio.js'),t=await import('/src/timeline.js'),{makeFilm}=await import('/ride/mina.js');await document.fonts.load('700 88px Kanit','กA');const v={};if(!est){for(const x of P.scenes)await a.narrate(x,P,'');for(const x of P.scenes)v[x.id]=a.cached(a.audioKey(x,P))}
+const tl=t.buildTimeline(P,v),s=await import('/src/script.js');const parts=tl.items.map(x=>{if(v[x.id])return v[x.id].parts;const n=s.parseScript(x.text).length,L=x.captions,k=x.speechEnd/n;/*estimate*/let at=.1;return s.parseScript(x.text).map(()=>({from:0,to:0})).map((q,i)=>({from:.1+i*k,to:(i+1)*k-.1}))});
+window.cover68=1;window.K3=[tl.items,parts,tl.duration];window.D=tl.duration;return {D:tl.duration,at:tl.items.map((x,i)=>[+x.at.toFixed(2),...parts[i].map(q=>+(x.at+q.from).toFixed(2))])}},[P,B==='est']);
+
+const out=await p.evaluate(async([P,it,parts,D])=>{const {makeFilm}=await import('/ride/mina.js');const r=[];for(const [w,h] of [[1080,1920],[1920,1080]]){const v=h>w,f=await makeFilm(it,parts,D,w,h),i=f.SH.findIndex(q=>q[5]==='0.3'),t=f.SH[i][0]+.98*(f.SH[i][1]-f.SH[i][0]);
+f.draw(t);f.paint();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
+v?c.drawImage(f.gl,-w*.16,-h*.075,w*1.32,h*1.32):c.drawImage(f.gl,-60,-330,w*.98,h*.98*1.4);if(!v){c.fillStyle='#0b0706';c.fillRect(0,0,w,h);c.drawImage(f.gl,-690,-160,w*1.19,h*1.19);const g=c.createLinearGradient(700,0,1250,0);g.addColorStop(0,'rgba(11,7,6,0)');g.addColorStop(1,'rgba(11,7,6,.96)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+{const g=c.createLinearGradient(0,0,0,v?760:1);g.addColorStop(0,'rgba(11,7,6,.96)');g.addColorStop(.7,'rgba(11,7,6,.75)');g.addColorStop(1,'rgba(11,7,6,0)');if(v){c.fillStyle=g;c.fillRect(0,0,w,760)}}
+const T=(s,x,y,z,col,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.font=`700 ${z}px Kanit`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#0b0706';c.lineWidth=z*.16;c.strokeText(s,0,0);c.fillStyle=col;c.fillText(s,0,0);c.restore()},R=(x,y,w0,h0,col)=>{c.fillStyle=col;c.beginPath();c.roundRect(x-w0/2,y-h0/2,w0,h0,26);c.fill()};
+if(v){T('ติดใต้ดิน',540,170,170,'#fff');T('69 วัน',540,410,300,'#ff3b30');R(540,1690,900,190,'#ff3b30');T('อาหารมีแค่ 2 วัน',540,1694,112,'#fff')}else{T('ติดใต้ดิน',1430,250,150,'#fff');T('69 วัน',1430,490,270,'#ff3b30');R(1430,790,820,170,'#ff3b30');T('อาหารมีแค่ 2 วัน',1430,794,100,'#fff')}
+r.push(cv.toDataURL('image/jpeg',.92))}return r},[P,...await p.evaluate(()=>window.K3)]);
+out.forEach((d,i)=>fs.writeFileSync(path.join(__dirname,'../chile-thumbnail-'+['vertical','wide'][i]+'.jpg'),Buffer.from(d.split(',')[1],'base64')));
+await b.close()})().catch(e=>{console.log(e.message.slice(0,900));process.exit(1)})

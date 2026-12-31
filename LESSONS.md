@@ -237,3 +237,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - A dead animal is shown lying as if asleep, and a trapped tiger only sits and looks up.
 - A breath after ๆ is lost in the speech, and the sentence runs on. Put ๆ at the end.
 - Words changed because they were heard wrong: ทัพน่าน > น่านยกทัพ, โหร > หมอดู, ปีนเสา > ห้ามปีน.
+
+## The Chile mine rescue of 2010 (chilemine, 2:58)
+
+- The first film built on the thamluang plan from the start: people at stake and one question, straight to the collapse, then a chain of tries (ladder, air shaft, drilling), a false ending at the note, a race of three drills, the last risk (a capsule stuck in the hole), and the price (bad dreams). No old names or dates near the start.
+- One long cut-open drawing of the mine carries the whole story. The camera goes back to it after each try, so the viewer always knows how far there is to go.
+- One rule at a time makes facts stick: 2 spoonfuls every 2 days, 90 cm waist, 54 cm capsule.
+- Words changed because they were heard wrong: หัวเจาะ > หัวสว่าน (เจาะ was heard as เจอ), เฉออก > เบี้ยวออก, เป็นตันๆ > หลายตัน, หน่วยกู้ภัย > ทีมกู้ภัย, ใบหยก > ตึกร้อยชั้น.
+- Estimated times run short: the plan said 2:27, the voice gave 3:05. Two lines that repeated the picture were cut to stay under 3:00.
+- The miners are not named and do not look like the real ones. The screen says the mine is a drawing.
