@@ -256,3 +256,13 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - A machine is easiest to understand cut in half, with green and red arrows on the two sides that push.
 - For the cover the tunnel and the train are drawn twice as fat, so the faces can be read on a phone.
 - Two titles in the same place need the same moment: end the first where the second begins.
+
+## The lake that went dry, then flooded (phayao5, 2:15)
+
+- Two real satellite pictures of the same place, one full and one dry, are the strongest hook and also the cover. Say the date of the dry one on the screen.
+- One cut-open lake is the home picture: the water level and the layer of silt are two numbers, so the same drawing tells the drought, the flood, the cause and the cure.
+- A plate that has to become a bowl explains "wide but shallow" without a sentence of theory.
+- The false ending is surviving the drought: a year later the same lake is too full.
+- News numbers for the same water differ. Use a round word ("several million") in the voice and say in the description that sources differ.
+- Before naming the sounds of a new film, check that its two letters are free in `sound.js` (kw and kg were taken by older Phayao films).
+- Everyday words are read better than formal ones: "เมษา" came out whole, the last syllable of "เมษายน" was lost.

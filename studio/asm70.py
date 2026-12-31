@@ -1,0 +1,11 @@
+# puts film 70 together: the frame of film 68 with this film's people, words, sets and shots
+import re
+b=open('shell68.js').read().split('\n');n=next(i for i,x in enumerate(b) if 'the hill cut open' in x)
+h=b[:n];w=next(x for x in b if x.startswith('  const wipe'));j=next(i for i,x in enumerate(b) if x.startswith('  const box = (q, x, y, f)'))
+h[0]="// The lake of Phayao: 5% of its water left in 2023, over its banks a year later, and why. The lake is a drawing, not to scale; the two satellite pictures are real."
+Y=r"""const YELLOW = /(ห้าเปอร์เซ็นต์|วัดเก่าใต้น้ำ|น้ำประปาของเมือง|กว๊านพะเยา|ห้าสิบห้าล้าน|ไม่ลึก|จานใบใหญ่|สองพันห้าร้อยหกสิบหก|ฝนแล้งหนัก|ก้นกว๊าน|เดือนมีนาคม|เรียงเป็นเจดีย์|ลดลงทุกวัน|ปลายเดือนเมษา|ไม่ถึงสามล้าน|แห้งที่สุด|แปดสิบสองปี|แปดแสน|สามเดือนกว่า|สามทาง|ทางแรก|ทางที่สอง|ทางที่สาม|หลายล้าน|เครื่องสูบน้ำตัวใหญ่|รถขุดขึ้นแพ|ยังไม่จบ|ฝนตกหนัก|เกินหกสิบล้าน|น้ำล้นเข้าเมือง|ลึกกว่าหนึ่งเมตร|ประตูน้ำจนสุด|ท่วมหนักขึ้น|ทีละน้อย|ทั้งแห้งทั้งท่วม|ทับก้นกว๊าน|ผักตบชวา|แน่นเป็นแพ|สามร้อยล้าน|ไม่ถึงหนึ่งในห้า|ขุดให้ลึก|ให้เป็นชาม|ตรงไหนตื้น|เดือนธันวาคมนี้|เรือโซนาร์|เสียงสะท้อน|นานขึ้น|ตอนน้ำแห้ง)/;"""
+C=r"""const CAST = { nam: { skin: '#e8b890', cut: 'long', hair: '#241614', top: '#2f9ad0', low: '#2a3a5a', sash: '#f4f490' }, mek: { skin: '#a8703f', cut: 'short', top: '#ff8a2a', low: '#2a3a4a', sash: '#f4f490', tall: 1.05 }, op: { skin: '#c48c5c', cut: 'short', beard: '#3a2a22', top: '#f0c23a', low: '#4a3a2a' }, f1: { skin: '#a46a40', cut: 'short', hair: '#8a8684', top: '#4a8a6a', low: '#5a4a3a' }, f2: { skin: '#b87c50', cut: 'curly', top: '#c84a3a', low: '#3a4a5a' }, aunt: { skin: '#d8a478', cut: 'bun', hair: '#4a4446', top: '#d86aa0', dress: true }, kid: { skin: '#eab88c', cut: 'bob', hair: '#2a1a18', top: '#8a6af0', low: '#ffd23f', tall: 0.72 }, t1: { skin: '#f0c49c', cut: 'long', hair: '#5a3420', top: '#f4f4f8', low: '#3a78c8' }, t2: { skin: '#c8926a', cut: 'short', top: '#3ac0a8', low: '#3a3a4a' } };"""
+h=[Y if x.startswith('const YELLOW') else C if x.startswith('const CAST') else x.replace("'atacama'","'kwan'") for x in h]
+w=w.replace("'#2a1a16'","'#0e5a4a'").replace("'#ff7a1a'","'#ffd23f'").replace("'#f4e6c0'","'#fff4d8'")
+p=open('part70.js').read().replace('//HELPERS\n','');t=open('tail70.js').read().replace('//BOX',b[j]+'\n'+b[j+1]).replace('//WIPE',w)
+open('shell70.js','w').write('\n'.join(h)+'\n'+p+t)
