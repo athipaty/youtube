@@ -48,7 +48,7 @@ The app's own settings (Google sign-in, Facebook Page) belong to the app and the
 
 ## Make a new map film
 
-Below, `S=/home/user/studio`, 67 is the newest film and 68 the new one. Work in `$S`. Look at `story67.cjs`, `part67.js` and `tail67.js` first: they are the best templates.
+Below, `S=/home/user/studio`, 69 is the newest film; the steps below use 68 as the example number. Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
 
 1. **Research.** At least two sources for each fact; prefer papers and government pages. Keep the links for the owner.
 2. **Story** `story68.cjs`: about 25 lines in 8 or 9 scenes, scene keys with a new two-letter prefix (used lately: `na`, `tk`, `nn`). A space is a breath, `//` ends a sentence, `|` joins or splits a caption without changing the sound. A breath right after ๆ is lost, so put ๆ at the end. Voice `th-TH-Chirp3-HD-Alnilam`, rate 1.1.
@@ -99,6 +99,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 | id | Story | Cover colours |
 |---|---|---|
 | chilemine | The 33 miners of Chile, 2010 (2:58) | black, crimson, lamp light |
+| mrtriver | The train tunnel under the Chao Phraya (2:26) | bright blue river, lime, pink |
 | tigerpit | The tiger pit and earth pillars of Na Noi, Nan (1:26) | navy, orange tiger |
 | blacktusk | The black tusk of Nan (1:45) | gold, blue garuda |
 | nansalt | Nan and its salt (2:28) | emerald green |

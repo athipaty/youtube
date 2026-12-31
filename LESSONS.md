@@ -247,3 +247,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - Estimated times run short: the plan said 2:27, the voice gave 3:05. Two lines that repeated the picture were cut to stay under 3:00.
 - The owner heard a wrong pause in ลึกเท่าตึกร้อยชั้นสองตึกต่อกัน: written without a space, the voice stopped after สองตึก. The recorder had marked it (a stop where none was wanted). Two units side by side always need a written space, and a line with a misplaced stop gets fixed before sending, never only flagged.
 - The miners are not named and do not look like the real ones. The screen says the mine is a drawing.
+
+## The tunnel under the Chao Phraya (mrtriver, 2:26)
+
+- The rescue plan works without a rescue: the "victim" is a problem (soft clay, a river, an old town, water from below), and each way of building is one try with its obstacle. The false ending is the tunnel breaking through, because a tunnel without a station is no use.
+- One cut-open drawing of the city is the home picture. Every new step returns to it: houses sink, the machine passes under the river, the train runs.
+- Open on faces, not on the machine: the first second looks in through the train window, then pulls back until the whole river is above it.
+- A machine is easiest to understand cut in half, with green and red arrows on the two sides that push.
+- For the cover the tunnel and the train are drawn twice as fat, so the faces can be read on a phone.
+- Two titles in the same place need the same moment: end the first where the second begins.
