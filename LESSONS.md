@@ -30,6 +30,24 @@ Different ages and different hours, one video of each kind: hints, not proof.
 
 Next stories: a real event with people at stake or one strange real thing, seen in the first second. No old names or dates before 0:25. Check next: thamluang's curve, plabuek, phuchifa, nonglom.
 
+### The same films, scene by scene (scene times worked out from the recordings, within a second or two)
+
+Points of the audience graph lost per 10 seconds:
+
+| Part | phayao (temple) | phayao2 (kingdom) | phone |
+|---|---|---|---|
+| Second scene (background) | 11.1 (where the lake is) | 11.9 (how the town began) | 16.6 (phones in cars) |
+| Third scene | 3.5 | 3.9 | 10.0 (how cells work) |
+| Middle | 1.3 to 3.6 | 0.7 to 3.7 | 0 to 4.5 |
+| Last scene | 8.3 | 6.1 | 9.3, then 11.6 (last two) |
+
+- After the third scene all three films hold people about equally well. Most of the gap between them is made before 0:30 to 0:40.
+- The background scene right after the hook is the dearest in every film, the good one too. Put the first event there and give the place in one sentence inside it.
+- The best stretch of the temple's story proper is "แต่เรื่องยังไม่จบ" (1:55): a new turn when the story seemed over.
+- The phone film falls from "วันนี้..." on (1:39): a "today" scene tells people it is over. Go from the last answer to one short question.
+
+**The rescue chain (thamluang).** No audience graph yet, so why it works is a reading of the script, not a measurement; the event is also famous. The owner's own reading: we watch the help step by step to the last decision, with the reason for each. Goal > why it is hard > try 1, fails because > try 2, fails because > try 3, works in part > they are found (looks like the end) > but they cannot come out > every other way is ruled out > the last way, its danger, how that was solved > the result and its price > question. Each scene ends on a reason that makes the next one necessary: join scenes with "so" or "but", never "and then".
+
 ## 26 December 2026, 15:33 UTC (first retention graphs)
 
 | Short | Hours up | Views | Average watched | Still there at 0:21 | At the end |
