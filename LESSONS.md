@@ -266,3 +266,12 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 - News numbers for the same water differ. Use a round word ("several million") in the voice and say in the description that sources differ.
 - Before naming the sounds of a new film, check that its two letters are free in `sound.js` (kw and kg were taken by older Phayao films).
 - Everyday words are read better than formal ones: "เมษา" came out whole, the last syllable of "เมษายน" was lost.
+
+## How the light bulb came to be (lightbulb)
+
+- An invention is told like a rescue: the "victim" is the wire that keeps breaking, and every material is one try with one reason for failing. The answer of one try is the question of the next.
+- Open with a riddle the viewer can check at home: the lamp in your house has no wire at all. The film answers it only near the end.
+- One big glass bulb whose wire can be changed carries most of the film; the same drawing shows burning, pumping, blackening and gas.
+- Do not say one person invented it. Name who was earlier (Swan) and say in the description that sources give 13.5 to 14.5 hours.
+- "ก็ไหม้หมด" is heard as "ก็ไม่หมด", which turns the meaning round. "ลุกไหม้" fails too. Use "ติดไฟจนหมด". แพลทินัม is never heard right; say ทองคำขาว and show the other name on screen.
+- Count the letters before recording: about 1,350 Thai letters without vowels above and below is 2:50.
