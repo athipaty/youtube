@@ -33,17 +33,19 @@ beep=lambda f,n=6,g="0.35":"for (let i = 0; i < %d; i++) note(c, o, { at: at + %
 boom=lambda f:"noise(c, o, { at: at + %s, length: 1.3, level: 0.3, type: 'lowpass', from: 420, to: 60, q: 0.8 }); noise(c, o, { at: at + %s, length: 0.35, level: 0.16, from: 1800, to: 400, q: 0.8 });"%(f,f)
 hiss=lambda f,l='1.8':"noise(c, o, { at: at + %s, length: %s, level: 0.05, from: 5200, to: 3600, q: 0.8, attack: 0.1 });"%(f,l)
 burn=lambda f,l='1.6':"noise(c, o, { at: at + %s, length: %s, level: 0.13, type: 'lowpass', from: 300, to: 700, q: 0.8, attack: 0.15 });"%(f,l)
-S={'Hook':[hum('0.1'),boom('0.62'),hiss('1.2','1.4'),beep(F(.38),7,'0.3'),N(F(.86),[60,63,66],.14,1.4)],
-'Bang':[N('0.1',[60,64,67,72],.14,1.2),thud(F(.27)),chug(F(.31),6,'0.12','0.05'),boom(F(.42)),hiss(F(.5),'2.2'),bad(F(.8))],
-'Boat':[beep('0.2',5,'0.3'),run(F(.16),6,64,-3,'0.14'),win(F(.36)),wh(F(.7),'1.6'),thud(F(.9))],
-'Small':[N('0.1',[64,67],.16,1.0),bad(F(.42)),snap(F(.72)),snap(F(.79)),low(F(.84),'1.2')],
-'Turn':[wh('0.1'),bad(F(.15)),low(F(.28),'1.6'),bad(F(.42)),wh(F(.52),'2.4'),run(F(.58),12,55,2,'0.13'),burn(F(.84),'1.8'),win(F(.93))],
-'Cold':[snap(F(.12)),wh(F(.2),'2.0'),run(F(.42),9,76,-3,'0.12'),drip(F(.74),4,'0.3')],
-'Air':[low('0.1','1.6'),bub(F(.2),'1.8'),beep(F(.42),7,'0.24'),thud(F(.58)),bad(F(.64)),thud(F(.8)),thud(F(.86)),bad(F(.92))],
-'Box':[tick('0.1',10,'0.16'),clink(F(.3)),clink(F(.36)),clink(F(.42)),clink(F(.51)),tick(F(.58),9,'0.16'),bub(F(.8),'1.6'),win(F(.88))],
-'Aim':[N('0.1',[60,64,67],.12,1.0),bad(F(.1)),run(F(.13),8,66,-2,'0.13'),low(F(.22),'1.2'),tick(F(.36),8,'0.2'),clink(F(.45)),wh(F(.5),'1.0'),tick(F(.68),12,'0.18'),burn(F(.83),'1.9'),win(F(.95))],
-'Wake':[hum('0.1'),bad(F(.18)),wh(F(.4),'1.4'),drip(F(.55),6,'0.25'),low(F(.68),'1.0'),clink(F(.82)),clink(F(.86)),clink(F(.9)),win(F(.94))],
-'Fire':[burn('0.1','3.4'),fire('0.4','2.6'),tick(F(.36),16,'0.25'),win(F(.7)),wh(F(.76),'1.6')],
-'End':[thud('0.2'),zap(F(.2),'0.8'),surf(F(.46),'2.4'),N(F(.5),[60,64,67,72],.13,1.4),N(F(.76),[60,64,69],.2,1.8)]}
+# a heart: two low knocks, again and again; faster when it is dangerous
+heart=lambda f,n,g='0.8',lv='0.2':"for (let i = 0; i < %d; i++) for (const q of [0, 0.2]) noise(c, o, { at: at + %s + i * %s + q, length: 0.16, level: %s, type: 'lowpass', from: 150, to: 55, q: 1.2 });"%(n,f,g,lv)
+drone=lambda f,l,m=38:"for (const m of [%d, %d]) note(c, o, { at: at + %s, midi: m, length: %s, level: 0.06 });"%(m,m+1,f,l)
+S={'Hook':[hum('0.1'),boom('2.3'),hiss('2.8','1.2'),beep(F(.38),8,'0.3'),drone(F(.35),'len * 0.6'),N(F(.84),[60,63,66],.14,1.4)],
+'Bang':[beep('0.1',8,'0.3'),bad(F(.15)),heart(F(.2),6,'0.75'),run(F(.24),8,70,-2,'0.2'),hiss(F(.45),'2.4'),bad(F(.7)),heart(F(.78),5,'0.55'),beep(F(.82),7,'0.2')],
+'Boat':[win(F(.12)),heart(F(.45),6,'0.5'),wh(F(.52),'1.6'),thud(F(.66)),thud(F(.74)),low(F(.88),'1.0')],
+'Small':[win('0.2'),bad(F(.14)),snap(F(.3)),bad(F(.62)),drone(F(.6),'len * 0.35')],
+'Turn':[wh('0.1'),bad(F(.12)),low(F(.18),'1.6'),boom(F(.3)),wh(F(.42),'2.4'),drone(F(.62),'len * 0.2',35),heart(F(.62),6,'0.95','0.16'),N(F(.86),[60,64,67,72],.14,1.6)],
+'Air':[beep(F(.14),9,'0.24'),heart(F(.3),7,'0.65'),bub(F(.38),'1.8'),thud(F(.72)),thud(F(.8)),bad(F(.92))],
+'Box':[thud('0.4'),clink('0.6'),tick('0.8',8,'0.16'),clink(F(.28)),clink(F(.34)),clink(F(.4)),clink(F(.48)),tick(F(.54),9,'0.16'),heart(F(.75),5,'0.7'),win(F(.92))],
+'Aim':[bad('0.3'),run(F(.06),8,66,-2,'0.13'),heart(F(.26),6,'0.7'),wh(F(.5),'1.0'),burn(F(.62),'2.6'),tick(F(.62),14,'0.18'),win(F(.9))],
+'Wake':[hum('0.1'),wh(F(.2),'1.4'),drip(F(.46),6,'0.25'),heart(F(.5),9,'0.6'),clink(F(.76)),clink(F(.82)),clink(F(.88)),win(F(.95))],
+'Fire':[burn('0.1','3.4'),fire('0.4','2.8'),heart(F(.34),12,'0.8','0.17'),drone(F(.34),'len * 0.45',35),N(F(.8),[60,64,67,72,76],.12,1.8),wh(F(.84),'1.6')],
+'End':[surf('0.1','2.4'),N('0.3',[60,64,67,72],.13,1.4),N(F(.62),[60,64,69],.2,1.8)]}
 p=sys.argv[1];s=open(p).read();assert 'apHook:' not in s
 s=s.replace('  nnHook:',''.join('  ap%s: (c, o, at, len) => { %s },\n'%(k,' '.join(v)) for k,v in S.items())+'  nnHook:',1);open(p,'w').write(s)

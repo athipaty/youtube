@@ -99,7 +99,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
-| apollo13 | Apollo 13: a tank explodes on the way to the moon | purple sky, white panel, red words |
+| apollo13 | Apollo 13: the viewer sits in the ship when it explodes | purple sky, white panel, red words |
 | chilemine | The 33 miners of Chile, 2010 (2:58) | black, crimson, lamp light |
 | lightbulb | How the light bulb came to be, and why it has no wire now | hot pink, yellow |
 | phayao5 | Kwan Phayao: 5% water, then a flood | two satellite pictures, blue over brown, yellow and red |
@@ -114,7 +114,7 @@ Every product used so far is in `list.json` (`product.id`); choose a new one eac
 
 ## Waiting for the owner
 
-- Listen to: apollo13 about 1:42 (เทปกาว), 2:34 (ก็ยังเงียบ) and 2:40 (ร่มชูชีพกางออก), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
+- Listen to: apollo13 about 1:30 (เทปกาว) and 2:12 (สวิตช์), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
 - Facebook App secret: it was once pasted in a chat, so it should be reset in Meta's settings if that is not done. The app does not use it.
 - YouTube ads for uploads: the API cannot turn them on. Set them in YouTube Studio, Settings, Upload defaults.
 - The print lesson's cover: press "Add the cover" in the app if it is still missing.

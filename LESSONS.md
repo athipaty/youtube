@@ -278,8 +278,18 @@ The older CSS and JavaScript lessons on the channel have a different audience an
 
 ## Apollo 13 (apollo13)
 
-- A true danger the viewer may know, told as one problem after another: no power, no way to turn round, cold, bad air, off course, cold panel, silence. Each scene ends on the next problem.
-- Words at the very start of a line are the easiest to mishear: ถัง at the start was heard as ทั้ง in every take, also after the sentence was changed. Starting with another word solved what more takes did not.
-- เกาะ after a breath was heard as ก็, ยานพุ่ง as ย่านพุ่ง and เงียบเกินไป as เงินไป. New words around them were quicker than more takes.
-- The recogniser writes numbers as digits. `take2.py` now treats สามแสน, สิบห้า and สิบสี่ as the same as 300,000, 15 and 14, so good takes are no longer thrown away.
-- Sources differ a little (distance, water a day, length of the silence), so the film says "over", "about" and "almost".
+The first version was sent back by the owner: "it does not hang together, it is confusing", then "not exciting, nothing to root for". It was written again from the start. What was wrong and what replaced it:
+
+- **It reported how problems were solved.** Ten problems, each with its answer in the same breath, so there was never anything to wait for. Now each answer opens the next danger at once ("รอดแล้วใช่ไหม ยังครับ"), and the danger is said before the way out.
+- **Nobody to be.** "พวกเขา" were three strangers. Now the viewer sits in the ship: "ลองนึกว่า คุณอยู่ในยานอวกาศ แล้วยานก็ระเบิด". That it is a true story, and whose, is said at the end (it stands in small letters on the screen from the start).
+- **Things appeared without being introduced** (a small ship, a button, a filter). Say what a thing is in the sentence where it is first needed, keep one name for it to the end, and leave out what the story can do without (the cause, the water ration, who steered).
+- **No dark moment.** Now there is one in the middle (silence behind the moon, then the Earth rises) and one at the end (one minute, two minutes, three minutes, still no answer).
+- Something on the screen that is running out (two oxygen bars, a clock) and a heartbeat in the sound that quickens carry the worry between sentences.
+- The explosion comes on the word, not before it: a quiet ship for two seconds, then the bang.
+- Before recording, read the script aloud as someone who has never heard of it and ask at every sentence: do I know who, where and why, and do I want the next one?
+
+Voice:
+- Words at the very start of a line are the easiest to mishear (ถัง heard as ทั้ง, ยานพุ่ง as ย่านพุ่ง). Another first word solves it, more takes do not.
+- Plain short words were heard right at the first take far more often than the careful wording of the first version.
+- The recogniser writes numbers as digits. `take2.py` now treats สามแสน, สิบห้า and สิบสี่ as the same as 300,000, 15 and 14.
+- Sources differ a little (distance, length of the silence), so the film says "over", "about" and "almost".
