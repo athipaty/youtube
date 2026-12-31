@@ -285,6 +285,7 @@ The first version was sent back by the owner: "it does not hang together, it is 
 - **Things appeared without being introduced** (a small ship, a button, a filter). Say what a thing is in the sentence where it is first needed, keep one name for it to the end, and leave out what the story can do without (the cause, the water ration, who steered).
 - **No dark moment.** Now there is one in the middle (silence behind the moon, then the Earth rises) and one at the end (one minute, two minutes, three minutes, still no answer).
 - Something on the screen that is running out (two oxygen bars, a clock) and a heartbeat in the sound that quickens carry the worry between sentences.
+- The big words on the screen must not give the answer before the voice does ("หายใจได้แล้ว!" stood there while the bar was still red). First the question, then the answer: `TW` in `tail72.js`.
 - The explosion comes on the word, not before it: a quiet ship for two seconds, then the bang.
 - Before recording, read the script aloud as someone who has never heard of it and ask at every sentence: do I know who, where and why, and do I want the next one?
 
