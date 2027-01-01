@@ -30,7 +30,7 @@ const CHANNEL = 'youtube-channel'; // the last list read from YouTube
 const lastChannel = () => { try { return JSON.parse(localStorage.getItem(CHANNEL)); } catch { return null; } };
 // What YouTube says about a video wins over what this browser remembers. Without a memory of it, the title decides.
 const LANE = 'video-kind'; // Shorts or wide lessons: which of the two is open
-const SHOWN = 6; // the newest finished videos: one row
+const SHOWN = 6; // the newest finished videos: one row, until Show all is pressed
 const onChannel = (channel, mine, title) => channel?.videos.find((v) => (mine ? v.id === mine.id : v.title.trim() === title.trim()));
 
 // A list saved by an older version has no post dates. The saved results and the planned upload times still know them.
@@ -272,7 +272,7 @@ function ReadyVideo({ video, wideIds, open, onToggle, channel, onUploaded, onRef
   return (
     <li className="ready">
       <button className="ready-head" aria-expanded={open} aria-label={`${video.name}, ${video.length}${status}, ${done}% done`} title={video.name} onClick={onToggle}>
-        <img src={fileUrl(video.thumb)} alt="" width="1080" height="1920" />
+        <img src={fileUrl(video.thumb)} alt="" width="1080" height="1920" loading="lazy" />
         <span className={`state ${label.toLowerCase().replace(' ', '-')}`}>{label}</span>
         <Percent value={done} />
       </button>
@@ -325,8 +325,10 @@ export function ReadyVideos() {
   };
   useEffect(() => { if (CLIENT_ID) loadGoogle().catch(() => {}); }, []);
   const [wide, setWide] = useState(() => { try { return localStorage.getItem(LANE) === 'wide'; } catch { return false; } });
-  const pick = (w) => { setWide(w); setOpen(''); try { localStorage.setItem(LANE, w ? 'wide' : 'shorts'); } catch { /* only the memory of the choice is lost */ } };
+  const [all, setAll] = useState(false);
+  const pick = (w) => { setWide(w); setOpen(''); setAll(false); try { localStorage.setItem(LANE, w ? 'wide' : 'shorts'); } catch { /* only the memory of the choice is lost */ } };
   const kind = list?.filter((v) => !!v.wide === wide);
+  const showAll = () => { if (all && !kind.slice(0, SHOWN).some((v) => v.id === open)) setOpen(''); setAll(!all); };
   return (<>
     <div className="lanes" role="group" aria-label="Kind of video">{[[false, 'Shorts'], [true, 'Excel lessons']].map(([w, name]) => <button key={name} aria-pressed={wide === w} onClick={() => pick(w)}>{name}</button>)}</div>
     <section className="ready-section" aria-labelledby="ready-title">
@@ -334,8 +336,9 @@ export function ReadyVideos() {
       {error && <p className="error" role="alert">{error}</p>}
       {!list && !error && <p className="note" role="status">Loading</p>}
       {kind?.length === 0 && <p className="note">No finished videos yet.</p>}
-      <ul className={`covers${wide ? ' lessons' : ''}`}>{kind?.slice(0, SHOWN).map((v) => <ReadyVideo key={v.id} video={v} wideIds={wideIds} products={products} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
+      <ul className={`covers${wide ? ' lessons' : ''}`}>{(all ? kind : kind?.slice(0, SHOWN))?.map((v) => <ReadyVideo key={v.id} video={v} wideIds={wideIds} products={products} open={open === v.id} onToggle={() => setOpen(open === v.id ? '' : v.id)}
         channel={channel} onRefresh={refresh} posts={posts} onPost={post} onUploaded={() => { if (canRead()) refresh(); }} />)}</ul>
+      {kind?.length > SHOWN && <button className="show-all" aria-expanded={all} onClick={showAll}>{all ? 'Show fewer' : `Show all (${kind.length})`}</button>}
     </section>
     {CLIENT_ID && <YouTubeList channel={channel} busy={checking} error={channelError} onRefresh={refresh} coverOf={coverOf} videos={everything} wide={wide} wideIds={wideIds} ready={!!list || !!error} posts={posts} onPost={post} products={products} />}
     {CLIENT_ID && <Results coverOf={coverOf} onChannel={keepChannel} />}

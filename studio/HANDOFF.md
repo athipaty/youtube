@@ -81,6 +81,7 @@ cd /home/user/youtube; S=/home/user/studio; export VITE_VIDEO_STORE=http://local
 ```
 
    22 lines, every one with the same number on both sides of the slash.
+   The app shows the newest 6 finished videos and a Show all button; `alltest.cjs` checks it (serve `ptest` on port 5199 first).
 3. Copy the `.mp4` and the tall cover (`.jpg`) into `vb/`, run `python3 addlist68.py 1:26` (length), commit and push `vb` with `git push origin HEAD:videos`.
 4. Commit the repository and `git push origin HEAD:claude/start-from-scratch HEAD:master`.
 5. Check: `gh api repos/athipaty/youtube/commits/<sha>/status --jq .state` says `success`, and the md5 of `https://raw.githubusercontent.com/athipaty/youtube/videos/<file>` matches the local file.

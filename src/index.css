@@ -61,6 +61,7 @@ img.thumb { object-fit: cover; }
 .ready-section h2 { margin: 0; font-size: 22px; line-height: 1.3; }
 .ready-section ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .ready-section .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 8px; max-width: 620px; }
+.ready-section .show-all { display: block; width: 100%; max-width: 620px; margin-top: 10px; }
 /* The cover and its opened panel are both grid items: the panel takes a full row and later covers fill the gap. */
 .ready { display: contents; }
 .ready-head { padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--panel); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }

@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');const fs=require('fs');const S='@STUDIO@';
+const L=JSON.parse(fs.readFileSync(S+'/vb/list.json')),sh=L.filter(x=>!x.wide),wd=L.filter(x=>x.wide);
+const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+let got=0;await p.route('**/store/**',r=>{const f=decodeURIComponent(new URL(r.request().url()).pathname.split('/store/')[1]);if(f.endsWith('.jpg'))got++;r.fulfill({path:S+'/vb/'+f,headers:{'access-control-allow-origin':'*'}})});
+await p.goto('http://localhost:5199/');const H=p.locator('.ready-head'),B=p.locator('.show-all');await H.first().waitFor();
+ok('six at first',await H.count()===6);ok('button counts the Shorts',(await B.innerText())===`Show all (${sh.length})`,await B.innerText());
+await p.waitForTimeout(500);await p.screenshot({path:S+'/all0.png'});
+await B.click();ok('all shown',await H.count()===sh.length,await H.count());await p.waitForTimeout(800);ok('covers load as they come near',got<L.length,got);
+await p.screenshot({path:S+'/all1.png'});
+const last=H.last();await last.scrollIntoViewIfNeeded();await last.click();ok('the oldest one opens',await last.getAttribute('aria-expanded')==='true'&&await p.locator('.ready-body').count()===1);
+await B.click();ok('fewer: six again, its panel closed',await H.count()===6&&await p.locator('.ready-body').count()===0);
+await B.click();await p.getByRole('button',{name:'Excel lessons'}).click();ok('lessons start with six',await H.count()===Math.min(6,wd.length)&&(await B.innerText())===`Show all (${wd.length})`);
+await B.click();ok('all lessons',await H.count()===wd.length);
+ok('no sideways scroll',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));ok('no errors',!errs.length,errs.join());await b.close()})();
