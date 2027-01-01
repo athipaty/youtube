@@ -345,3 +345,14 @@ The first film written from the first curve of thamluang: a true Thai rescue, on
 - "เพราะยา เพราะคนช่วย" was heard as พระ: avoid เพราะ right after a breath. "เช้ามืด", "ยาซึม" and "ฤทธิ์ยา" (ริษยา) were heard wrong too.
 - What the animals or people thought is not known: say what they did.
 - News differs on the number of darts, the time of the call and the mother's age: left out.
+
+## How an escalator works (escalator)
+
+The owner asked for it in these words: easy to see, step by step, put in the parts one after another until it becomes an escalator.
+
+- The machine is taken apart to nothing in the first ten seconds, then rebuilt. Ten numbered boxes at the top fill up, so the viewer always knows how much is left.
+- Every part answers a problem the last one left open: chain, but what turns it? Steps, but they lean and people slide off. Wheels and two rails, but how to step off at the top? The failure in the middle (the man slides down) is what makes the two rails understandable.
+- The hook question (where do the steps go?) is answered past the middle, when the steps turn under the floor.
+- The moving parts are calculated, not drawn by hand: one closed path, each step held by the chain, each with an angle that is either the slope of the chain (wrong) or level (right). One number turns the ramp into stairs.
+- Two colours do the explaining: blue for the upper wheels and their rail, orange for the lower ones.
+- Heard wrong and changed: โผล่ขึ้นมา, ไหลออกมา, ม้วนลงไป, ยืนเฉยๆ.
