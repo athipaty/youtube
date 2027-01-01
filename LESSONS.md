@@ -2,6 +2,35 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 1 January 2027, 07:10 UTC (the first curve of thamluang)
+
+| Film | Hours up | Views | Views a day before | Average watched | About 0:26 | At the end |
+|---|---|---|---|---|---|---|
+| thamluang | 50 | 21,181 | 9,008 | 66% (only 181 views measured) | 77% | 49% |
+| plabuek (giant catfish) | 26 | 1,797 | 823 | not yet | | |
+| phayao3 (dinosaurs) | 68 | 1,398 | 1,384 | 44% | 70% | 12% |
+| newyear | 8 | 1,210 | new | not yet | | |
+| phayao4 (warm waterfall) | 56 | 1,196 | 1,165 | 50% | 70% | 23% |
+| nonglom (sunken town) | 44 | 1,022 | 488 | not yet | | |
+| chiangmai (the square moat) | 20 | 998 | new | not yet | | |
+| phuchifa (sea of mist) | 32 | 592 | 97 | not yet | | |
+| Excel: print, VLOOKUP, dates | 56, 32, 8 | 34, 6, 0 | 22, 3, new | | | |
+
+Points of the audience graph lost per 10 seconds (scene times estimated from the length of the text, so within a few seconds):
+
+| Part | thamluang | phayao3 | phayao4 |
+|---|---|---|---|
+| Second scene (place, how it was found) | 16.0 | 12.8 | 21.8 |
+| Third scene | 6.7 | 5.9 | 7.1 |
+| The story proper | 0.7 to 3.0 | 1.2 to 7.0 | 1.6 to 5.5 |
+| Last scene | 4.9 | 5.7 | 1.5 |
+
+1. **The rescue chain holds people.** From 0:28 to 2:15 thamluang loses only 0.7 to 3.0 points per 10 seconds; the flattest parts are "the third way works" and "how they were brought out". Its curve rests on 181 early views, so strong hint, not proof.
+2. **Only thamluang keeps growing after two days.** phayao3 and phayao4 gained about 14 and 31 views in the last day. The subject (a famous event, people in danger) and the chain cannot be told apart yet: chilemine, apollo13 and gimli use the same chain and will show which it is.
+3. **The background scene after the hook is still the dearest, in every film measured, thamluang too** ("this is the mountain, it is in Mae Sai"). Say the place in half a sentence inside the first event.
+4. **Facts in a row leak all the way.** phayao3 ends at 12%. Its worst middle part is "until today nobody knows which kind it is" (7.0), phayao4's are the swamp forest and the health warning (5.5 and 5.0): side facts that do not answer the question of the hook.
+5. phayao3 brought the most subscribers (7) and likes (35) although few stayed to the end: reach and followers are not the same thing.
+
 ## 31 December 2026, 07:32 UTC (first results of the map and 3D films)
 
 | Film | Hours up | Views | Average watched | Still there about 0:26 | At the end |
