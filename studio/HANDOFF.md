@@ -100,7 +100,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
-| escalator | How an escalator works, built from nothing in ten parts (2:21) | white, navy and orange-red words, the parts hanging apart |
+| escalator | How an escalator works, built from nothing in ten parts (2:12) | white, navy and orange-red words, the parts hanging apart |
 | babyelephant | The elephant calf in a drain pit and its mother, Nakhon Nayok 2022 (1:59) | yellow sky, brown earth cut open, blue and red words |
 | gimli | The passenger plane that ran out of fuel, Canada 1983 (2:28) | orange and yellow sky, fuel gauge, white and red words |
 | apollo13 | Apollo 13: three men get home after the ship explodes | purple sky, white panel, red words |
@@ -118,7 +118,7 @@ Every product used so far is in `list.json` (`product.id`); choose a new one eac
 
 ## Waiting for the owner
 
-- Listen to: escalator about 0:41 (วิ่งวน), 1:05 (คอยค้ำ), 1:11 (ก้าวออก) and 1:26 (วิ่งย้อน), babyelephant about 0:26 (ยิงยา), 1:04 (หน้าอก, กู้ชีพ) and 1:48 (เข้าป่า), gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
+- Listen to: escalator about 0:38 (วิ่งวน), 0:59 (ราง), 1:03 (คอยค้ำ), 1:09 (ก้าวออก) and 2:02 (หยุดได้ทันที), babyelephant about 0:26 (ยิงยา), 1:04 (หน้าอก, กู้ชีพ) and 1:48 (เข้าป่า), gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
 - Facebook App secret: it was once pasted in a chat, so it should be reset in Meta's settings if that is not done. The app does not use it.
 - YouTube ads for uploads: the API cannot turn them on. Set them in YouTube Studio, Settings, Upload defaults.
 - The print lesson's cover: press "Add the cover" in the app if it is still missing.
