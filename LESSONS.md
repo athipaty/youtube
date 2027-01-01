@@ -334,3 +334,14 @@ Written after Apollo 13 and from what its two rejections taught: third person fr
 - Put no space after ๆ in the middle of a sentence and expect a breath: "อยู่ดีๆ แล้ว" ran on for eight takes.
 - Sources differ on the number hurt, the distances and the height where the second engine stopped: leave such numbers out and say so in the description.
 - Check titles at 0.35 and at 0.8 of every shot: at 0.35 five of them still gave the answer away.
+
+## The elephant calf in the pit (babyelephant)
+
+The first film written from the first curve of thamluang: a true Thai rescue, one question, eight steps, each step solved or failed before the next. It is the test of whether the chain works with a less famous event.
+
+- No scene that introduces the place: the province and the year are only a small line over the first title. The second scene is already people arriving.
+- No side facts at all. Everything answers "how do they get it out".
+- One set does most of the work: a pit cut open from the side, so the viewer sees the calf below and the mother above in the same picture, and the same place changes (the edge falls, the ramp is dug).
+- "เพราะยา เพราะคนช่วย" was heard as พระ: avoid เพราะ right after a breath. "เช้ามืด" and "ยาซึม" were heard wrong too.
+- What the animals or people thought is not known: say what they did.
+- News differs on the number of darts, the time of the call and the mother's age: left out.

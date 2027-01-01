@@ -49,7 +49,7 @@ The app's own settings (Google sign-in, Facebook Page) belong to the app and the
 
 ## Make a new map film
 
-Below, `S=/home/user/studio`, 73 (the plane without fuel, `gimli`) is the newest film and with its `part73.js`, `tail73.js` and `asm73.py` the best template; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
+Below, `S=/home/user/studio`, 74 (the elephant calf, `babyelephant`, scripts and video file named `calf`) is the newest film and with its `part74.js`, `tail74.js` and `asm74.py` the best template; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
 
 1. **Research.** At least two sources for each fact; prefer papers and government pages. Keep the links for the owner.
 2. **Story** `story68.cjs`: about 25 lines in 8 or 9 scenes, scene keys with a new two-letter prefix (used lately: `na`, `tk`, `nn`). A space is a breath, `//` ends a sentence, `|` joins or splits a caption without changing the sound. A breath right after ๆ is lost, so put ๆ at the end. Voice `th-TH-Chirp3-HD-Alnilam`, rate 1.1.
@@ -100,6 +100,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
+| babyelephant | The elephant calf in a drain pit and its mother, Nakhon Nayok 2022 | yellow sky, brown earth cut open, blue and red words |
 | gimli | The passenger plane that ran out of fuel, Canada 1983 (2:28) | orange and yellow sky, fuel gauge, white and red words |
 | apollo13 | Apollo 13: three men get home after the ship explodes | purple sky, white panel, red words |
 | chilemine | The 33 miners of Chile, 2010 (2:58) | black, crimson, lamp light |
@@ -116,7 +117,7 @@ Every product used so far is in `list.json` (`product.id`); choose a new one eac
 
 ## Waiting for the owner
 
-- Listen to: gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
+- Listen to: babyelephant about 1:42 (ฤทธิ์ยา), gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
 - Facebook App secret: it was once pasted in a chat, so it should be reset in Meta's settings if that is not done. The app does not use it.
 - YouTube ads for uploads: the API cannot turn them on. Set them in YouTube Studio, Settings, Upload defaults.
 - The print lesson's cover: press "Add the cover" in the app if it is still missing.
