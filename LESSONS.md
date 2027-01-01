@@ -295,3 +295,13 @@ Voice:
 - Plain short words were heard right at the first take far more often than the careful wording of the first version.
 - The recogniser writes numbers as digits. `take2.py` now treats สามแสน, สิบห้า and สิบสี่ as the same as 300,000, 15 and 14.
 - Sources differ a little (distance, length of the silence), so the film says "over", "about" and "almost".
+
+## The plane that ran out of fuel (gimli)
+
+Written after Apollo 13 and from what its two rejections taught: third person from the first word, whole spoken sentences, a true event with people at stake, and a chain of troubles in which each way out opens the next one (engines stop > cannot reach the airport > an old runway > it is a race track now > too high > children on the runway > will it stop).
+
+- The reason for the trouble (kilograms and pounds) comes fourth, as its own question, not as background after the hook.
+- Everyday words are said better than technical ones: "ที่วัดน้ำมันเสีย" for "เกจวัดน้ำมัน", "แค่ปั๊มเสีย" for "ปั๊มน้ำมันเสีย", "ล้อก็แตก" for "ยางก็ระเบิด" (ยาง after a breath was heard as ยัง and อย่าง).
+- Put no space after ๆ in the middle of a sentence and expect a breath: "อยู่ดีๆ แล้ว" ran on for eight takes.
+- Sources differ on the number hurt, the distances and the height where the second engine stopped: leave such numbers out and say so in the description.
+- Check titles at 0.35 and at 0.8 of every shot: at 0.35 five of them still gave the answer away.

@@ -49,7 +49,7 @@ The app's own settings (Google sign-in, Facebook Page) belong to the app and the
 
 ## Make a new map film
 
-Below, `S=/home/user/studio`, 72 (Apollo 13) is the newest film; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
+Below, `S=/home/user/studio`, 73 (the plane without fuel, `gimli`) is the newest film and with its `part73.js`, `tail73.js` and `asm73.py` the best template; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
 
 1. **Research.** At least two sources for each fact; prefer papers and government pages. Keep the links for the owner.
 2. **Story** `story68.cjs`: about 25 lines in 8 or 9 scenes, scene keys with a new two-letter prefix (used lately: `na`, `tk`, `nn`). A space is a breath, `//` ends a sentence, `|` joins or splits a caption without changing the sound. A breath right after ๆ is lost, so put ๆ at the end. Voice `th-TH-Chirp3-HD-Alnilam`, rate 1.1.
@@ -99,6 +99,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
+| gimli | The passenger plane that ran out of fuel, Canada 1983 (2:31) | orange and yellow sky, fuel gauge, white and red words |
 | apollo13 | Apollo 13: three men get home after the ship explodes | purple sky, white panel, red words |
 | chilemine | The 33 miners of Chile, 2010 (2:58) | black, crimson, lamp light |
 | lightbulb | How the light bulb came to be, and why it has no wire now | hot pink, yellow |
