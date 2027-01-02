@@ -2,6 +2,24 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 2 January 2027, 13:30 UTC (thamluang at 41,923 views, with 10,174 measured)
+
+| Film | Hours up | Views | Average watched | At the end | Likes per 1,000 | Subscribers |
+|---|---|---|---|---|---|---|
+| thamluang | 81 | 41,923 | 82% | 69% | 31 | +26 |
+| phayao (temple under the lake) | 112 | 2,665 | 87% | 62% | 24 | +6 |
+| plabuek | 57 | 2,442 | 45% | 19% | 21 | +4 |
+| rice | 146 | 2,364 | 109% | 81% | 13 | +5 |
+| phayao2 (kingdom) | 105 | 1,770 | 74% | 54% | 23 | +4 |
+| earth | 126 | 1,565 | 66% | 39% | 10 | +2 |
+| choke | 225 | 1,487 | 32% | 4% | 24 | +3 |
+
+1. **Early percentages are too low.** thamluang went from 66% (181 views) to 82%, phayao2 from 60% to 74%, phayao from 82% to 87%. Compare films only at the same age, and treat the 44 to 50% of the two-day-old ones as not final.
+2. **thamluang is flat after 0:31: 86% to 69% in two minutes**, 1.4 points per 10 seconds. Nobody runs at the end: it loses 2 points in its last six seconds, phayao 8.
+3. **The scene "this is the mountain" still costs about as much as all the rest together**: 114% to 90% between 0:09 and 0:24.
+4. **Being watched to the end is needed, not enough.** rice (109%) and phayao (87%) are watched more and stopped near 2,400 and 2,700. thamluang also has the most likes per view. Watched long and felt: people in danger, a true event, and a loss at the end.
+5. **Comments stay near zero everywhere**: 8 in about 24,000 measured views. Likes are fine in the best films; it is talking that is missing.
+
 ## 2 January 2027, 13:25 UTC (curves of plabuek, nonglom, phuchifa)
 
 thamluang was missing from this copy: the app looked only at the 12 newest videos. It now adds the 6 most viewed older ones.
