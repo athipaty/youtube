@@ -2,7 +2,9 @@
 import { channelVideos, problem, read, signIn } from './youtube.js';
 
 const REPORTS = import.meta.env.VITE_ANALYTICS_API || 'https://youtubeanalytics.googleapis.com/v2/reports'; // replaced only in tests
-const MOST = 12; // newest public videos looked at in detail
+const MOST = 12, BEST = 6; // looked at in detail: the newest public videos, and the most viewed of the older ones
+// Without the older ones, the best video would drop out of the list after a few days.
+export const chosen = (ids, details) => { const views = (d) => Number(d.statistics?.viewCount || 0), fresh = new Set(ids.slice(0, MOST)); return [...details.filter((d) => fresh.has(d.id)), ...details.filter((d) => !fresh.has(d.id)).sort((a, b) => views(b) - views(a)).slice(0, BEST)]; };
 const day = (d) => d.toISOString().slice(0, 10);
 
 // Rows come back as lists. This turns them into objects named after the columns.
@@ -24,9 +26,9 @@ const METRICS = 'views,estimatedMinutesWatched,averageViewDuration,averageViewPe
 export async function channelResults() {
   const access = await signIn(undefined, false, true);
   const channel = await channelVideos();
-  const ids = channel.videos.filter((v) => v.state === 'public').map((v) => v.id).slice(0, MOST);
-  if (!ids.length) return { channel, results: { checked: Date.now(), videos: [] } };
-  const details = (await read('videos', { part: 'snippet,contentDetails,statistics', id: ids.join(','), maxResults: '50' }, access)).items || [];
+  const all = channel.videos.filter((v) => v.state === 'public').map((v) => v.id);
+  if (!all.length) return { channel, results: { checked: Date.now(), videos: [] } };
+  const details = chosen(all, (await read('videos', { part: 'snippet,contentDetails,statistics', id: all.join(','), maxResults: '50' }, access)).items || []), ids = details.map((d) => d.id);
   const ask = (metrics) => report({ metrics, dimensions: 'video', filters: `video==${ids.join(',')}`, sort: '-views', maxResults: '50' }, access);
   // engagedViews is newer than the others. Without it the rest still works.
   const totals = await ask(`${METRICS},engagedViews`).catch((e) => { if (e.status !== 400) throw e; return ask(METRICS); });

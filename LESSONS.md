@@ -2,6 +2,30 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 2 January 2027, 13:25 UTC (curves of plabuek, nonglom, phuchifa)
+
+thamluang was missing from this copy: the app looked only at the 12 newest videos. It now adds the 6 most viewed older ones.
+
+| Film | Hours up | Views | Average watched | About 0:27 | At the end | Likes, subscribers (measured views) |
+|---|---|---|---|---|---|---|
+| plabuek (giant catfish) | 56 | 2,440 | 45% | 67% | 19% | 25, +4 (1,215) |
+| chiangdao (sea floor on a mountain) | 14 | 1,588 | not yet | | | |
+| newyear | 38 | 1,524 | not yet | | | |
+| chiangmai (the square moat) | 50 | 1,107 | not yet | | | |
+| phuchifa (sea of mist) | 62 | 1,053 | 58% (147 views) | 76% | 32% | 1, +0 (147) |
+| nonglom (sunken town) | 74 | 1,049 | 65% | 83% | 30% | 8, +0 (629) |
+| cmdust (Chiang Mai dust) | 26 | 574 | not yet | | | |
+| maemoh, khuntan | 8, 2 | 318, 209 | not yet | | | |
+| Excel: VLOOKUP, zeros, dates | 62, 14, 38 | 8, 1, 1 | | | | |
+
+1. **The "this is..." scene costs the same everywhere: 15.6, 15.7 and 15.8 points per 10 seconds** in plabuek, nonglom and phuchifa (scene times estimated). That is the strongest finding so far: six films out of six measured.
+2. **A question tested with evidence holds.** nonglom (is the legend true? first, second, third proof) loses 1.3 to 3.6 in its middle. Then "สรุปคือ" costs 7.7, the earthquake advice 5.6 and the last scene 6.8: 24 points in the last 37 seconds.
+3. **plabuek answers its question too late.** The hook asks why nobody sees the fish any more; the answer starts at about 1:31, after five scenes of facts, when 36% are left. From there it loses only 0.5 to 3.3. The best part came after most had gone.
+4. **Big real animals bring likes and followers**: plabuek +4, phayao3 +7, against 0 and 1 for nonglom and phayao4. nonglom is watched far longer and hardly grows: staying, reach and followers are three different things.
+5. Excel lessons: 10 views for three videos. Do not make new ones for this channel.
+
+Next story: a large animal or people in danger, the first event at 0:09, the question of the hook worked on from the second scene, no "สรุปคือ", no advice after the answer.
+
 ## 2 January 2027 (the same subject in other channels)
 
 YouTube's search page for the title of thamluang, read once: ours about 41,000 views after 3 days (9,008 at 27 hours, 21,181 at 50). The page listed 24 other Shorts about the same event. 22 of them have 9 to 5,700 views, most about 1,000 to 1,500, some after one or two months. Two have about 100,000 and 120,000.
