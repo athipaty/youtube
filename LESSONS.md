@@ -410,3 +410,15 @@ The owner asked for it in these words: easy to see, step by step, put in the par
 - Two colours do the explaining: blue for the upper wheels and their rail, orange for the lower ones.
 - Heard wrong and changed: โผล่ขึ้นมา, ไหลออกมา, ม้วนลงไป, ยืนเฉยๆ.
 - The owner asked for the pauses to be checked again. The recordings kept to the script; the script was wrong: it had a breath after nearly every short opening (พอถึงข้างบน, แล้วขั้นบันได, มันคอยเตือน), so the sentences came in pieces. Use `|` there and keep the space for a real breath: one in a sentence of two parts, two only in a list or a long sentence. "ok" from `take2.py` means that the voice followed the script, not that the script breathes well. Read the spaces aloud before recording. The film became nine seconds shorter.
+
+## The cook in the sunken tugboat (airpocket)
+
+Chosen because its shape is that of thamluang: found alive, but he cannot be brought out yet. The first film made with the whole recipe from the results.
+
+- No "this is..." scene: after the hook the boat turns over at once, the country is half a sentence.
+- Ways that fail, one after another: the emergency exit, two torches, the light that swims away. Then the hand. Then the new problem (gas in the blood), which a bottle of fizzy drink explains; the same bottle was his only drink earlier.
+- The hook's picture (two hands in the water) comes back in the middle, from the cook's side.
+- Ends on a feeling: eleven lights on the sea for the eleven who died, then he goes back to the sea as a diver. No advice, no summary. The question is a yes or no.
+- Sources disagree on the time in the pressure chamber (two days to two and a half): the film says about two days, the description says that sources differ. That he tried the emergency exit stands in a few sources only. He is not named.
+- Heard wrong and changed: กลับจับ, นอนคว่ำ, หงายท้อง, ช่องหนีฉุกเฉิน, พัดเขา, บนเรือมี. "จู่ๆ" and "อยู่ๆ" make the voice stop: left out.
+- `gaps76.py` shows where each silence falls. It found stops after แต่ในห้องนั้น, หลายปีต่อมา, แล้วถ้าเป็นคุณ and พอเอื้อมไปจับ, which the score of `take2.py` calls right.

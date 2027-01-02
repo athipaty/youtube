@@ -49,13 +49,14 @@ The app's own settings (Google sign-in, Facebook Page) belong to the app and the
 
 ## Make a new map film
 
-Below, `S=/home/user/studio`, 75 (how an escalator works, `escalator`) is the newest film; its `part75.js`, `tail75.js` and `asm75.py` are the template for a machine, those of 74 (the elephant calf, `babyelephant`, files named `calf`) for a story; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
+Below, `S=/home/user/studio`, 76 (the cook in the sunken tugboat, `airpocket`) is the newest film; its `part76.js`, `tail76.js` and `asm76.py` are the template for a story, those of 75 (how an escalator works, `escalator`) for a machine; the steps below use 68 as the example number. `asm72.py` takes the common lines from `ride/bulb.js`, so it works on a fresh machine (`asm71.py` needs a file that is not in the repository). Work in `$S`. Look at `story69.cjs`, `part69.js` and `gen69.py` (it writes `tail69.js`) first: they are the best templates.
 
 1. **Research.** At least two sources for each fact; prefer papers and government pages. Keep the links for the owner.
 2. **Story** `story68.cjs`: about 25 lines in 8 or 9 scenes, scene keys with a new two-letter prefix (used lately: `na`, `tk`, `nn`). A space is a breath, `//` ends a sentence, `|` joins or splits a caption without changing the sound. A breath right after ๆ is lost, so put ๆ at the end. Voice `th-TH-Chirp3-HD-Alnilam`, rate 1.1.
 3. Copy the small scripts (`list`, `caps`, `miss`, `makestory`, `asm`, `mk`, `shots`, `addsnd`, `addlist`, `fin`, `ride/film`, `ride/cover`) from 67 to 68 and change the numbers, the film's js name, the frames folder, `cover67`, the thumbnail and video names, the product, and the last-title condition in `N1` (`s === 7 && i === 2`). Do not replace "67" blindly inside folder names.
 4. `cp story68.cjs ride/; node caps68.mjs` shows how captions split. `node list68.mjs > list68.json` lists the lines.
 5. **Voice**: `python3 take2.py 68 6 > t68.txt`, in the background (up to 40 seconds a line). It keeps the best take of each line. One recorder at a time. `python3 miss68.py` prints lines without a recording. Add words after the number to record only lines with those words.
+   - Then `HF_HUB_OFFLINE=1 asr/bin/python gaps76.py 0 2` (and `1 2` beside it) prints each line as spoken, with the length of every silence at its place. Every silence over 0.2 s must stand between two parts of the sentence, none after a short opening. An offset of one syllable is the recogniser's.
    - Marked `???` with a low number and the right words is fine. Numbers written as digits score badly for no reason. Homophones (ภูเขา/ผู้เขา, ทัพ/ทับ, พราน/พราณ) are fine.
    - A line really heard wrong twice gets new words, not more takes. Check for a wrong word that would embarrass (ปีนเสา was heard as ปีนสาว).
 6. **Sets** `part68.js` (models) and `tail68.js` (people, shots, sky, scene(), titles, labels). `python3 asm68.py && bash mk68.sh` checks and installs them in `w44/ride/`.
@@ -100,6 +101,7 @@ Done: IF with several conditions (an early one and a full one), print to one pag
 
 | id | Story | Cover colours |
 |---|---|---|
+| airpocket | The cook alive in a sunken tugboat for about 60 hours, Nigeria 2013 (2:27) | red hull, cream room half full of water, turquoise, white and yellow words, red box |
 | escalator | How an escalator works, built from nothing in ten parts (2:12) | white, navy and orange-red words, the parts hanging apart |
 | babyelephant | The elephant calf in a drain pit and its mother, Nakhon Nayok 2022 (1:59) | yellow sky, brown earth cut open, blue and red words |
 | gimli | The passenger plane that ran out of fuel, Canada 1983 (2:28) | orange and yellow sky, fuel gauge, white and red words |
@@ -118,7 +120,7 @@ Every product used so far is in `list.json` (`product.id`); choose a new one eac
 
 ## Waiting for the owner
 
-- Listen to: escalator about 0:38 (วิ่งวน), 0:59 (ราง), 1:03 (คอยค้ำ), 1:09 (ก้าวออก) and 2:02 (หยุดได้ทันที), babyelephant about 0:26 (ยิงยา), 1:04 (หน้าอก, กู้ชีพ) and 1:48 (เข้าป่า), gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
+- Listen to: airpocket about 0:15 (เรือลากจูง), 0:18 (พลิกคว่ำ) and 1:58 (ห้องเหล็ก), escalator about 0:38 (วิ่งวน), 0:59 (ราง), 1:03 (คอยค้ำ), 1:09 (ก้าวออก) and 2:02 (หยุดได้ทันที), babyelephant about 0:26 (ยิงยา), 1:04 (หน้าอก, กู้ชีพ) and 1:48 (เข้าป่า), gimli about 0:18 (ปั๊มเสีย), 0:50 (ปอนด์), 0:53 (ครึ่งเดียว) and 1:39 (ท่านี้), apollo13 about 1:35 (เทปกาว), phayao5 about 0:05, 0:50 and 2:01, mrtriver about 0:15 and 0:36 (ทรุด), chilemine about 1:50 (หัวสว่านแตก), tigerpit 1:01 to 1:05 (กรมศิลปากร, หนึ่งหมื่น), blacktusk about 0:50 (น่านยกทัพ), nansalt 0:51 to 1:12 (the word น่าน), maemoh (ถ่านหิน).
 - Facebook App secret: it was once pasted in a chat, so it should be reset in Meta's settings if that is not done. The app does not use it.
 - YouTube ads for uploads: the API cannot turn them on. Set them in YouTube Studio, Settings, Upload defaults.
 - The print lesson's cover: press "Add the cover" in the app if it is still missing.

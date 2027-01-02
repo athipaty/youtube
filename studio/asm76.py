@@ -1,0 +1,16 @@
+# puts film 76 together: the common lines of the light bulb film (71) with this film's people, words, sets and shots
+b=open('/home/user/youtube/ride/bulb.js').read().split('\n');n=next(i for i,x in enumerate(b) if 'a glass bulb with changeable wires' in x)
+L=lambda p:next(x for x in b if x.startswith(p))
+h=b[:n]+[L('  const basic = '),L('  const glassM = '),L('  const curve = ').split(', rng = ')[0]+', rng = (n, f) => [...Array(n)].map((_, i) => f(i / (n - 1)));']
+h[0]="// The cook who stayed alive inside a sunken boat for about sixty hours, and why he could not simply be brought up. A drawing, not to scale."
+Y=r"""const YELLOW = /(มือข้างหนึ่ง|โดนจับมือตอบ|ยังรอดอยู่ได้ยังไง|สองวันกว่า|เรือลากจูง|ทะเลไนจีเรีย|เข้าห้องน้ำ|พลิกคว่ำ|ในอีกห้องหนึ่ง|ก้นทะเล|สามสิบเมตร|มีอากาศค้างอยู่|แก้วเปล่ามาคว่ำ|ไม่มีทางออก|ได้ไม่เต็ม|เมตรกว่า|ให้หายใจได้|น้ำสูงขึ้นเรื่อยๆ|ทางออกฉุกเฉิน|ก็เปิดไม่ออก|มืดสนิท|ไฟฉายสองอัน|ก็ดับทั้งคู่|เอาที่นอน|ทำเป็นแพ|น้ำอัดลม|มีแสงไฟ|นักดำน้ำมาแล้ว|มีคนรอด|ตามไม่ทัน|ยื่นมือออกไป|อีกร่างหนึ่ง|จับเขาตอบ|โดนจับมือตอบ|ยังพาขึ้นไปไม่ได้|แก๊สในอากาศ|ในเลือด|ฟองอยู่ในตัว|เอาน้ำอุ่น|หมวกดำน้ำ|ห้องเหล็ก|แรงดันไว้เท่าเดิม|ทั้งห้องเลย|ยังออกไปไหนไม่ได้|ห้องปรับแรงดัน|อีกราวสองวัน|ทีละนิด|อย่างปลอดภัย|สิบสองคน|มีเขาคนเดียว|กลับลงทะเลอีกครั้ง|ไปเป็นนักดำน้ำ|กล้ากลับลงทะเล)/;"""
+C=r"""const CAST = { ck: { skin: '#8a5636', cut: 'short', hair: '#1c1210', top: '#f8f6ee', low: '#2f6fd0' }, d1: { skin: '#e9b78a', cut: 'short', hair: '#3a2418', top: '#23406a', low: '#23406a', tall: 1.02 }, d2: { skin: '#f0c8a4', cut: 'short', hair: '#c88a3a', top: '#3a2f58', low: '#3a2f58', tall: 1.02 }, ck2: { skin: '#8a5636', cut: 'short', hair: '#1c1210', top: '#23406a', low: '#23406a' }, s1: { skin: '#a86f48', cut: 'short', hair: '#1c1210', top: '#ff7a1a', low: '#33415f' }, s2: { skin: '#f0c8a4', cut: 'bob', hair: '#a8622a', top: '#2fa8a0', low: '#33415f' }, s3: { skin: '#e9b78a', cut: 'short', hair: '#2a1d1a', top: '#ff7a1a', low: '#22304a', beard: '#2a1d1a' } };"""
+h=[Y if x.startswith('const YELLOW') else C if x.startswith('const CAST') else x for x in h]
+w=L('  const wipe').replace("'#2a1a4a'","'#0b3a4a'").replace("'#ffd23f'","'#ff8a3a'").replace("'#ffe9b0'","'#ffe0b0'")
+j=next(i for i,x in enumerate(b) if x.startswith('  const box = (q, x, y, f)'))
+D=L('  const D = 0.12');mk=L('    const mark = ')+"\n    const nt = (d, x, y, w, col = Y, size = 54, ink = '#10204a') => note(live(d), x, y, w, col, ink, size);"
+t=open('tail76.js').read()
+for a,q in (('//DLINE',D),('//ORDLINE',L('  for (const [s, i, f0, f1, key] of ORD)')),('//SKIES',L('  const skies = ').replace("['#ff2f7e', '#ff4f8f', '#ff7aa0', '#ffa0b0']","['#1fd0b4', '#12b8a4', '#0aa094', '#088a86']").replace("day: [","dusk: ['#2a2f5e', '#5a4a7e', '#c87a78', '#ffb888'], day: [").replace("['#1c2a4a', '#2a4468', '#4a6a88', '#6a8a9a']","['#2aa0b8', '#15788f', '#0d5c74', '#0a4a60']").replace("['#4a3a34', '#8a6248', '#c89868', '#e8c898']","['#ffc890', '#ffdcae', '#ffecd0', '#ffe0b8']").replace("['#0c0a20', '#1c1838', '#302a50', '#443a60']","['#58e0f0', '#2fc0e4', '#1f9cd0', '#187fb8']")),('//BOX',b[j]+'\n'+b[j+1]),('//WIPE',w),('//MARK',mk)):
+    assert t.count(a+'\n')==1,a; t=t.replace(a+'\n',q+'\n')
+assert '#1fd0b4' in t and '#2aa0b8' in t and '#ffdcae' in t and '#58e0f0' in t
+open('shell76.js','w').write('\n'.join(h)+'\n'+open('part76.js').read()+t)
