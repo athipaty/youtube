@@ -2,6 +2,17 @@
 
 Read this before writing a new story, and update it when new results arrive.
 
+## 2 January 2027 (the same subject in other channels)
+
+YouTube's search page for the title of thamluang, read once: ours about 41,000 views after 3 days (9,008 at 27 hours, 21,181 at 50). The page listed 24 other Shorts about the same event. 22 of them have 9 to 5,700 views, most about 1,000 to 1,500, some after one or two months. Two have about 100,000 and 120,000.
+
+1. **The subject alone does not do it.** The same event, the same 13 people and 18 days, gives most films about a thousand views. This answers part of the open question of 1 January: the telling (or the first showing) matters. Sizes of the other channels and their audience graphs are not known, and it is one search page.
+2. **Most of the small ones have a title that gives the ending or only the facts** ("13 lives, 18 days, all came out"). The two big ones ask why about one odd fact: only 2.4 km from the entrance, why did it take nearly three weeks; the governor had been moved, why was he still in charge. Ours asks what happened. Hint, not proof: some small ones ask "how" too.
+3. **About 1,000 views looks like the first showing that nearly every Short gets**, ours and theirs. What counts is which film goes past it.
+4. **Average watched does not explain it alone.** phayao was watched 82% and stopped near 2,500; thamluang 66% and it goes on.
+5. **Hardly anyone reacts.** Over thamluang, phayao3 and phayao4: 60 likes, 1 comment and 2 shares in 2,574 measured views. The question stands at the very end, where 12 to 49% are left.
+6. YouTube shows a robot check on its video pages: do not fetch them one by one. Ask the owner for "Copy results for Claude" in the app.
+
 ## 1 January 2027, 07:10 UTC (the first curve of thamluang)
 
 | Film | Hours up | Views | Views a day before | Average watched | About 0:26 | At the end |
